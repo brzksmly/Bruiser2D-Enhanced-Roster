@@ -1,6 +1,6 @@
 ﻿# Run with Windows PowerShell 5.1 -NoProfile -STA. No installed game needed.
 $ErrorActionPreference='Stop'
-$tests=@('Test-GuiLauncher.ps1','Test-BoxerCreator.ps1','Test-CmdCreator.ps1','Test-Cheats.ps1','Test-UpdateCheck.ps1')
+$tests=@('Test-GuiLauncher.ps1','Test-BoxerCreator.ps1','Test-CmdCreator.ps1','Test-Cheats.ps1','Test-UpdateCheck.ps1','Test-MigrationUpdate.ps1')
 foreach($test in $tests){
     Write-Host ("Checking "+$test) -ForegroundColor Cyan
     $file=Join-Path $PSScriptRoot $test

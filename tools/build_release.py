@@ -17,21 +17,34 @@ VERSION = (PREFIX / "resources/mod-version.txt").as_posix()
 REPO_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}\Z")
 VERSION_RE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
 
+def is_release_path(relative: str) -> bool:
+    """Mirror the Windows updater's path policy for packaged files."""
+    if not relative or "\\" in relative or len(relative) > 220:
+        return False
+    parts = relative.split("/")
+    for part in parts:
+        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_ .-]*", part) or part.endswith((".", " ")):
+            return False
+        if re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", part.split(".")[0], re.I):
+            return False
+    if relative in {"Enhanced Roster.bat", "README.txt", "CustomBoxers/How to add boxers.txt"}:
+        return True
+    if len(parts) == 2 and parts[0] == "resources":
+        return PurePosixPath(parts[1]).suffix.lower() in {".ps1", ".psm1", ".bat", ".json", ".txt", ".cs", ".png", ".ico"}
+    return len(parts) == 3 and parts[:2] == ["resources", "Examples"] and PurePosixPath(parts[2]).suffix.lower() == ".json"
+
 def safe_sources() -> list[str]:
     paths = json.loads((ROOT / "tools/release-files.json").read_text(encoding="utf-8"))
-    if not isinstance(paths, list) or len(paths) != len(set(paths)):
-        raise ValueError("Invalid release file manifest.")
+    if (not isinstance(paths, list) or any(not isinstance(x, str) for x in paths)
+            or len(paths) != len({x.casefold() for x in paths})):
+        raise ValueError("Invalid or case-colliding release file manifest.")
     for name in paths:
         p = PurePosixPath(name)
         if str(p) != name or not p.is_relative_to(PREFIX) or ".." in p.parts:
             raise ValueError(f"Unsafe archive path: {name}")
         rel = p.relative_to(PREFIX)
-        if len(rel.parts) < 1 or rel.parts[0].lower() in {"backups", "logs"}:
+        if not is_release_path(rel.as_posix()):
             raise ValueError(f"Private or invalid release path: {name}")
-        if rel.parts[0] == "CustomBoxers" and rel.as_posix() != "CustomBoxers/How to add boxers.txt":
-            raise ValueError(f"Live boxer profile not allowed: {name}")
-        if p.suffix.lower() not in {".ps1", ".psm1", ".bat", ".json", ".txt", ".cs", ".png", ".ico"}:
-            raise ValueError(f"Unexpected release file type: {name}")
         local = SRC.joinpath(*p.parts)
         if any(ancestor.is_symlink() for ancestor in [local, *local.parents] if ancestor.is_relative_to(SRC)) or not local.is_file():
             raise ValueError(f"Missing or linked manifest file: {name}")

@@ -1,4 +1,4 @@
-﻿BRUISER ENHANCED ROSTER v0.6.0 - RELEASE CHECKS
+﻿BRUISER ENHANCED ROSTER v0.6.1 - RELEASE CHECKS
 
 Completed in the build workspace:
 PASS - Valid JSON and no invalid control characters in text files.
@@ -19,13 +19,22 @@ PASS - README is next to the launcher and the in-app guide matches it.
 PASS - Static review of upgrade instructions and the pause-menu reload
        workflow against the current launcher prompts.
 
-PASS - Five offline package builder tests, including release naming,
+PASS - Offline package builder tests, including release naming,
        repository injection, checksum, tag mismatch and stable rebuild.
 PASS - No game binary, active player JSON, logs or backups in the ZIP.
 
-Additional Windows checks: Test-UpdateCheck.ps1 validates version and
-release metadata without making a network call. Test startup/manual
-checks and the release page button with the actual published repository.
+Additional Windows checks (included, not executed locally):
+- Test-UpdateCheck.ps1 validates version and release metadata, footer
+  states, older-release handling and install-intent selection offline.
+- On Windows, verify the version and Check for Updates button fit at
+  minimum dashboard width. Check current, offline and new-release states.
+- Test-MigrationUpdate.ps1 exercises synthetic migration, critical
+  recovery conflicts, interrupted-copy retry, unsafe ZIP paths,
+  checksum name validation, complete staging, rollback and preservation.
+- On Windows, check automatic migration with both folders, verify the
+  archived old profiles/backups, and test a real newer release update
+  on a disposable install with automatic installation opted in.
+- Check interrupted recovery marker and rollback archive retention.
 The automatic release workflow is included but not run here.
 
 Required before claiming Windows/live-game validation:

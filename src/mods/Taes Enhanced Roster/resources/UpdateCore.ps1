@@ -27,7 +27,7 @@ function Get-ModUpdateResult($Release,[string]$InstalledVersion,[string]$Reposit
     $version=$tag.Substring(1)
     $latest=ConvertTo-ModUpdateVersion $version
     if($latest -le $installed){
-        return (New-ModUpdateResult 'Current' "Your installed version is v$InstalledVersion. No newer stable release is available." $version)
+        return (New-ModUpdateResult 'Current' "Up to Date. v$InstalledVersion is installed; no newer stable release is available." $version)
     }
     $expected="Bruiser_Enhanced_Roster_v$version.zip"
     $archive=@($Release.assets | Where-Object {$_.name -ceq $expected -and $_.state -ceq 'uploaded' -and $_.size -gt 0})
@@ -36,5 +36,31 @@ function Get-ModUpdateResult($Release,[string]$InstalledVersion,[string]$Reposit
         return (New-ModUpdateResult 'Incomplete' "v$version exists, but its player ZIP or checksum is missing. Try later." $version)
     }
     # Construct, rather than follow, a URL from the validated repository and tag.
-    return (New-ModUpdateResult 'Available' "v$version is available. Open GitHub Releases to review and download it." $version "https://github.com/$Repository/releases/tag/$tag")
+    return (New-ModUpdateResult 'Available' "v$version is available. Choose Install Update or view its release page." $version "https://github.com/$Repository/releases/tag/$tag")
+}
+
+# Shared, offline-testable footer states. A pending update remains actionable
+# after a safety check defers installation; inconclusive checks never say Current.
+function Get-ModUpdateFooterView([string]$State){
+    $caption='';$button='Check for Updates';$enabled=$true;$tone='Normal'
+    switch($State){
+        'Ready' {}
+        'Checking' {$caption='Checking...';$button='Checking...';$enabled=$false}
+        'Current' {$caption='Up to Date';$tone='Success'}
+        'Available' {$caption='Update Ready';$button='Install Update'}
+        'GameRunning' {$caption='Close Game';$button='Install Update';$tone='Warning'}
+        'Busy' {$caption='Save Edits';$button='Install Update';$tone='Warning'}
+        'WrongRoot' {$caption='Wrong Folder';$button='Install Update';$tone='Warning'}
+        'Installing' {$caption='Updating...';$button='Installing...';$enabled=$false}
+        'InstallFailed' {$caption='Install Failed';$button='Install Update';$tone='Warning'}
+        'Incomplete' {$caption='Incomplete';$tone='Warning'}
+        'NotConfigured' {$caption='Not Configured';$tone='Warning'}
+        default {$caption='Check Failed';$tone='Warning'}
+    }
+    return [pscustomobject]@{caption=$caption;button=$button;enabled=$enabled;tone=$tone}
+}
+function Get-ModUpdateInstallIntent([bool]$Startup,[bool]$AutoInstall){
+    if(!$Startup){return 'Manual'}
+    if($AutoInstall){return 'Automatic'}
+    return 'Offer'
 }

@@ -13,11 +13,17 @@ Remove-Item Env:\TAE_ROSTER_GUI -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'BoxerCreatorCore.ps1')
 . (Join-Path $PSScriptRoot 'CheatCore.ps1')
 . (Join-Path $PSScriptRoot 'UpdateCore.ps1')
+. (Join-Path $PSScriptRoot 'MigrationCore.ps1')
 Start-ModSessionLog
 $script:guiJob=$null
 $script:guiUpdateJob=$null
 $script:guiUpdateStarted=[DateTime]::MinValue
+$script:guiUpdateAutomatic=$false
 $script:guiUpdateReleaseUrl=''
+$script:guiUpdateVersion=''
+$script:guiUpdateAutoFlag=Join-Path $script:ModRoot 'updates-auto-install.flag'
+$script:guiUpdateAttempt=Join-Path $script:ModRoot 'update-last-attempt.txt'
+$script:guiInstallingUpdate=$false
 $script:guiUpdateDisabledFlag=Join-Path $script:ModRoot 'updates-disabled.flag'
 $script:guiRefreshingCheats=$false
 $script:guiGameState='Unknown'
@@ -306,10 +312,14 @@ $guideButton.Add_Click({
 $updateHeader=New-ModGuiLabel 'Launcher Updates' 11 -Bold;$updateHeader.AutoSize=$false
 Place-ModWidget $tools $updateHeader 0 377 674 28 $tl
 $script:guiUpdateCheck=New-ModGuiButton 'Check for Updates';$script:guiUpdateCheck.AutoSize=$false
-Place-ModWidget $tools $script:guiUpdateCheck 0 409 328 42 $tl
+Place-ModWidget $tools $script:guiUpdateCheck 0 409 218 42 $tl
 $script:guiUpdateOpen=New-ModGuiButton 'View GitHub Release';$script:guiUpdateOpen.AutoSize=$false;$script:guiUpdateOpen.Enabled=$false
-Place-ModWidget $tools $script:guiUpdateOpen 340 409 334 42 $tl
-$script:guiUpdateStatus=New-ModGuiLabel 'Checks the published stable release; no automatic installation.' 10 -Muted
+Place-ModWidget $tools $script:guiUpdateOpen 230 409 218 42 $tl
+$script:guiUpdateInstall=New-ModGuiButton 'Install Update' -Primary
+$script:guiUpdateInstall.AutoSize=$false;$script:guiUpdateInstall.Enabled=$false
+Place-ModWidget $tools $script:guiUpdateInstall 460 409 214 42 $tl
+$script:guiUpdateInstall.Add_Click({Start-ModUpdateInstall})
+$script:guiUpdateStatus=New-ModGuiLabel 'Check from any tab using the bottom bar. New releases can be installed when Bruisers is closed.' 10 -Muted
 $script:guiUpdateStatus.AutoSize=$false
 Place-ModWidget $tools $script:guiUpdateStatus 0 459 674 46 $tl
 $autoUpdate=New-Object System.Windows.Forms.CheckBox;$autoUpdate.Text='Check on startup';$autoUpdate.ForeColor=$script:ModGuiInk
@@ -329,7 +339,17 @@ $script:guiUpdateOpen.Add_Click({
         catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Could not open the default browser. Open the repository Releases page manually.','Launcher Updates','OK','Warning')}
     }
 })
-$tools.AutoScrollMinSize=[System.Drawing.Size]::new(0,550)
+$autoInstall=New-Object System.Windows.Forms.CheckBox;$autoInstall.Text='Automatically install newer releases on startup when safe';$autoInstall.ForeColor=$script:ModGuiInk
+$autoInstall.AutoSize=$false;$autoInstall.Checked=Test-Path -LiteralPath $script:guiUpdateAutoFlag -PathType Leaf -ErrorAction SilentlyContinue
+Place-ModWidget $tools $autoInstall 0 543 674 30 $tl
+$autoInstall.Add_CheckedChanged({
+    param($sender,$e)
+    try{
+        if($sender.Checked){[IO.File]::WriteAllText($script:guiUpdateAutoFlag,'Automatic launcher updates enabled.')}
+        elseif(Test-Path -LiteralPath $script:guiUpdateAutoFlag -PathType Leaf){Remove-Item -LiteralPath $script:guiUpdateAutoFlag -Force -ErrorAction Stop}
+    }catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Could not save automatic installation preference.','Launcher Updates','OK','Warning')}
+})
+$tools.AutoScrollMinSize=[System.Drawing.Size]::new(0,590)
 # Cheats are isolated from roster edits and run in the existing background worker.
 $cheats=New-ModLauncherTab 'Cheats' 'Cheats' 'Optional single-player bonuses. Save and close Bruisers before making changes.'
 $slotLabel=New-ModGuiLabel 'Career Save' 11 -Bold;$slotLabel.AutoSize=$false
@@ -510,16 +530,25 @@ $footer=New-Object System.Windows.Forms.Panel;$footer.BackColor=$script:ModGuiSu
 Place-ModWidget $form $footer 0 695 1180 65 ($bl -bor [System.Windows.Forms.AnchorStyles]::Right)
 $footerRule=New-Object System.Windows.Forms.Panel;$footerRule.BackColor=$script:ModGuiLine
 Place-ModWidget $footer $footerRule 0 0 1180 1 $tlr
-$version=New-ModGuiLabel "v$script:ModVersion" 10 -Bold;$version.AutoSize=$false
-Place-ModWidget $footer $version 538 11 82 24 $tl
-$versionNote=New-ModGuiLabel 'Enhanced Roster' 8 -Muted;$versionNote.AutoSize=$false;$versionNote.AutoEllipsis=$true
-$script:guiVersionNote=$versionNote
-$versionNote.Add_Click({Switch-ModDashboardPage 'Tools'})
-Place-ModWidget $footer $versionNote 538 34 97 22 $tl
+# Reserve a dedicated version/update column even at the minimum window width.
+$script:guiVersionNote=New-ModGuiLabel "v$script:ModVersion" 9 -Bold
+$script:guiVersionNote.AutoSize=$false;$script:guiVersionNote.AutoEllipsis=$true
+Place-ModWidget $footer $script:guiVersionNote 460 5 168 23 $tl
+$script:guiFooterUpdate=New-ModGuiButton 'Check for Updates'
+$script:guiFooterUpdate.AutoSize=$false
+$script:guiFooterUpdate.MinimumSize=[System.Drawing.Size]::new(112,28)
+$script:guiFooterUpdate.Font=[System.Drawing.Font]::new('Segoe UI',9,[System.Drawing.FontStyle]::Bold)
+$script:guiFooterUpdate.AccessibleName='Check for launcher updates'
+Place-ModWidget $footer $script:guiFooterUpdate 460 29 168 29 $tl
+$script:guiToolTip.SetToolTip($script:guiFooterUpdate,'Check GitHub for a newer stable release. If available, confirm installation and restart.')
+$script:guiFooterUpdate.Add_Click({
+    if($script:guiUpdateVersion){Start-ModUpdateInstall}
+    else{Start-ModUpdateCheck}
+})
 $script:guiFooterTitle=New-ModGuiLabel 'Ready' 12 -Bold;$script:guiFooterTitle.AutoSize=$false;$script:guiFooterTitle.AutoEllipsis=$true
-Place-ModWidget $footer $script:guiFooterTitle 219 8 302 27 $tl
+Place-ModWidget $footer $script:guiFooterTitle 219 8 229 27 $tl
 $script:guiFooterNote=New-ModGuiLabel 'Select an action above.' 9 -Muted;$script:guiFooterNote.AutoSize=$false;$script:guiFooterNote.AutoEllipsis=$true
-Place-ModWidget $footer $script:guiFooterNote 219 36 307 21 $tl
+Place-ModWidget $footer $script:guiFooterNote 219 36 229 21 $tl
 $script:guiProgress=New-Object System.Windows.Forms.ProgressBar
 $script:guiProgress.Style=[System.Windows.Forms.ProgressBarStyle]::Marquee
 $script:guiProgress.MarqueeAnimationSpeed=30;$script:guiProgress.Visible=$false
@@ -585,33 +614,60 @@ function Close-ModUpdateWorker {
         try{$job.process.Dispose()}catch{}
     }
 }
+function Set-ModUpdateFooter([string]$State,[string]$Message){
+    $view=Get-ModUpdateFooterView $State
+    $script:guiUpdateStatus.Text=$Message
+    $script:guiVersionNote.Text="v$script:ModVersion"+$(if($view.caption){' | '+$view.caption}else{''})
+    $script:guiVersionNote.ForeColor=switch($view.tone){
+        'Success' {$script:ModGuiBlue}
+        'Warning' {$script:ModGuiRed}
+        default {$script:ModGuiInk}
+    }
+    $script:guiFooterUpdate.Text=$view.button
+    $script:guiFooterUpdate.AccessibleName=$view.button
+    $script:guiFooterUpdate.Enabled=$view.enabled
+    $script:guiUpdateCheck.Enabled=$view.enabled
+    $script:guiToolTip.SetToolTip($script:guiFooterUpdate,$Message)
+    $script:guiToolTip.SetToolTip($script:guiVersionNote,$Message)
+}
 function Show-ModUpdateResult($Result){
-    $script:guiUpdateStatus.Text=[string]$Result.message
     $script:guiUpdateReleaseUrl=''
     $script:guiUpdateOpen.Enabled=$false
-    $script:guiVersionNote.Text='Enhanced Roster'
-    if($Result.status -eq 'Available' -and [string]$Result.releaseUrl -cmatch '^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+$'){
-        $script:guiUpdateReleaseUrl=[string]$Result.releaseUrl
-        $script:guiUpdateOpen.Enabled=$true
-        $script:guiVersionNote.Text='Update available'
-        $script:guiToolTip.SetToolTip($script:guiVersionNote,('Update v'+$Result.version+' available. Click for details.'))
-    }else{$script:guiToolTip.SetToolTip($script:guiVersionNote,'Open Launcher Updates.')}
+    $script:guiUpdateInstall.Enabled=$false
+    $script:guiUpdateVersion=''
+    $state=[string]$Result.status
+    if($state -eq 'Available'){
+        if([string]$Result.releaseUrl -cmatch '^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+$'){
+            [void](ConvertTo-ModUpdateVersion ([string]$Result.version))
+            $script:guiUpdateReleaseUrl=[string]$Result.releaseUrl
+            $script:guiUpdateOpen.Enabled=$true
+            $script:guiUpdateVersion=[string]$Result.version
+            $script:guiUpdateInstall.Enabled=$true
+        }else{
+            Set-ModUpdateFooter 'Unavailable' 'The update release address could not be verified. Try again later.'
+            return
+        }
+    }
+    Set-ModUpdateFooter $state ([string]$Result.message)
 }
 function Start-ModUpdateCheck([switch]$Automatic){
-    if($null -ne $script:guiUpdateJob){return}
+    if($script:guiInstallingUpdate -or $null -ne $script:guiUpdateJob){return}
     try{
         $config=Get-ModUpdateConfiguration (Join-Path $PSScriptRoot 'update-config.json')
         if(!$config.repository){Show-ModUpdateResult (New-ModUpdateResult 'NotConfigured' 'GitHub repository is not configured in this build.');return}
-        if($Automatic -and (!$config.autoCheck -or (Test-Path -LiteralPath $script:guiUpdateDisabledFlag -PathType Leaf))){$script:guiUpdateStatus.Text='Automatic check disabled. Use Check for Updates.';return}
-        $script:guiUpdateStatus.Text='Checking stable GitHub releases...'
-        $script:guiUpdateCheck.Enabled=$false;$script:guiUpdateOpen.Enabled=$false
-        $script:guiUpdateReleaseUrl=''
+        if($Automatic -and (!$config.autoCheck -or (Test-Path -LiteralPath $script:guiUpdateDisabledFlag -PathType Leaf))){
+            Set-ModUpdateFooter 'Ready' 'Automatic check disabled. Select Check for Updates at any time.'
+            return
+        }
+        $script:guiUpdateAutomatic=[bool]$Automatic
+        $script:guiUpdateOpen.Enabled=$false;$script:guiUpdateInstall.Enabled=$false
+        $script:guiUpdateReleaseUrl='';$script:guiUpdateVersion=''
+        Set-ModUpdateFooter 'Checking' 'Checking stable GitHub releases...'
         $script:guiUpdateStarted=[DateTime]::UtcNow
         $script:guiUpdateJob=Start-ModHiddenScript (Join-Path $PSScriptRoot 'UpdateCheck.ps1')
     }catch{
-        Show-ModUpdateResult (New-ModUpdateResult 'Unavailable' 'Update check could not start. The launcher still works offline.')
-        $script:guiUpdateCheck.Enabled=$true
         Close-ModUpdateWorker
+        Show-ModUpdateResult (New-ModUpdateResult 'Unavailable' 'Update check could not start. The launcher still works offline.')
     }
 }
 function Sync-ModUpdateCheck {
@@ -630,7 +686,72 @@ function Sync-ModUpdateCheck {
         Show-ModUpdateResult (New-ModUpdateResult 'Unavailable' 'GitHub update check was unavailable. Try again later.')
     }
     Close-ModUpdateWorker
-    $script:guiUpdateCheck.Enabled=$true
+    # An explicit check offers installation immediately. A startup check only
+    # proceeds automatically if the player opted in, with failed attempts suppressed.
+    if($script:guiUpdateVersion){
+        $mode=Get-ModUpdateInstallIntent $script:guiUpdateAutomatic (Test-Path -LiteralPath $script:guiUpdateAutoFlag -PathType Leaf)
+        if($mode -eq 'Manual'){Start-ModUpdateInstall}
+        elseif($mode -eq 'Automatic'){Start-ModUpdateInstall -Automatic}
+    }
+}
+function Set-ModUpdateDeferred([string]$State,[string]$Message,[bool]$Automatic){
+    Set-ModUpdateFooter $State $Message
+    if(!$Automatic){[void][System.Windows.Forms.MessageBox]::Show($form,$Message,'Launcher Updates','OK','Information')}
+}
+function Start-ModUpdateInstall([switch]$Automatic){
+    if($script:guiInstallingUpdate -or !$script:guiUpdateVersion -or $null -ne $script:guiUpdateJob){return}
+    $version=$script:guiUpdateVersion
+    try{
+        if($Automatic -and (Test-Path -LiteralPath $script:guiUpdateAttempt -PathType Leaf)){
+            if(([IO.File]::ReadAllText($script:guiUpdateAttempt)).Trim() -ceq $version){
+                Set-ModUpdateFooter 'Available' "v$version is available. Manually select Install Update to retry."
+                return
+            }
+        }
+        if($null -ne $script:guiJob -or $script:guiMountingEditor -or (Test-ModDashboardEditorDirty)){
+            Set-ModUpdateDeferred 'Busy' 'Finish current launcher actions and save any boxer edits before installing.' ([bool]$Automatic);return
+        }
+        $game=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
+        if($game -ine $script:guiRoot){
+            Set-ModUpdateDeferred 'WrongRoot' 'Return to the installation that contains this launcher before updating.' ([bool]$Automatic);return
+        }
+        if(@(Get-BruisersProcesses $game).Count -ne 0){
+            Set-ModUpdateDeferred 'GameRunning' "v$version is available. Save and close Bruisers, then select Install Update in the bottom bar." ([bool]$Automatic);return
+        }
+        if(Test-Path -LiteralPath (Join-Path $script:ModRoot 'update-transaction.json')){throw 'Recover the interrupted update first.'}
+        [void](ConvertTo-ModUpdateVersion $version)
+        if(!$Automatic){
+            $answer=[System.Windows.Forms.MessageBox]::Show($form,("Download and install v$version from the configured GitHub repository? The launcher will close, verify the download, back up its previous files and restart. The game must stay closed."),'Install Launcher Update','YesNo','Question')
+            if($answer -ne [System.Windows.Forms.DialogResult]::Yes){return}
+        }
+        # Do not re-trigger the same automatic install on a failed restart.
+        [IO.File]::WriteAllText($script:guiUpdateAttempt,$version)
+        $work=Join-Path ([IO.Path]::GetTempPath()) ('TaeRosterUpdate-'+[Guid]::NewGuid().ToString('N'))
+        [void][IO.Directory]::CreateDirectory($work)
+        foreach($name in @('UpdateInstaller.ps1','UpdateCore.ps1','UpdateInstallCore.ps1','MigrationCore.ps1','GameControl.ps1','WindowedStartup.ps1','ActionLock.ps1','GuiProcess.ps1')){
+            $source=Join-Path $PSScriptRoot $name
+            $target=Join-Path $work $name
+            Copy-ModVerifiedFile $source $target (Get-ModFileSHA256 $source)
+        }
+        $parent=[Diagnostics.Process]::GetCurrentProcess()
+        try{$startTicks=$parent.StartTime.ToUniversalTime().Ticks}finally{$parent.Dispose()}
+        $params=@('-ModRoot',$script:ModRoot,'-Version',$version,'-ParentPid',([string]$PID),'-ParentStartTicks',([string]$startTicks))
+        $script:guiInstallingUpdate=$true
+        Set-ModUpdateFooter 'Installing' "Downloading and installing v$version. The launcher will restart."
+        $script:guiUpdateInstall.Enabled=$false;$script:guiUpdateOpen.Enabled=$false
+        $form.Refresh()
+        try{
+            Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList (Get-ModProcessArguments (Join-Path $work 'UpdateInstaller.ps1') $params) -WorkingDirectory $work -WindowStyle Hidden -ErrorAction Stop
+        }catch{$script:guiInstallingUpdate=$false;throw}
+        $form.Close()
+    }catch{
+        $script:guiInstallingUpdate=$false
+        $script:guiUpdateInstall.Enabled=$true
+        $script:guiUpdateOpen.Enabled=[bool]$script:guiUpdateReleaseUrl
+        Set-ModUpdateFooter 'InstallFailed' 'Update could not start. No launcher files were replaced.'
+        if(!$Automatic){[void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Launcher Updates','OK','Warning')}
+        Write-ModLog ('Update could not start: '+$_.Exception.Message) 'WARN'
+    }
 }
 function Sync-ModDashboardStatus {
     $script:guiPathLabel.Text=$script:guiRoot
@@ -644,7 +765,7 @@ function Sync-ModDashboardStatus {
     $footerTitle='Game folder required';$footerNote='Browse to the Bruisers Steam installation.';$playLabel='Play'
     if(Test-Path -LiteralPath (Join-Path $script:guiRoot 'data.win') -PathType Leaf){
         try{if(@(Get-BruisersProcesses $script:guiRoot).Count -gt 0){$script:guiGameState='Running';$status='Bruiser Is Running';$footerTitle='Bruiser Is Running';$playLabel='Restart'}else{$script:guiGameState='Closed';$status='Bruiser Is Closed';$footerTitle='Bruiser Is Closed'}}catch{$status='Game: status not verified';$footerTitle='Game status unverified'}
-        $footerNote='Start or restart the game through Steam.'
+        $footerNote='Start or restart via Steam.'
         if(Test-Path -LiteralPath $profileDir -PathType Container){$count=@(Get-ChildItem -LiteralPath $profileDir -Filter '*.json' -File -ErrorAction SilentlyContinue).Count;$status+="   |   $count JSON file(s)"}
     }
     if($script:guiGameState -eq 'Closed'){$script:guiStatusLabel.ForeColor=$script:ModGuiBlue}
@@ -871,9 +992,10 @@ $form.Add_FormClosing({
 $timer=New-Object System.Windows.Forms.Timer;$timer.Interval=500
 $timer.Add_Tick({
     try{
-        if($script:guiMountingEditor){return}
+        if($script:guiMountingEditor -or $script:guiInstallingUpdate){return}
         Sync-ModDashboardLog
         Sync-ModUpdateCheck
+        if($script:guiInstallingUpdate){return}
         if($null -ne $script:guiInlineState -and $script:guiInlineState.savedRevision -ne $script:guiInlineRevision){
             $script:guiInlineRevision=$script:guiInlineState.savedRevision
             $script:guiActivityLabel.Text='Saved '+[IO.Path]::GetFileName($script:guiInlineState.lastFile)+' to CustomBoxers.'

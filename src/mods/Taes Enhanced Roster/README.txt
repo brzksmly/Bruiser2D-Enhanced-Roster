@@ -1,4 +1,4 @@
-﻿BRUISER ENHANCED ROSTER | v0.6.0
+﻿BRUISER ENHANCED ROSTER | v0.6.1
 Release candidate - unofficial Windows / Steam mod by Tae
 
 Create the boxing roster you want to play. Bruiser Enhanced combines
@@ -9,27 +9,32 @@ favorites, and bring them into Quick Play without editing JSON by hand.
 
 UPGRADING FROM AN OLDER VERSION
 -------------------------------
-IMPORTANT: the mod folder is now named Taes Enhanced Roster.
-Before extracting this release, close the game and launcher, then
-make a separate backup of your entire existing mods\TaeRosterMod
-folder outside the game directory. Rename the ORIGINAL folder to
-Taes Enhanced Roster. Extract the ZIP into the game directory and
-allow the supplied files to replace the old launcher/resources only.
-This preserves CustomBoxers, original game backups, ownership data,
-logs, and recovery receipts. Do not delete any of them.
+If you installed v0.6.0 or an earlier release, install v0.6.1 once
+manually. The older launcher can only check updates, not install them.
+Close Bruisers and ALL mod launchers. Back up your existing mod folders
+and important saves separately. Extract the entire v0.6.1 player ZIP
+beside data.win, allowing the supplied launcher files to replace the old
+ones in mods\Taes Enhanced Roster. There is NO need to delete or rename
+mods\TaeRosterMod yourself.
 
-If both old and new folders already exist, do not merge or delete
-them blindly. Back up both outside the game folder; move the new
-folder aside, rename the old folder and re-extract this release.
-Keep any new or edited boxer JSONs from the other folder separately;
-copy them only after reviewing name conflicts. The launcher refuses
-to proceed when an older TaeRosterMod folder still exists alongside
-the new installation, to avoid splitting backups or profiles.
+On startup, the new launcher detects the old folder and automatically
+copies missing CustomBoxers, backups, logs and original recovery state
+into Taes Enhanced Roster. Copies are hash-verified. Only after all
+copies pass does it archive the COMPLETE old folder under:
+  <game folder>\Taes Enhanced Roster Recovery\migration-...\TaeRosterMod
+The old launcher is no longer active, but everything in it remains
+recoverable. Active same-name profile/log files are not overwritten;
+their older versions remain in the archive and the launcher reports
+conflicts. Different copies of the same backup/receipt or install state
+require manual review: migration stops without overwriting either.
+A running game, linked folder, lack of permissions or old launcher may
+also prevent migration. Save/close the game, keep both folders, and retry
+or contact support. Never delete your backups or recovery archives.
 
 QUICK START
 -----------
 1. Close Bruisers and any older mod launcher. If upgrading, follow
-   the folder migration instructions above FIRST.
+   the automatic migration instructions above.
 2. In Steam: Library > Bruisers 2D Boxing > Manage > Browse local files.
 3. Extract the ENTIRE ZIP into that game folder (beside data.win).
    Keep the supplied mods\Taes Enhanced Roster\resources directory intact.
@@ -112,15 +117,32 @@ GAME & TOOLS
   force-kill Bruisers. Legacy CMD Launcher remains available.
 
 LAUNCHER UPDATES
-  In Game & Tools > Launcher Updates, select Check for Updates.
-  GitHub-configured builds automatically check the latest published
-  stable release on startup; uncheck Check on startup to opt out.
-  If a new complete release is available, View GitHub Release opens
-  its official download page. Download the player ZIP and its SHA-256
-  checksum, then follow the normal upgrade instructions with the game
-  and launcher closed. This version does not install updates silently
-  or execute downloaded files. Offline or unconfigured builds retain
-  all existing launcher features.
+  Select Check for Updates beside the version in the bottom bar,
+  from any tab. Up to Date means no newer stable release was found.
+  A manual check that finds a newer complete release offers installation
+  immediately; confirm to download, verify, install and restart.
+  If you decline or must close Bruisers first, select Install Update in
+  the bottom bar later. Save and close Bruisers and finish any other launcher
+  action or unsaved boxer creation first. The launcher closes itself,
+  downloads the ZIP and matching checksum from the configured public
+  repository, verifies them and checks package paths, version and
+  PowerShell syntax. Previous launcher files are backed up before the
+  new ones are installed. The launcher then restarts.
+  GitHub-configured builds check the latest stable release on startup;
+  change Check on startup in Game & Tools to opt out. If GitHub is
+  unreachable or a release is incomplete, the footer reports that
+  instead of claiming Up to Date.
+  For automatic future installations, enable "Automatically install
+  newer releases on startup when safe". This is OFF by default; it needs
+  automatic checking enabled and the game closed. An unsuccessful auto
+  attempt is not repeatedly installed; use Install Update to retry.
+  The updater never force-closes the game, changes data.win, rewrites
+  active boxer JSON, game saves, backups, receipts or logs. Same-version,
+  prerelease, mismatched, incomplete or unsafe packages are refused.
+  View GitHub Release remains available for manual installation.
+  Offline or unconfigured builds retain all existing launcher features.
+  SHA-256 verifies matching bytes, not an independent publisher signature:
+  only configure a repository you trust.
 
 CHEATS - OPTIONAL, SINGLE-PLAYER
   Close Bruisers before applying or restoring a cheat.
@@ -180,9 +202,17 @@ UPDATING AND RECOVERY
 ---------------------
 - Close the older launcher and the game before extracting an update.
 - Follow the folder migration at the top of this guide for older builds.
-- Extract into the game folder over the renamed mod without deleting
-  fighter JSONs, backups or logs. Only recognized old setup files are
-  archived by the launcher.
+- For v0.6.1 and later, use the built-in installer for future updates.
+  Manual extraction remains available; keep all fighter JSONs and backups.
+- Update recovery archives are outside the active mod folder, in
+  <game folder>\Taes Enhanced Roster Recovery\update-...\previous-files.
+  A failed installation normally restores the previous launcher. A power
+  interruption or failed rollback leaves update-transaction.json in the
+  mod folder and update-plan.json in the recovery folder. Do not remove
+  the marker to bypass the guard. Keep the archive, close game/launcher,
+  and contact support with the plan/log for a verified restore. The
+  previous-files directory contains original launcher files; player data
+  was not an update target. Never delete game or player data to recover.
 - If a Steam update changes the game build, the mod may refuse an
   unsupported patch. Do not force the patch or delete backups.
 - For a regular restore, use Roster > Revert / Uninstall. If Free Punches

@@ -1,5 +1,23 @@
 ﻿BRUISER ENHANCED ROSTER - CHANGELOG
 
+v0.6.1 | Release candidate
+- Replaced the old-folder startup blocker with verified automatic migration.
+  Missing data is copied without overwriting existing files; the entire
+  old mod is archived after successful verification. Conflicting backup
+  records stop migration instead of risking an incorrect restoration.
+- Added Check for Updates beside the version on the persistent bottom bar.
+  Shows Up to Date after a successful current-version check, offers a
+  download/install on manual checks of newer releases, and reports failures.
+  Game & Tools retains update preferences and opt-in startup installation.
+- Added release checksum/metadata validation, restricted HTTPS downloads,
+  safe ZIP-path validation, launcher file backups, version-last placement,
+  rollback on ordinary errors, and interrupted-update recovery marker.
+- Kept all player JSONs, backups, game data, career data and logs outside
+  the updater's write scope. Existing mod features and profiles unchanged.
+- Added synthetic migration, conflict, ZIP and rollback checks to the
+  Windows test runner. Full Windows/game validation is still required.
+- v0.6.0 users must install this release manually once.
+
 v0.6.0 | Release candidate
 - Prepared GitHub repository source and allowlisted release packaging.
 - Added optional background checks of the configured public GitHub
