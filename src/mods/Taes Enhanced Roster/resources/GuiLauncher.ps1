@@ -17,7 +17,6 @@ Remove-Item Env:\TAE_ROSTER_GUI -ErrorAction SilentlyContinue
 Start-ModSessionLog
 $script:guiJob=$null
 $script:guiUpdateJob=$null
-$script:guiUpdateStarted=[DateTime]::MinValue
 $script:guiUpdateAutomatic=$false
 $script:guiUpdateReleaseUrl=''
 $script:guiUpdateVersion=''
@@ -605,14 +604,7 @@ Trace-ModGuiStartup 'Dashboard controls constructed'
 function Close-ModUpdateWorker {
     $job=$script:guiUpdateJob
     $script:guiUpdateJob=$null
-    if($null -eq $job){return}
-    try{
-        # Only this read-only child process can be stopped on exit/timeout.
-        if(!$job.process.HasExited){$job.process.Kill();[void]$job.process.WaitForExit(500)}
-    }catch{}finally{
-        foreach($file in @($job.stdout,$job.stderr)){Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue}
-        try{$job.process.Dispose()}catch{}
-    }
+    Stop-ModUpdateCheckWorker $job
 }
 function Set-ModUpdateFooter([string]$State,[string]$Message){
     $view=Get-ModUpdateFooterView $State
@@ -663,29 +655,33 @@ function Start-ModUpdateCheck([switch]$Automatic){
         $script:guiUpdateOpen.Enabled=$false;$script:guiUpdateInstall.Enabled=$false
         $script:guiUpdateReleaseUrl='';$script:guiUpdateVersion=''
         Set-ModUpdateFooter 'Checking' 'Checking stable GitHub releases...'
-        $script:guiUpdateStarted=[DateTime]::UtcNow
-        $script:guiUpdateJob=Start-ModHiddenScript (Join-Path $PSScriptRoot 'UpdateCheck.ps1')
+        $script:guiUpdateJob=Start-ModUpdateCheckWorker (Join-Path $PSScriptRoot 'UpdateCheck.ps1')
     }catch{
+        $detail=$_.Exception.Message
         Close-ModUpdateWorker
-        Show-ModUpdateResult (New-ModUpdateResult 'Unavailable' 'Update check could not start. The launcher still works offline.')
+        Write-ModLog ('Update check could not start: '+$detail) 'WARN'
+        Show-ModUpdateResult (New-ModUpdateResult 'Unavailable' ('Update check could not start: '+$detail))
     }
 }
 function Sync-ModUpdateCheck {
     if($null -eq $script:guiUpdateJob){return}
     try{
-        if($script:guiUpdateJob.process.HasExited){
-            if($script:guiUpdateJob.process.ExitCode -ne 0){throw 'Update worker exited unexpectedly.'}
-            $output=[IO.File]::ReadAllText($script:guiUpdateJob.stdout)
-            $result=ConvertFrom-Json -InputObject $output
-            if($result.status -notin @('Current','Available','NotConfigured','Incomplete','Unavailable') -or [string]::IsNullOrWhiteSpace([string]$result.message)){throw 'Invalid update result.'}
-            Show-ModUpdateResult $result
-        }elseif(([DateTime]::UtcNow-$script:guiUpdateStarted).TotalSeconds -ge 20){
-            throw 'Update check timed out.'
-        }else{return}
+        $result=Receive-ModUpdateCheckWorker $script:guiUpdateJob
+        if($null -eq $result){return}
     }catch{
-        Show-ModUpdateResult (New-ModUpdateResult 'Unavailable' 'GitHub update check was unavailable. Try again later.')
+        $detail=$_.Exception.Message
+        Write-ModLog ('Update check worker failed: '+$detail) 'WARN'
+        $result=New-ModUpdateResult 'Unavailable' ('Update check failed: '+$detail)
     }
     Close-ModUpdateWorker
+    try{
+        Show-ModUpdateResult $result
+        Write-ModLog ('Update check: '+$result.status+' - '+$result.message)
+    }catch{
+        $detail=$_.Exception.Message
+        Write-ModLog ('Update check presentation failed: '+$detail) 'WARN'
+        Show-ModUpdateResult (New-ModUpdateResult 'Unavailable' ('Update display failed: '+$detail))
+    }
     # An explicit check offers installation immediately. A startup check only
     # proceeds automatically if the player opted in, with failed attempts suppressed.
     if($script:guiUpdateVersion){

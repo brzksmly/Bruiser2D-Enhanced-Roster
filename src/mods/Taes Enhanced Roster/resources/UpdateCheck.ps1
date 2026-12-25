@@ -1,5 +1,5 @@
 ﻿# Read-only, bounded background worker. Never installs or executes downloads.
-param([string]$ConfigPath=(Join-Path $PSScriptRoot 'update-config.json'),[string]$VersionPath=(Join-Path $PSScriptRoot 'mod-version.txt'))
+param([string]$ConfigPath=(Join-Path $PSScriptRoot 'update-config.json'),[string]$VersionPath=(Join-Path $PSScriptRoot 'mod-version.txt'),[string]$ResultPath='')
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 . (Join-Path $PSScriptRoot 'UpdateCore.ps1')
@@ -26,4 +26,11 @@ try{
 }catch{
     $result=New-ModUpdateResult 'Unavailable' 'Update configuration or installed version could not be verified.'
 }
-$result | ConvertTo-Json -Compress -Depth 3
+if($ResultPath){
+    # Publish a complete UTF-8 response atomically. The dashboard does not
+    # depend on console encoding, redirected stdout, or Process.ExitCode.
+    Write-ModUpdateResultFile $ResultPath $result
+}else{
+    # Keep the original standalone PowerShell diagnostic interface.
+    $result | ConvertTo-Json -Compress -Depth 3
+}

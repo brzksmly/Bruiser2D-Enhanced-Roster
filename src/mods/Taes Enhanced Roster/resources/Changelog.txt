@@ -1,6 +1,18 @@
 ﻿BRUISER ENHANCED ROSTER - CHANGELOG
 
-v0.6.1 | Release candidate
+v0.6.2 | Update-check repair
+- Fixed the launcher displaying Check Failed after a successful GitHub
+  version check. The background worker now publishes a complete UTF-8
+  result file instead of relying on redirected console output or exit code.
+- Added detailed update-check results and errors to Session Activity.
+- Added offline hidden-worker handoff regression tests.
+- Confirmed the repaired v0.6.1 GUI reports Up to Date on the maintainer's
+  Windows PC. Full download/install/restart validation remains pending.
+- No roster, career, custom boxer or game file changes.
+- Users with an unpatched v0.6.1 checker failure may need to manually
+  install v0.6.2 once.
+
+v0.6.1 | Previous release
 - Replaced the old-folder startup blocker with verified automatic migration.
   Missing data is copied without overwriting existing files; the entire
   old mod is archived after successful verification. Conflicting backup

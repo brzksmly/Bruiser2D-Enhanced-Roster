@@ -1,9 +1,11 @@
-﻿BRUISER ENHANCED ROSTER v0.6.1 - ADVANCED GUIDE
+﻿BRUISER ENHANCED ROSTER v0.6.2 - ADVANCED GUIDE
 =======================
 PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
-- v0.6.1 adds verified automatic folder migration and in-launcher update installation.
-  The first v0.6.1 install is manual. Future installations can be opted into
-  in Game & Tools. Check README.txt for automatic install and recovery details.
+- v0.6.2 repairs the GUI update-check result handoff and adds useful
+  diagnostic logs. v0.6.1 added automatic folder migration and in-launcher
+  update installation. Install v0.6.2 manually if coming from an older
+  unpatched version. Future startup installations can be opted into in
+  Game & Tools. See README.txt for automatic install and recovery details.
 - Fixed the invalid path character when selecting a Career Save in Cheats.
 - Main launcher is now Enhanced Roster.bat. Known old copies are archived
   on startup; existing custom boxers, save backups, and settings are retained.
@@ -104,7 +106,7 @@ Unofficial Windows / Steam fan mod
 
 INSTALL
 Before upgrading, close Bruisers and all launchers, keep separate backups
-of your old mod and saves, and extract the complete v0.6.1 ZIP. Startup
+of your old mod and saves, and extract the complete v0.6.2 ZIP. Startup
 migrates missing player data, checks recovery record conflicts, and
 archives the complete older folder under Taes Enhanced Roster Recovery.
 Do not manually delete old folders or recovery archives. See README.txt

@@ -1,4 +1,4 @@
-﻿BRUISER ENHANCED ROSTER | v0.6.1
+﻿BRUISER ENHANCED ROSTER | v0.6.2
 Release candidate - unofficial Windows / Steam mod by Tae
 
 Create the boxing roster you want to play. Bruiser Enhanced combines
@@ -9,10 +9,12 @@ favorites, and bring them into Quick Play without editing JSON by hand.
 
 UPGRADING FROM AN OLDER VERSION
 -------------------------------
-If you installed v0.6.0 or an earlier release, install v0.6.1 once
-manually. The older launcher can only check updates, not install them.
+If you installed v0.6.0 or earlier, manually install v0.6.2 once. The
+older launcher cannot install updates. If your original v0.6.1 launcher
+shows Check Failed, install v0.6.2 manually as well. A repaired v0.6.1
+launcher can offer the v0.6.2 update when published.
 Close Bruisers and ALL mod launchers. Back up your existing mod folders
-and important saves separately. Extract the entire v0.6.1 player ZIP
+and important saves separately. Extract the entire v0.6.2 player ZIP
 beside data.win, allowing the supplied launcher files to replace the old
 ones in mods\Taes Enhanced Roster. There is NO need to delete or rename
 mods\TaeRosterMod yourself.
@@ -131,7 +133,8 @@ LAUNCHER UPDATES
   GitHub-configured builds check the latest stable release on startup;
   change Check on startup in Game & Tools to opt out. If GitHub is
   unreachable or a release is incomplete, the footer reports that
-  instead of claiming Up to Date.
+  instead of claiming Up to Date. v0.6.2 fixes GUI result delivery
+  after a successful GitHub check and logs detailed background errors.
   For automatic future installations, enable "Automatically install
   newer releases on startup when safe". This is OFF by default; it needs
   automatic checking enabled and the game closed. An unsuccessful auto
@@ -202,7 +205,8 @@ UPDATING AND RECOVERY
 ---------------------
 - Close the older launcher and the game before extracting an update.
 - Follow the folder migration at the top of this guide for older builds.
-- For v0.6.1 and later, use the built-in installer for future updates.
+- For v0.6.2 and later (or repaired v0.6.1), use the built-in installer
+  for future updates.
   Manual extraction remains available; keep all fighter JSONs and backups.
 - Update recovery archives are outside the active mod folder, in
   <game folder>\Taes Enhanced Roster Recovery\update-...\previous-files.

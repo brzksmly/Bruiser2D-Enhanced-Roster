@@ -84,6 +84,21 @@ class ReleaseBuildTests(unittest.TestCase):
             self.assertLessEqual(btn_y+btn_h, 65)
             self.assertLessEqual(max(version_x+version_w, btn_x+btn_w), social_x-(1180-1084))
 
+    def test_structured_update_worker_packaging(self):
+        archive, _ = build(self.out, "ExampleOwner/ExampleRepo", "v"+self.version)
+        with zipfile.ZipFile(archive) as z:
+            gui = z.read(str(PREFIX / "resources/GuiLauncher.ps1")).decode("utf-8-sig")
+            core = z.read(str(PREFIX / "resources/UpdateCore.ps1")).decode("utf-8-sig")
+            worker = z.read(str(PREFIX / "resources/UpdateCheck.ps1")).decode("utf-8-sig")
+            tests = z.read(str(PREFIX / "resources/Test-UpdateCheck.ps1")).decode("utf-8-sig")
+            self.assertIn("Start-ModUpdateCheckWorker", gui)
+            self.assertIn("Receive-ModUpdateCheckWorker $script:guiUpdateJob", gui)
+            self.assertNotIn("guiUpdateJob.process.ExitCode", gui)
+            self.assertIn("Write-ModUpdateResultFile $ResultPath $result", worker)
+            self.assertIn("[IO.File]::Move($partial,$Path)", core)
+            self.assertIn("Read-ModUpdateResultFile $Job.resultPath", core)
+            self.assertIn("Hidden worker result was not returned.", tests)
+
     def test_stable_archive(self):
         archive, _ = build(self.out)
         a = archive.read_bytes()

@@ -1,6 +1,7 @@
 ﻿# Offline synthetic checks, no game, no GitHub connection.
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'UpdateCore.ps1')
+. (Join-Path $PSScriptRoot 'GuiProcess.ps1')
 function Assert-UpdateTest([bool]$Condition,[string]$Message){if(!$Condition){throw $Message}}
 $repo='ExampleOwner/ExampleRepo'
 $asset=[pscustomobject]@{name='Bruiser_Enhanced_Roster_v0.6.1.zip';state='uploaded';size=12345}
@@ -57,4 +58,38 @@ Assert-UpdateTest ((Get-ModUpdateInstallIntent $false $false) -ceq 'Manual') 'Ma
 Assert-UpdateTest ((Get-ModUpdateInstallIntent $false $true) -ceq 'Manual') 'Manual check must not silently restart.'
 Assert-UpdateTest ((Get-ModUpdateInstallIntent $true $false) -ceq 'Offer') 'Startup must respect auto-install opt-out.'
 Assert-UpdateTest ((Get-ModUpdateInstallIntent $true $true) -ceq 'Automatic') 'Opted-in startup must install when safe.'
-Write-Host 'PASS: offline update metadata, version, channel, asset, URL, configuration, footer and installation-intent checks.' -ForegroundColor Green
+# Exercise the same process handoff used by the dashboard, with no network.
+$testRoot=Join-Path ([IO.Path]::GetTempPath()) ('ModUpdateTransportTest-'+[Guid]::NewGuid().ToString('N'))
+$worker=$null
+try{
+    [void][IO.Directory]::CreateDirectory($testRoot)
+    $config=Join-Path $testRoot 'update-config.json'
+    $versionFile=Join-Path $testRoot 'version.txt'
+    $resultPath=Join-Path $testRoot 'result.json'
+    [IO.File]::WriteAllText($config,'{"repository":"","autoCheck":true}')
+    [IO.File]::WriteAllText($versionFile,'0.6.1')
+    Write-ModUpdateResultFile $resultPath $current
+    $result=Read-ModUpdateResultFile $resultPath
+    Assert-UpdateTest ($result.status -eq 'Current' -and $result.message -like 'Up to Date*') 'Structured current result lost.'
+    Assert-UpdateTest (!(Test-Path -LiteralPath ($resultPath+'.tmp'))) 'Partial result was not cleaned.'
+    Remove-Item -LiteralPath $resultPath -Force
+    [IO.File]::WriteAllText($resultPath,'{"status":"Current"}')
+    $threw=$false;try{[void](Read-ModUpdateResultFile $resultPath)}catch{$threw=$true}
+    Assert-UpdateTest $threw 'Invalid response was accepted.'
+    # The transport must succeed through the actual hidden process launcher,
+    # without querying GitHub or requiring Process.ExitCode to be available.
+    $worker=Start-ModUpdateCheckWorker (Join-Path $PSScriptRoot 'UpdateCheck.ps1') $config $versionFile
+    $result=$null
+    do{
+        $result=Receive-ModUpdateCheckWorker $worker 40
+        if($null -eq $result){Start-Sleep -Milliseconds 100}
+    }while($null -eq $result)
+    Assert-UpdateTest ($result.status -eq 'NotConfigured') 'Hidden worker result was not returned.'
+    Stop-ModUpdateCheckWorker $worker
+    Assert-UpdateTest (!(Test-Path -LiteralPath $worker.resultPath)) 'Temporary result was not removed.'
+    $worker=$null
+}finally{
+    if($null -ne $worker){Stop-ModUpdateCheckWorker $worker}
+    if(Test-Path -LiteralPath $testRoot){Remove-Item -LiteralPath $testRoot -Recurse -Force}
+}
+Write-Host 'PASS: offline version, metadata, footer, installation intent and hidden worker transport checks.' -ForegroundColor Green
