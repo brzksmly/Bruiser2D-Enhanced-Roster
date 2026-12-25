@@ -1,0 +1,51 @@
+﻿BRUISER ENHANCED ROSTER v0.6.1 - RELEASE CHECKS
+
+Completed in the build workspace:
+PASS - Valid JSON and no invalid control characters in text files.
+PASS - Creator template and all 60 bundled profiles meet the audited
+       profile validation bounds, including fractional Boxing IQ.
+PASS - Both optional example JSON profiles match the creator schema.
+PASS - Counts: 116 fighter names, 60 presets, 89 career entries, 30 elites.
+PASS - Binary patch definitions, roster presets and career resources
+       match the preceding release byte-for-byte.
+PASS - Three experimental stamina patch byte targets match the
+       inspected original data.win build.
+PASS - Startup dependencies and named launcher entry points are present.
+PASS - Documentation and version are consistent; no data.win or career
+       save is packaged, and no active CustomBoxers JSONs are included.
+
+PASS - Renamed package paths and launcher references to Taes Enhanced Roster.
+PASS - README is next to the launcher and the in-app guide matches it.
+PASS - Static review of upgrade instructions and the pause-menu reload
+       workflow against the current launcher prompts.
+
+PASS - Offline package builder tests, including release naming,
+       repository injection, checksum, tag mismatch and stable rebuild.
+PASS - No game binary, active player JSON, logs or backups in the ZIP.
+
+Additional Windows checks (included, not executed locally):
+- Test-UpdateCheck.ps1 validates version and release metadata, footer
+  states, older-release handling and install-intent selection offline.
+- On Windows, verify the version and Check for Updates button fit at
+  minimum dashboard width. Check current, offline and new-release states.
+- Test-MigrationUpdate.ps1 exercises synthetic migration, critical
+  recovery conflicts, interrupted-copy retry, unsafe ZIP paths,
+  checksum name validation, complete staging, rollback and preservation.
+- On Windows, check automatic migration with both folders, verify the
+  archived old profiles/backups, and test a real newer release update
+  on a disposable install with automatic installation opted in.
+- Check interrupted recovery marker and rollback archive retention.
+The automatic release workflow is included but not run here.
+
+Required before claiming Windows/live-game validation:
+- Run Test-Release.ps1 with Windows PowerShell 5.1.
+- On a backed-up installation, open the launcher and switch all tabs.
+- In Legacy CMD option 9, create a new unique profile, change its
+  skills/appearance, preview, save, edit and duplicate.
+- Import with Load & Play and verify Quick Play > Custom.
+- On a disposable career, apply and restore money and skill points.
+- Test Free Punches and hot reload only on a verified compatible build.
+
+The Windows test runner is included but was not executed in the build
+workspace (Windows PowerShell/WinForms and a running game were unavailable).
+This is a release candidate. Experimental functionality remains opt-in.

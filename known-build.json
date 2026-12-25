@@ -1,0 +1,1582 @@
+{
+  "originalSHA256": "E8AA713681ACD58AB45BA799861419C2C74DFA8EF71571930A85C1E9EA6BE119",
+  "patchedSHA256": "0C8ED90CE33FEC427C15361AB5C6AC18335FC835E796990D312DD68D33BEF287",
+  "size": 524918986,
+  "patches": [
+    {
+      "offset": 3926348,
+      "bytes": "HEA="
+    },
+    {
+      "offset": 3926384,
+      "bytes": "FEA="
+    },
+    {
+      "offset": 5205436,
+      "bytes": "PA=="
+    },
+    {
+      "offset": 5766424,
+      "bytes": "uCk="
+    },
+    {
+      "offset": 5871876,
+      "bytes": "jI0H"
+    },
+    {
+      "offset": 5872568,
+      "bytes": "/Io="
+    },
+    {
+      "offset": 5981456,
+      "bytes": "kBQG"
+    },
+    {
+      "offset": 6175168,
+      "bytes": "hO8="
+    },
+    {
+      "offset": 6176908,
+      "bytes": "1OUC"
+    },
+    {
+      "offset": 6267908,
+      "bytes": "NI8="
+    },
+    {
+      "offset": 6318160,
+      "bytes": "QME="
+    },
+    {
+      "offset": 6318172,
+      "bytes": "QME="
+    },
+    {
+      "offset": 6318212,
+      "bytes": "LO0="
+    },
+    {
+      "offset": 6362528,
+      "bytes": "6BA="
+    },
+    {
+      "offset": 6363084,
+      "bytes": "jA4="
+    },
+    {
+      "offset": 6365540,
+      "bytes": "KAc="
+    },
+    {
+      "offset": 6365588,
+      "bytes": "dFI="
+    },
+    {
+      "offset": 6365764,
+      "bytes": "uAU="
+    },
+    {
+      "offset": 6366028,
+      "bytes": "JAM="
+    },
+    {
+      "offset": 6366288,
+      "bytes": "IAA="
+    },
+    {
+      "offset": 6366316,
+      "bytes": "+Q=="
+    },
+    {
+      "offset": 6366319,
+      "bytes": "wTA="
+    },
+    {
+      "offset": 6366324,
+      "bytes": "YQ=="
+    },
+    {
+      "offset": 6366326,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366330,
+      "bytes": "UgdU"
+    },
+    {
+      "offset": 6366339,
+      "bytes": "B1M="
+    },
+    {
+      "offset": 6366342,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366346,
+      "bytes": "UgdVAA+EAABSB1kAD4QAAFIHYw=="
+    },
+    {
+      "offset": 6366366,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366370,
+      "bytes": "UgdW"
+    },
+    {
+      "offset": 6366379,
+      "bytes": "B1w="
+    },
+    {
+      "offset": 6366382,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366386,
+      "bytes": "UgdDAA+EAABSB00AD4QAAFIHRQ=="
+    },
+    {
+      "offset": 6366406,
+      "bytes": "D4QAAFIHRg=="
+    },
+    {
+      "offset": 6366419,
+      "bytes": "By4="
+    },
+    {
+      "offset": 6366422,
+      "bytes": "D4QAAFIHMAAPhAAAUgcv"
+    },
+    {
+      "offset": 6366444,
+      "bytes": "Hw=="
+    },
+    {
+      "offset": 6366452,
+      "bytes": "IA=="
+    },
+    {
+      "offset": 6366454,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366458,
+      "bytes": "UgdJAA+EAA=="
+    },
+    {
+      "offset": 6366466,
+      "bytes": "Ugc5AA+EAABSBzs="
+    },
+    {
+      "offset": 6366478,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366482,
+      "bytes": "UgceAA+EAA=="
+    },
+    {
+      "offset": 6366490,
+      "bytes": "UgdB"
+    },
+    {
+      "offset": 6366494,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366498,
+      "bytes": "UgdCAA+EAA=="
+    },
+    {
+      "offset": 6366506,
+      "bytes": "UgdA"
+    },
+    {
+      "offset": 6366510,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366514,
+      "bytes": "UgcTAA+EAA=="
+    },
+    {
+      "offset": 6366522,
+      "bytes": "UgdY"
+    },
+    {
+      "offset": 6366526,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366530,
+      "bytes": "UgdQ"
+    },
+    {
+      "offset": 6366534,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366538,
+      "bytes": "UgcM"
+    },
+    {
+      "offset": 6366542,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366546,
+      "bytes": "Ugcy"
+    },
+    {
+      "offset": 6366550,
+      "bytes": "D4QAAFIHMQ=="
+    },
+    {
+      "offset": 6366558,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366562,
+      "bytes": "UgdK"
+    },
+    {
+      "offset": 6366572,
+      "bytes": "LQ=="
+    },
+    {
+      "offset": 6366580,
+      "bytes": "Ug=="
+    },
+    {
+      "offset": 6366582,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366586,
+      "bytes": "UgcdAA+EAA=="
+    },
+    {
+      "offset": 6366594,
+      "bytes": "Ugc+"
+    },
+    {
+      "offset": 6366598,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366602,
+      "bytes": "Ugc/"
+    },
+    {
+      "offset": 6366606,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366610,
+      "bytes": "UgdE"
+    },
+    {
+      "offset": 6366614,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366618,
+      "bytes": "UgcXAA+EAABSB08AD4QA"
+    },
+    {
+      "offset": 6366634,
+      "bytes": "UgcN"
+    },
+    {
+      "offset": 6366638,
+      "bytes": "D4QAAFIHFg=="
+    },
+    {
+      "offset": 6366646,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366650,
+      "bytes": "UgcZAA+EAA=="
+    },
+    {
+      "offset": 6366658,
+      "bytes": "Ugcb"
+    },
+    {
+      "offset": 6366662,
+      "bytes": "D4QAAFIHEAA="
+    },
+    {
+      "offset": 6366671,
+      "bytes": "hAA="
+    },
+    {
+      "offset": 6366674,
+      "bytes": "Ugca"
+    },
+    {
+      "offset": 6366678,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366682,
+      "bytes": "UgcY"
+    },
+    {
+      "offset": 6366686,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366690,
+      "bytes": "UgcP"
+    },
+    {
+      "offset": 6366694,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366698,
+      "bytes": "UgcS"
+    },
+    {
+      "offset": 6366702,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366706,
+      "bytes": "Ugc8"
+    },
+    {
+      "offset": 6366710,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366714,
+      "bytes": "Ugcp"
+    },
+    {
+      "offset": 6366718,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366722,
+      "bytes": "Ugco"
+    },
+    {
+      "offset": 6366726,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366730,
+      "bytes": "UgdI"
+    },
+    {
+      "offset": 6366734,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366738,
+      "bytes": "Ugc9"
+    },
+    {
+      "offset": 6366742,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366746,
+      "bytes": "UgdH"
+    },
+    {
+      "offset": 6366750,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366754,
+      "bytes": "UgcL"
+    },
+    {
+      "offset": 6366758,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366762,
+      "bytes": "Ugcn"
+    },
+    {
+      "offset": 6366766,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366770,
+      "bytes": "UgcV"
+    },
+    {
+      "offset": 6366774,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366778,
+      "bytes": "UgcU"
+    },
+    {
+      "offset": 6366782,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366786,
+      "bytes": "UgcO"
+    },
+    {
+      "offset": 6366790,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366794,
+      "bytes": "UgcR"
+    },
+    {
+      "offset": 6366798,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366802,
+      "bytes": "Ugc8"
+    },
+    {
+      "offset": 6366806,
+      "bytes": "AtlIGAAAAg=="
+    },
+    {
+      "offset": 6366814,
+      "bytes": "AtlI/AIA+f9VRRQ="
+    },
+    {
+      "offset": 6366826,
+      "bytes": "AKA="
+    },
+    {
+      "offset": 6366830,
+      "bytes": "Atlw"
+    },
+    {
+      "offset": 6366834,
+      "bytes": "AAD3/w+E"
+    },
+    {
+      "offset": 6366845,
+      "bytes": "AA=="
+    },
+    {
+      "offset": 6366848,
+      "bytes": "AA=="
+    },
+    {
+      "offset": 6366850,
+      "bytes": "JQc="
+    },
+    {
+      "offset": 6366854,
+      "bytes": "BcBQLwAAAQ=="
+    },
+    {
+      "offset": 6366862,
+      "bytes": "AtmwCAUA+f9VRQ=="
+    },
+    {
+      "offset": 6366874,
+      "bytes": "AKD5/wXBHA=="
+    },
+    {
+      "offset": 6366882,
+      "bytes": "AKD5/wXBHA=="
+    },
+    {
+      "offset": 6366890,
+      "bytes": "AKD3/w+EAA=="
+    },
+    {
+      "offset": 6366898,
+      "bytes": "VUXwRQCA+f8FwTA="
+    },
+    {
+      "offset": 6366910,
+      "bytes": "AKD5/wXBFA=="
+    },
+    {
+      "offset": 6366919,
+      "bytes": "oPf/"
+    },
+    {
+      "offset": 6366926,
+      "bytes": "VUW8RgCA+f8FwWACAKAA"
+    },
+    {
+      "offset": 6366942,
+      "bytes": "AtnEAgAA9/8PhPn/BcHE"
+    },
+    {
+      "offset": 6366958,
+      "bytes": "AKAA"
+    },
+    {
+      "offset": 6366962,
+      "bytes": "JQcA"
+    },
+    {
+      "offset": 6366966,
+      "bytes": "VUXEAgAANwIAtgE="
+    },
+    {
+      "offset": 6366978,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6366982,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6366986,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6366991,
+      "bytes": "tgEAALYBAA=="
+    },
+    {
+      "offset": 6366999,
+      "bytes": "tgEAALYBAAC2AQA="
+    },
+    {
+      "offset": 6367011,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367014,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367018,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367023,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367026,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367031,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367034,
+      "bytes": "ALYBAAC2AQAAtgEA"
+    },
+    {
+      "offset": 6367047,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367050,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367054,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367059,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367062,
+      "bytes": "ALYBAAC2AQAAtgEA"
+    },
+    {
+      "offset": 6367075,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367078,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367082,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367087,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367090,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367094,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367099,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367102,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367106,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367111,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367114,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367119,
+      "bytes": "tgEAALYBAAC2AQ=="
+    },
+    {
+      "offset": 6367131,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367134,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367138,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367143,
+      "bytes": "tgEA"
+    },
+    {
+      "offset": 6560240,
+      "bytes": "AQAPhA=="
+    },
+    {
+      "offset": 7080312,
+      "bytes": "Eg=="
+    },
+    {
+      "offset": 7132272,
+      "bytes": "oA=="
+    },
+    {
+      "offset": 7132332,
+      "bytes": "Eg=="
+    },
+    {
+      "offset": 7132532,
+      "bytes": "MQ=="
+    },
+    {
+      "offset": 7176852,
+      "bytes": "Ug=="
+    },
+    {
+      "offset": 7263752,
+      "bytes": "dw=="
+    },
+    {
+      "offset": 7263792,
+      "bytes": "dw=="
+    },
+    {
+      "offset": 7516212,
+      "bytes": "Pg=="
+    },
+    {
+      "offset": 7516232,
+      "bytes": "Cg=="
+    },
+    {
+      "offset": 7516236,
+      "bytes": "ZCY="
+    },
+    {
+      "offset": 7516252,
+      "bytes": "BA=="
+    },
+    {
+      "offset": 7516256,
+      "bytes": "WCk="
+    },
+    {
+      "offset": 7516272,
+      "bytes": "BA=="
+    },
+    {
+      "offset": 7516276,
+      "bytes": "dCk="
+    },
+    {
+      "offset": 7516292,
+      "bytes": "BA=="
+    },
+    {
+      "offset": 7516296,
+      "bytes": "KCk="
+    },
+    {
+      "offset": 7563984,
+      "bytes": "kQ=="
+    },
+    {
+      "offset": 7564104,
+      "bytes": "uw=="
+    },
+    {
+      "offset": 7564344,
+      "bytes": "Vw=="
+    },
+    {
+      "offset": 7564848,
+      "bytes": "rg=="
+    },
+    {
+      "offset": 7575024,
+      "bytes": "nQ=="
+    },
+    {
+      "offset": 7575600,
+      "bytes": "XQ=="
+    },
+    {
+      "offset": 7575636,
+      "bytes": "TQ=="
+    },
+    {
+      "offset": 7577592,
+      "bytes": "ZQ=="
+    },
+    {
+      "offset": 7577844,
+      "bytes": "KQ=="
+    },
+    {
+      "offset": 7579020,
+      "bytes": "ZQ=="
+    },
+    {
+      "offset": 7592964,
+      "bytes": "pw=="
+    },
+    {
+      "offset": 7768568,
+      "bytes": "bBWEAIAVhACUFYQApBWEALgVhADIFYQA1BWEAOQVhAD0FYQABBaEABgWhAAwFoQARBaEAFgWhABsFoQAfBaEAIwWhACkFoQAuBaEAMwWhADgFoQA8BaEAAQXhAAYF4QAMBeEAEQXhABYF4QAbBeEAIQXhACUF4QAqBeEALgXhADIF4QA3BeEAPAXhAAAGIQAEBiEACgYhAA8GIQAUBiEAGQYhAB0GIQAiBiEAJwYhACwGIQAxBiEANgYhADsGIQAABmEABQZhAAkGYQANBmEAEQZhABYGYQAaBmEAHgZhACQGYQApBmEALgZhADMGYQA4BmEAPQZhAAIGoQAHBqEADQahABEGoQAWBqEAGgahAB8GoQAlBqEAKQahAC8GoQA1BqEAOQahAD4GoQACBuEABwbhAAsG4QAQBuEAFAbhABgG4QAdBuEAIQbhACYG4QArBuEAMAbhADUG4QA6BuEAPgbhAAIHIQAHByEADAchABEHIQAWByEAGwchAB8HIQAjByEAJwchACsHIQAwByEANQchADoHIQA/ByEAAwdhAAgHYQAMB2EAEQdhABUHYQAZB2EAHAdhACAHYQA"
+    },
+    {
+      "offset": 8362464,
+      "bytes": "EAAAAEZsb3lkIE1heXdlYXRoZXIAAAAA"
+    },
+    {
+      "offset": 8362596,
+      "bytes": "DgAAAFJvY2t5IE1hcmNpYW5vAAA="
+    },
+    {
+      "offset": 8362720,
+      "bytes": "CQAAAEpvZSBMb3VpcwAAAA=="
+    },
+    {
+      "offset": 8362840,
+      "bytes": "EgAAAFN1Z2FyIFJheSBSb2JpbnNvbgAA"
+    },
+    {
+      "offset": 8362968,
+      "bytes": "EQAAACdJcm9uJyBNaWtlIFR5c29uAAAA"
+    },
+    {
+      "offset": 8656236,
+      "bytes": "DAAAAENhc3NpdXMgQ2xheQAAAAAMAAAAUi4gSm9uZXMgSnIuAAAAAAgAAABMLiBMZXdpcwAAAAAMAAAARS4gSG9seWZpZWxkAAAAAAkAAABSLiBIYXR0b24AAAAHAAAAVC4gRnVyeQAJAAAAQS4gSm9zaHVhAAAACwAAAEouIENhbHphZ2hlAAsAAABSLiBNYXJjaWFubwAOAAAAR2VvcmdlIEZvcmVtYW4AABIAAABCaWcgR2VvcmdlIEZvcmVtYW4AAAwAAABSaWRkaWNrIEJvd2UAAAAADAAAAExhcnJ5IEhvbG1lcwAAAAAMAAAATXVoYW1tYWQgQWxpAAAAAAsAAABKb2UgRnJhemllcgAKAAAATWlrZSBUeXNvbgAAEQAAAEV2YW5kZXIgSG9seWZpZWxkAAAADAAAAE5hc2VlbSBIYW1lZAAAAAAOAAAATWFubnkgUGFjcXVpYW8AAAwAAABKdWxpbyBDaGF2ZXoAAAAACwAAAFAuIFdoaXRha2VyAA0AAABSb2JlcnRvIER1cmFuAAAADQAAAFRob21hcyBIZWFybnMAAAARAAAAU3VnYXIgUmF5IExlb25hcmQAAAANAAAATWFydmluIEhhZ2xlcgAAAAwAAABSaWNreSBIYXR0b24AAAAADwAAAEJlcm5hcmQgSG9wa2lucwAQAAAAT3NjYXIgRGUgTGEgSG95YQAAAAAKAAAAUy4gU2FuY2hlegAADgAAAEZlbGl4IFRyaW5pZGFkAAAJAAAAWS4gR2FtYm9hAAAACgAAAE5pZ2VsIEJlbm4AAAwAAABDaHJpcyBFdWJhbmsAAAAADQAAAFN0ZXZlIENvbGxpbnMAAAALAAAARnJhbmsgQnJ1bm8ACgAAAENhcmwgRnJvY2gAABIAAABTdWdhciBSYXkgUm9iaW5zb24AAA0AAABSb3kgSm9uZXMgSnIuAAAADAAAAExlbm5veCBMZXdpcwAAAAAOAAAAVG9tbXkgTW9ycmlzb24AAAoAAABNaWNreSBXYXJkAAAMAAAAQXJ0dXJvIEdhdHRpAAAAAAwAAABKb2UgQ2FsemFnaGUAAAAADAAAAEVyaWsgTW9yYWxlcwAAAAANAAAASi4gTS4gTWFycXVlegAAAA0AAABNLiBBLiBCYXJyZXJhAAAADAAAAFcuIEtsaXRzY2hrbwAAAAAMAAAAVi4gS2xpdHNjaGtvAAAAAA0AAABFcm5pZSBTaGF2ZXJzAAAACgAAAEtlbiBOb3J0b24AAAgAAABSb24gTHlsZQAAAAALAAAARC4gQ29ycmFsZXMADgAAAEouIEwuIENhc3RpbGxvAAAKAAAAQnV0dGVyYmVhbgAACwAAAEphbWVzIFRvbmV5ABAAAABMaWdodHMgT3V0IFRvbmV5AAAAAAwAAABNaWd1ZWwgQ290dG8AAAAADgAAAE9sZWtzYW5kciBVc3lrAAAOAAAAQ2FuZWxvIEFsdmFyZXoAAAwAAABEbWl0cnkgQml2b2wAAAAADwAAAEFydHVyIEJldGVyYmlldgAPAAAARGF2aWQgQmVuYXZpZGV6AA0AAABWLiBMb21hY2hlbmtvAAAAEAAAAFNoYWt1ciBTdGV2ZW5zb24AAAAACwAAAFJ5YW4gR2FyY2lhAA4AAABHZXJ2b250YSBEYXZpcwAACwAAAERldmluIEhhbmV5AA0AAABUZW9maW1vIExvcGV6AAAAEAAAAFRlcmVuY2UgQ3Jhd2ZvcmQAAAAACwAAAE5hb3lhIElub3VlABAAAABFcnJvbCBTcGVuY2UgSnIuAAAAABEAAABHZW5uYWRpeSBHb2xvdmtpbgAAAAoAAABEYXZpZCBIYXllAAAMAAAAVmljdG9yIE9ydGl6AAAAAAsAAABKYXJvbiBFbm5pcwAOAAAASnVudG8gTmFrYXRhbmkAAAoAAABUeXNvbiBGdXJ5AAAOAAAAQW50aG9ueSBKb3NodWEAAAsAAABUb255IEJlbGxldwAKAAAAQW5kcmUgV2FyZAAADgAAAEtleXNoYXduIERhdmlzAAAKAAAASXNhYWMgQ3J1egAADAAAAFpoaWxlaSBaaGFuZwAAAAANAAAARGFuaWVsIER1Ym9pcwAAAAwAAABBZ2l0IEthYmF5ZWwAAAAADgAAAERlb250YXkgV2lsZGVyAAANAAAASm9zZXBoIFBhcmtlcgAAAAkAAABKb2UgSm95Y2UAAAAKAAAARC4gQ2hpc29yYQAADwAAAEplc3NlIFJvZHJpZ3VlegAMAAAATWFzYXl1a2kgSXRvAAAAAA0AAABGYWJpbyBXYXJkbGV5AAAADQAAAEZpbGlwIEhyZ292aWMAAAANAAAARGlsbGlhbiBXaHl0ZQAAAAsAAABDYWxlYiBQbGFudAAJAAAATS4gQmFrb2xlAAAACwAAAEphaSBPcGV0YWlhAAoAAABHLiBSYW1pcmV6AAAMAAAAUm9ja3kgQmFsYm9hAAAAAAwAAABBcG9sbG8gQ3JlZWQAAAAADAAAAEFkb25pcyBDcmVlZAAAAAAMAAAAQ2x1YmJlciBMYW5nAAAAAAoAAABJdmFuIERyYWdvAAAMAAAAVmlrdG9yIERyYWdvAAAAAAsAAABTcGlkZXIgUmljbwAPAAAASXBwbyBNYWt1bm91Y2hpAAsAAABUb21teSBSaWxleQAKAAAATGl0dGxlIE1hYwAABgAAAEJhbHJvZwAACwAAAElzYWFjIEZyb3N0AAwAAABBbmRyZSBCaXNob3AAAAAA"
+    }
+  ],
+  "updatedStrings": 116,
+  "legacyPatchedSHA256": "9E016B203EE7513775C95103493C0551734CB731841399F7A5BDD54FDEC75B54",
+  "previousPatchedSHA256": "0FD5B24161D8C193B4328D5466CC9F756F13BC8C4B872DC15595C40C62BC1862",
+  "nativeDefaultPatch": {
+    "offset": 6560240,
+    "bytes": "AQAPhA=="
+  },
+  "previousNativePatchedSHA256": "897D7A2FE76BC53EB623FB71FAF010107A8A01446B61801DF89FA46E01A05D7F",
+  "menuRestorePatch": {
+    "offset": 8674692,
+    "bytes": "DwAAAFVJX01lbnVfVmVyc2lvbgA="
+  },
+  "previousEditorPatchedSHA256": "C4A2102A706E4F75B670CA343BE51618F3A33A72DB6E7D8C05EA7333D5E3FC7C",
+  "editorDefaultPatches": [
+    {
+      "offset": 3926348,
+      "bytes": "HEA="
+    },
+    {
+      "offset": 3926384,
+      "bytes": "FEA="
+    },
+    {
+      "offset": 5205436,
+      "bytes": "PA=="
+    },
+    {
+      "offset": 5766424,
+      "bytes": "uCk="
+    },
+    {
+      "offset": 5871876,
+      "bytes": "jI0H"
+    },
+    {
+      "offset": 5872568,
+      "bytes": "/Io="
+    },
+    {
+      "offset": 5981456,
+      "bytes": "kBQG"
+    },
+    {
+      "offset": 6175168,
+      "bytes": "hO8="
+    },
+    {
+      "offset": 6176908,
+      "bytes": "1OUC"
+    },
+    {
+      "offset": 6267908,
+      "bytes": "NI8="
+    },
+    {
+      "offset": 6318160,
+      "bytes": "QME="
+    },
+    {
+      "offset": 6318172,
+      "bytes": "QME="
+    },
+    {
+      "offset": 6318212,
+      "bytes": "LO0="
+    },
+    {
+      "offset": 6362528,
+      "bytes": "6BA="
+    },
+    {
+      "offset": 6363084,
+      "bytes": "jA4="
+    },
+    {
+      "offset": 6365540,
+      "bytes": "KAc="
+    },
+    {
+      "offset": 6365588,
+      "bytes": "dFI="
+    },
+    {
+      "offset": 6365764,
+      "bytes": "uAU="
+    },
+    {
+      "offset": 6366028,
+      "bytes": "JAM="
+    },
+    {
+      "offset": 6366288,
+      "bytes": "IAA="
+    },
+    {
+      "offset": 6366316,
+      "bytes": "+Q=="
+    },
+    {
+      "offset": 6366319,
+      "bytes": "wTA="
+    },
+    {
+      "offset": 6366324,
+      "bytes": "YQ=="
+    },
+    {
+      "offset": 6366326,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366330,
+      "bytes": "UgdU"
+    },
+    {
+      "offset": 6366339,
+      "bytes": "B1M="
+    },
+    {
+      "offset": 6366342,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366346,
+      "bytes": "UgdVAA+EAABSB1kAD4QAAFIHYw=="
+    },
+    {
+      "offset": 6366366,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366370,
+      "bytes": "UgdW"
+    },
+    {
+      "offset": 6366379,
+      "bytes": "B1w="
+    },
+    {
+      "offset": 6366382,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366386,
+      "bytes": "UgdDAA+EAABSB00AD4QAAFIHRQ=="
+    },
+    {
+      "offset": 6366406,
+      "bytes": "D4QAAFIHRg=="
+    },
+    {
+      "offset": 6366419,
+      "bytes": "By4="
+    },
+    {
+      "offset": 6366422,
+      "bytes": "D4QAAFIHMAAPhAAAUgcv"
+    },
+    {
+      "offset": 6366444,
+      "bytes": "Hw=="
+    },
+    {
+      "offset": 6366452,
+      "bytes": "IA=="
+    },
+    {
+      "offset": 6366454,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366458,
+      "bytes": "UgdJAA+EAA=="
+    },
+    {
+      "offset": 6366466,
+      "bytes": "Ugc5AA+EAABSBzs="
+    },
+    {
+      "offset": 6366478,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366482,
+      "bytes": "UgceAA+EAA=="
+    },
+    {
+      "offset": 6366490,
+      "bytes": "UgdB"
+    },
+    {
+      "offset": 6366494,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366498,
+      "bytes": "UgdCAA+EAA=="
+    },
+    {
+      "offset": 6366506,
+      "bytes": "UgdA"
+    },
+    {
+      "offset": 6366510,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366514,
+      "bytes": "UgcTAA+EAA=="
+    },
+    {
+      "offset": 6366522,
+      "bytes": "UgdY"
+    },
+    {
+      "offset": 6366526,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366530,
+      "bytes": "UgdQ"
+    },
+    {
+      "offset": 6366534,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366538,
+      "bytes": "UgcM"
+    },
+    {
+      "offset": 6366542,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366546,
+      "bytes": "Ugcy"
+    },
+    {
+      "offset": 6366550,
+      "bytes": "D4QAAFIHMQ=="
+    },
+    {
+      "offset": 6366558,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366562,
+      "bytes": "UgdK"
+    },
+    {
+      "offset": 6366572,
+      "bytes": "LQ=="
+    },
+    {
+      "offset": 6366580,
+      "bytes": "Ug=="
+    },
+    {
+      "offset": 6366582,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366586,
+      "bytes": "UgcdAA+EAA=="
+    },
+    {
+      "offset": 6366594,
+      "bytes": "Ugc+"
+    },
+    {
+      "offset": 6366598,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366602,
+      "bytes": "Ugc/"
+    },
+    {
+      "offset": 6366606,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366610,
+      "bytes": "UgdE"
+    },
+    {
+      "offset": 6366614,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366618,
+      "bytes": "UgcXAA+EAABSB08AD4QA"
+    },
+    {
+      "offset": 6366634,
+      "bytes": "UgcN"
+    },
+    {
+      "offset": 6366638,
+      "bytes": "D4QAAFIHFg=="
+    },
+    {
+      "offset": 6366646,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366650,
+      "bytes": "UgcZAA+EAA=="
+    },
+    {
+      "offset": 6366658,
+      "bytes": "Ugcb"
+    },
+    {
+      "offset": 6366662,
+      "bytes": "D4QAAFIHEAA="
+    },
+    {
+      "offset": 6366671,
+      "bytes": "hAA="
+    },
+    {
+      "offset": 6366674,
+      "bytes": "Ugca"
+    },
+    {
+      "offset": 6366678,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366682,
+      "bytes": "UgcY"
+    },
+    {
+      "offset": 6366686,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366690,
+      "bytes": "UgcP"
+    },
+    {
+      "offset": 6366694,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366698,
+      "bytes": "UgcS"
+    },
+    {
+      "offset": 6366702,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366706,
+      "bytes": "Ugc8"
+    },
+    {
+      "offset": 6366710,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366714,
+      "bytes": "Ugcp"
+    },
+    {
+      "offset": 6366718,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366722,
+      "bytes": "Ugco"
+    },
+    {
+      "offset": 6366726,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366730,
+      "bytes": "UgdI"
+    },
+    {
+      "offset": 6366734,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366738,
+      "bytes": "Ugc9"
+    },
+    {
+      "offset": 6366742,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366746,
+      "bytes": "UgdH"
+    },
+    {
+      "offset": 6366750,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366754,
+      "bytes": "UgcL"
+    },
+    {
+      "offset": 6366758,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366762,
+      "bytes": "Ugcn"
+    },
+    {
+      "offset": 6366766,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366770,
+      "bytes": "UgcV"
+    },
+    {
+      "offset": 6366774,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366778,
+      "bytes": "UgcU"
+    },
+    {
+      "offset": 6366782,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366786,
+      "bytes": "UgcO"
+    },
+    {
+      "offset": 6366790,
+      "bytes": "D4QA"
+    },
+    {
+      "offset": 6366794,
+      "bytes": "UgcR"
+    },
+    {
+      "offset": 6366798,
+      "bytes": "D4Q="
+    },
+    {
+      "offset": 6366802,
+      "bytes": "Ugc8"
+    },
+    {
+      "offset": 6366806,
+      "bytes": "AtlIGAAAAg=="
+    },
+    {
+      "offset": 6366814,
+      "bytes": "AtlI/AIA+f9VRRQ="
+    },
+    {
+      "offset": 6366826,
+      "bytes": "AKA="
+    },
+    {
+      "offset": 6366830,
+      "bytes": "Atlw"
+    },
+    {
+      "offset": 6366834,
+      "bytes": "AAD3/w+E"
+    },
+    {
+      "offset": 6366845,
+      "bytes": "AA=="
+    },
+    {
+      "offset": 6366848,
+      "bytes": "AA=="
+    },
+    {
+      "offset": 6366850,
+      "bytes": "JQc="
+    },
+    {
+      "offset": 6366854,
+      "bytes": "BcBQLwAAAQ=="
+    },
+    {
+      "offset": 6366862,
+      "bytes": "AtmwCAUA+f9VRQ=="
+    },
+    {
+      "offset": 6366874,
+      "bytes": "AKD5/wXBHA=="
+    },
+    {
+      "offset": 6366882,
+      "bytes": "AKD5/wXBHA=="
+    },
+    {
+      "offset": 6366890,
+      "bytes": "AKD3/w+EAA=="
+    },
+    {
+      "offset": 6366898,
+      "bytes": "VUXwRQCA+f8FwTA="
+    },
+    {
+      "offset": 6366910,
+      "bytes": "AKD5/wXBFA=="
+    },
+    {
+      "offset": 6366919,
+      "bytes": "oPf/"
+    },
+    {
+      "offset": 6366926,
+      "bytes": "VUW8RgCA+f8FwWACAKAA"
+    },
+    {
+      "offset": 6366942,
+      "bytes": "AtnEAgAA9/8PhPn/BcHE"
+    },
+    {
+      "offset": 6366958,
+      "bytes": "AKAA"
+    },
+    {
+      "offset": 6366962,
+      "bytes": "JQcA"
+    },
+    {
+      "offset": 6366966,
+      "bytes": "VUXEAgAANwIAtgE="
+    },
+    {
+      "offset": 6366978,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6366982,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6366986,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6366991,
+      "bytes": "tgEAALYBAA=="
+    },
+    {
+      "offset": 6366999,
+      "bytes": "tgEAALYBAAC2AQA="
+    },
+    {
+      "offset": 6367011,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367014,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367018,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367023,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367026,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367031,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367034,
+      "bytes": "ALYBAAC2AQAAtgEA"
+    },
+    {
+      "offset": 6367047,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367050,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367054,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367059,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367062,
+      "bytes": "ALYBAAC2AQAAtgEA"
+    },
+    {
+      "offset": 6367075,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367078,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367082,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367087,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367090,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367094,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367099,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367102,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367106,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367111,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367114,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367119,
+      "bytes": "tgEAALYBAAC2AQ=="
+    },
+    {
+      "offset": 6367131,
+      "bytes": "tgE="
+    },
+    {
+      "offset": 6367134,
+      "bytes": "ALYB"
+    },
+    {
+      "offset": 6367138,
+      "bytes": "ALYBAA=="
+    },
+    {
+      "offset": 6367143,
+      "bytes": "tgEA"
+    },
+    {
+      "offset": 7080312,
+      "bytes": "Eg=="
+    },
+    {
+      "offset": 7132272,
+      "bytes": "oA=="
+    },
+    {
+      "offset": 7132332,
+      "bytes": "Eg=="
+    },
+    {
+      "offset": 7132532,
+      "bytes": "MQ=="
+    },
+    {
+      "offset": 7176852,
+      "bytes": "Ug=="
+    },
+    {
+      "offset": 7263752,
+      "bytes": "dw=="
+    },
+    {
+      "offset": 7263792,
+      "bytes": "dw=="
+    },
+    {
+      "offset": 7516212,
+      "bytes": "Pg=="
+    },
+    {
+      "offset": 7516232,
+      "bytes": "Cg=="
+    },
+    {
+      "offset": 7516236,
+      "bytes": "ZCY="
+    },
+    {
+      "offset": 7516252,
+      "bytes": "BA=="
+    },
+    {
+      "offset": 7516256,
+      "bytes": "WCk="
+    },
+    {
+      "offset": 7516272,
+      "bytes": "BA=="
+    },
+    {
+      "offset": 7516276,
+      "bytes": "dCk="
+    },
+    {
+      "offset": 7516292,
+      "bytes": "BA=="
+    },
+    {
+      "offset": 7516296,
+      "bytes": "KCk="
+    },
+    {
+      "offset": 7563984,
+      "bytes": "kQ=="
+    },
+    {
+      "offset": 7564104,
+      "bytes": "uw=="
+    },
+    {
+      "offset": 7564344,
+      "bytes": "Vw=="
+    },
+    {
+      "offset": 7564848,
+      "bytes": "rg=="
+    },
+    {
+      "offset": 7575024,
+      "bytes": "nQ=="
+    },
+    {
+      "offset": 7575600,
+      "bytes": "XQ=="
+    },
+    {
+      "offset": 7575636,
+      "bytes": "TQ=="
+    },
+    {
+      "offset": 7577592,
+      "bytes": "ZQ=="
+    },
+    {
+      "offset": 7577844,
+      "bytes": "KQ=="
+    },
+    {
+      "offset": 7579020,
+      "bytes": "ZQ=="
+    },
+    {
+      "offset": 7592964,
+      "bytes": "pw=="
+    }
+  ]
+}

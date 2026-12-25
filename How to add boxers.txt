@@ -1,0 +1,14 @@
+﻿CREATE YOUR OWN BOXERS
+
+Open Enhanced Roster.bat in the parent folder.
+GUI: Custom Roster > New Boxer, Edit Selected or Duplicate.
+CMD: Legacy CMD Launcher > option 9.
+Choose skills, style, appearance, gear and personality. Save directly
+to this CustomBoxers folder, then use Load Folder or Load & Play.
+
+You can also copy complete compatible fighter JSONs into this folder.
+Optional Kimbo Slice and Jake Paul examples are in resources\Examples.
+They are not imported until you copy them here and run a load action.
+Do not replace your existing profiles by extracting sample files over them.
+For experimental live adds/removals, follow the exact Hot Reload
+(Pause menu) instructions in the parent folder README.txt.

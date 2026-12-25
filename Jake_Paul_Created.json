@@ -1,0 +1,100 @@
+{
+  "flagStyle": 18,
+  "level": 1,
+  "boxingIQ": 15,
+  "age": 17.0,
+  "bootsCol": 16,
+  "lacesCol": 9,
+  "patternStyle": 1,
+  "patternCol": 9,
+  "height": 0.04,
+  "boxingStyle": 0,
+  "tattooStyle": 0.0,
+  "secondaryCol": 0.0,
+  "wins": 0.0,
+  "losses": 0.0,
+  "belt": [
+    -1.0,
+    -1.0,
+    -1.0,
+    -1.0
+  ],
+  "draws": 0.0,
+  "skill": [
+    17,
+    20,
+    16,
+    17,
+    18,
+    17
+  ],
+  "faceStyle": 1,
+  "hairStyle": 5,
+  "hairCol": 1,
+  "scarTissue": 0.0,
+  "weight": 200.0,
+  "skinCol": 0,
+  "ranking": 199,
+  "patternMod": 0.0,
+  "hemCol": -1.0,
+  "purse": 0.0,
+  "tattooCol": -1.0,
+  "rankingBK": 199,
+  "pigment": 1.0,
+  "fat": 0,
+  "vitals": [
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ]
+  ],
+  "nameSoundFirst": -1.0,
+  "nameSoundMiddle": -1.0,
+  "contraband": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "nameSoundLast": -1.0,
+  "earlyKO": false,
+  "charisma": 9,
+  "temper": 6,
+  "composure": 6,
+  "ego": 9,
+  "professionalism": 6,
+  "fightsCount": 0.0,
+  "iqLo": 12,
+  "iqHi": 18,
+  "shortsCol": 16,
+  "nameID": "Jake Paul (Created)",
+  "glovesCol": 2,
+  "wrapsCol": 0,
+  "waistbandCol": 9,
+  "onPeds": false,
+  "mobAffiliated": 0.0
+}
