@@ -1,0 +1,100 @@
+{
+  "flagStyle": 18,
+  "level": 1,
+  "boxingIQ": 13,
+  "age": 17.0,
+  "bootsCol": 16,
+  "lacesCol": 0,
+  "patternStyle": 0,
+  "patternCol": 0,
+  "height": 0.05,
+  "boxingStyle": 2,
+  "tattooStyle": 0.0,
+  "secondaryCol": 0.0,
+  "wins": 0.0,
+  "losses": 0.0,
+  "belt": [
+    -1.0,
+    -1.0,
+    -1.0,
+    -1.0
+  ],
+  "draws": 0.0,
+  "skill": [
+    15,
+    25,
+    12,
+    15,
+    22,
+    23
+  ],
+  "faceStyle": 2,
+  "hairStyle": 0,
+  "hairCol": 0,
+  "scarTissue": 0.0,
+  "weight": 200.0,
+  "skinCol": 5,
+  "ranking": 199,
+  "patternMod": 0.0,
+  "hemCol": -1.0,
+  "purse": 0.0,
+  "tattooCol": -1.0,
+  "rankingBK": 199,
+  "pigment": 1.0,
+  "fat": 1,
+  "vitals": [
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ]
+  ],
+  "nameSoundFirst": -1.0,
+  "nameSoundMiddle": -1.0,
+  "contraband": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "nameSoundLast": -1.0,
+  "earlyKO": true,
+  "charisma": 9,
+  "temper": 6,
+  "composure": 6,
+  "ego": 7,
+  "professionalism": 5,
+  "fightsCount": 0.0,
+  "iqLo": 11,
+  "iqHi": 16,
+  "shortsCol": 16,
+  "nameID": "Kimbo Slice (Created)",
+  "glovesCol": 6,
+  "wrapsCol": 0,
+  "waistbandCol": 0,
+  "onPeds": false,
+  "mobAffiliated": 0.0
+}

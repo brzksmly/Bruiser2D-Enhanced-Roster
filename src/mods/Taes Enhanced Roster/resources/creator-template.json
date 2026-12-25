@@ -1,0 +1,100 @@
+{
+  "flagStyle": 0,
+  "level": 1,
+  "boxingIQ": 15,
+  "age": 17.0,
+  "bootsCol": 0,
+  "lacesCol": 0,
+  "patternStyle": 1.0,
+  "patternCol": 0,
+  "height": 0,
+  "boxingStyle": 0,
+  "tattooStyle": 0.0,
+  "secondaryCol": 0.0,
+  "wins": 0.0,
+  "losses": 0.0,
+  "belt": [
+    -1.0,
+    -1.0,
+    -1.0,
+    -1.0
+  ],
+  "draws": 0.0,
+  "skill": [
+    15,
+    15,
+    15,
+    15,
+    15,
+    15
+  ],
+  "faceStyle": 0,
+  "hairStyle": 0,
+  "hairCol": 0,
+  "scarTissue": 0.0,
+  "weight": 200.0,
+  "skinCol": 2,
+  "ranking": 199,
+  "patternMod": 0.0,
+  "hemCol": -1.0,
+  "purse": 0.0,
+  "tattooCol": -1.0,
+  "rankingBK": 199,
+  "pigment": 1.0,
+  "fat": 0,
+  "vitals": [
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ]
+  ],
+  "nameSoundFirst": -1.0,
+  "nameSoundMiddle": -1.0,
+  "contraband": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "nameSoundLast": -1.0,
+  "earlyKO": false,
+  "charisma": 5,
+  "temper": 5,
+  "composure": 5,
+  "ego": 5,
+  "professionalism": 5,
+  "fightsCount": 0.0,
+  "iqLo": 12,
+  "iqHi": 18,
+  "shortsCol": 0,
+  "nameID": "New Boxer",
+  "glovesCol": 0,
+  "wrapsCol": 0,
+  "waistbandCol": 0,
+  "onPeds": false,
+  "mobAffiliated": 0.0
+}

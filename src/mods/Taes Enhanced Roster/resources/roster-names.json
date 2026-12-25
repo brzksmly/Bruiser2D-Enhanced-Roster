@@ -1,0 +1,582 @@
+[
+  {
+    "original": "Maurice Tremaine",
+    "gameName": "'Iron' Mike Tyson",
+    "fullName": "Mike Tyson (Alt)"
+  },
+  {
+    "original": "Musa Karif Ahmed",
+    "gameName": "Cassius Clay",
+    "fullName": "Cassius Clay"
+  },
+  {
+    "original": "Ray Owen JR",
+    "gameName": "R. Jones Jr.",
+    "fullName": "Roy Jones Jr. (Alt)"
+  },
+  {
+    "original": "Lionel Louis",
+    "gameName": "L. Lewis",
+    "fullName": "Lennox Lewis (Alt)"
+  },
+  {
+    "original": "Ervin Holmes",
+    "gameName": "E. Holyfield",
+    "fullName": "Evander Holyfield (Alt)"
+  },
+  {
+    "original": "Dicky Harrison",
+    "gameName": "R. Hatton",
+    "fullName": "Ricky Hatton (Alt)"
+  },
+  {
+    "original": "Tyrone Powers",
+    "gameName": "T. Fury",
+    "fullName": "Tyson Fury (Alt)"
+  },
+  {
+    "original": "Angelo Johnson",
+    "gameName": "A. Joshua",
+    "fullName": "Anthony Joshua (Alt)"
+  },
+  {
+    "original": "Jose Cabrino",
+    "gameName": "J. Calzaghe",
+    "fullName": "Joe Calzaghe (Alt)"
+  },
+  {
+    "original": "Ricky Maurilio",
+    "gameName": "R. Marciano",
+    "fullName": "Rocky Marciano (Alt)"
+  },
+  {
+    "original": "Young G. Grillman",
+    "gameName": "George Foreman",
+    "fullName": "George Foreman"
+  },
+  {
+    "original": "Old G. Grillman",
+    "gameName": "Big George Foreman",
+    "fullName": "Big George Foreman"
+  },
+  {
+    "original": "Rodrick Browe",
+    "gameName": "Riddick Bowe",
+    "fullName": "Riddick Bowe"
+  },
+  {
+    "original": "Harry Lomes",
+    "gameName": "Larry Holmes",
+    "fullName": "Larry Holmes"
+  },
+  {
+    "original": "Mo' Allie",
+    "gameName": "Muhammad Ali",
+    "fullName": "Muhammad Ali"
+  },
+  {
+    "original": "J. Fraznor",
+    "gameName": "Joe Frazier",
+    "fullName": "Joe Frazier"
+  },
+  {
+    "original": "Rocko Marzipano",
+    "gameName": "Rocky Marciano",
+    "fullName": "Rocky Marciano"
+  },
+  {
+    "original": "M. Tyron",
+    "gameName": "Mike Tyson",
+    "fullName": "Mike Tyson"
+  },
+  {
+    "original": "Evan Fields",
+    "gameName": "Evander Holyfield",
+    "fullName": "Evander 'Real Deal' Holyfield"
+  },
+  {
+    "original": "Naz Hammood",
+    "gameName": "Naseem Hamed",
+    "fullName": "Naseem Hamed"
+  },
+  {
+    "original": "Lloyd Moneyweather",
+    "gameName": "Floyd Mayweather",
+    "fullName": "Floyd Mayweather Jr."
+  },
+  {
+    "original": "Danny Pacinow",
+    "gameName": "Manny Pacquiao",
+    "fullName": "Manny Pacquiao"
+  },
+  {
+    "original": "J.C.Chavaz SR.",
+    "gameName": "Julio Chavez",
+    "fullName": "Julio César Chávez Sr."
+  },
+  {
+    "original": "P. Whitman",
+    "gameName": "P. Whitaker",
+    "fullName": "Pernell Whitaker"
+  },
+  {
+    "original": "Ronaldo Doran",
+    "gameName": "Roberto Duran",
+    "fullName": "Roberto Durán"
+  },
+  {
+    "original": "Timmy Hanes",
+    "gameName": "Thomas Hearns",
+    "fullName": "Thomas Hearns"
+  },
+  {
+    "original": "Sweet Roy Lanyard",
+    "gameName": "Sugar Ray Leonard",
+    "fullName": "Sugar Ray Leonard"
+  },
+  {
+    "original": "Magnificent M.Hagner",
+    "gameName": "Marvin Hagler",
+    "fullName": "Marvin Hagler"
+  },
+  {
+    "original": "Ritchy Hatman",
+    "gameName": "Ricky Hatton",
+    "fullName": "Ricky Hatton"
+  },
+  {
+    "original": "B. Hoppinz",
+    "gameName": "Bernard Hopkins",
+    "fullName": "Bernard Hopkins"
+  },
+  {
+    "original": "Oskar De La Rocha",
+    "gameName": "Oscar De La Hoya",
+    "fullName": "Oscar De La Hoya"
+  },
+  {
+    "original": "Salvator Santos",
+    "gameName": "S. Sanchez",
+    "fullName": "Salvador Sánchez"
+  },
+  {
+    "original": "Fenix Trinity",
+    "gameName": "Felix Trinidad",
+    "fullName": "Félix Trinidad"
+  },
+  {
+    "original": "Yuri Gammabo",
+    "gameName": "Y. Gamboa",
+    "fullName": "Yuriorkis Gamboa"
+  },
+  {
+    "original": "Niles Benne",
+    "gameName": "Nigel Benn",
+    "fullName": "Nigel Benn"
+  },
+  {
+    "original": "Chaz Yubenk Sr.",
+    "gameName": "Chris Eubank",
+    "fullName": "Chris Eubank Sr."
+  },
+  {
+    "original": "Stan Colinz",
+    "gameName": "Steve Collins",
+    "fullName": "Steve Collins"
+  },
+  {
+    "original": "F. Brutus",
+    "gameName": "Frank Bruno",
+    "fullName": "Frank Bruno"
+  },
+  {
+    "original": "Carson Franch",
+    "gameName": "Carl Froch",
+    "fullName": "Carl Froch"
+  },
+  {
+    "original": "S. Lizton.",
+    "gameName": "Sugar Ray Robinson",
+    "fullName": "Sugar Ray Robinson"
+  },
+  {
+    "original": "Ray Jamz Jr.",
+    "gameName": "Roy Jones Jr.",
+    "fullName": "Roy Jones Jr."
+  },
+  {
+    "original": "Lenny Lewison",
+    "gameName": "Lennox Lewis",
+    "fullName": "Lennox Lewis"
+  },
+  {
+    "original": "Tony Morris",
+    "gameName": "Tommy Morrison",
+    "fullName": "Tommy Morrison"
+  },
+  {
+    "original": "Mikey Warde",
+    "gameName": "Micky Ward",
+    "fullName": "Micky Ward"
+  },
+  {
+    "original": "Artie Gotto",
+    "gameName": "Arturo Gatti",
+    "fullName": "Arturo Gatti"
+  },
+  {
+    "original": "J. Galzagi",
+    "gameName": "Joe Calzaghe",
+    "fullName": "Joe Calzaghe"
+  },
+  {
+    "original": "Erick Moreno",
+    "gameName": "Erik Morales",
+    "fullName": "Erik Morales"
+  },
+  {
+    "original": "Jose M. Matzlan",
+    "gameName": "J. M. Marquez",
+    "fullName": "Juan Manuel Márquez"
+  },
+  {
+    "original": "Marcus A. Barrena",
+    "gameName": "M. A. Barrera",
+    "fullName": "Marco Antonio Barrera"
+  },
+  {
+    "original": "W. Klitchoka",
+    "gameName": "W. Klitschko",
+    "fullName": "Wladimir Klitschko"
+  },
+  {
+    "original": "V. Klitchoka",
+    "gameName": "V. Klitschko",
+    "fullName": "Vitali Klitschko"
+  },
+  {
+    "original": "E. Shaverz",
+    "gameName": "Ernie Shavers",
+    "fullName": "Ernie Shavers"
+  },
+  {
+    "original": "K. Nortin",
+    "gameName": "Ken Norton",
+    "fullName": "Ken Norton"
+  },
+  {
+    "original": "R. Lytle",
+    "gameName": "Ron Lyle",
+    "fullName": "Ron Lyle"
+  },
+  {
+    "original": "Diego Carrillo",
+    "gameName": "D. Corrales",
+    "fullName": "Diego Corrales"
+  },
+  {
+    "original": "Juan Luiz Castillo",
+    "gameName": "J. L. Castillo",
+    "fullName": "José Luis Castillo"
+  },
+  {
+    "original": "Busterbean",
+    "gameName": "Butterbean",
+    "fullName": "Butterbean"
+  },
+  {
+    "original": "Young Tony James",
+    "gameName": "James Toney",
+    "fullName": "James Toney"
+  },
+  {
+    "original": "Old Tony James",
+    "gameName": "Lights Out Toney",
+    "fullName": "James 'Lights Out' Toney"
+  },
+  {
+    "original": "Michael Cotta",
+    "gameName": "Miguel Cotto",
+    "fullName": "Miguel Cotto"
+  },
+  {
+    "original": "Alexander Yoosik",
+    "gameName": "Oleksandr Usyk",
+    "fullName": "Oleksandr Usyk"
+  },
+  {
+    "original": "Sal Alvarado",
+    "gameName": "Canelo Alvarez",
+    "fullName": "Saúl 'Canelo' Álvarez"
+  },
+  {
+    "original": "Demi Bivov",
+    "gameName": "Dmitry Bivol",
+    "fullName": "Dmitry Bivol"
+  },
+  {
+    "original": "Artem Betervien",
+    "gameName": "Artur Beterbiev",
+    "fullName": "Artur Beterbiev"
+  },
+  {
+    "original": "Davis Benavente",
+    "gameName": "David Benavidez",
+    "fullName": "David Benavidez"
+  },
+  {
+    "original": "Victor Locamono",
+    "gameName": "V. Lomachenko",
+    "fullName": "Vasyl Lomachenko"
+  },
+  {
+    "original": "Sha'kor Stevens",
+    "gameName": "Shakur Stevenson",
+    "fullName": "Shakur Stevenson"
+  },
+  {
+    "original": "Bryan Gardena",
+    "gameName": "Ryan Garcia",
+    "fullName": "Ryan Garcia"
+  },
+  {
+    "original": "Davonte Davids",
+    "gameName": "Gervonta Davis",
+    "fullName": "Gervonta Davis"
+  },
+  {
+    "original": "Damon Hanley",
+    "gameName": "Devin Haney",
+    "fullName": "Devin Haney"
+  },
+  {
+    "original": "Tito Lomez",
+    "gameName": "Teofimo Lopez",
+    "fullName": "Teofimo Lopez"
+  },
+  {
+    "original": "Torrence Carver",
+    "gameName": "Terence Crawford",
+    "fullName": "Terence Crawford"
+  },
+  {
+    "original": "Nayua Inouya",
+    "gameName": "Naoya Inoue",
+    "fullName": "Naoya Inoue"
+  },
+  {
+    "original": "Erric Spenser Jr",
+    "gameName": "Errol Spence Jr.",
+    "fullName": "Errol Spence Jr."
+  },
+  {
+    "original": "Geddy Golvokon",
+    "gameName": "Gennadiy Golovkin",
+    "fullName": "Gennadiy Golovkin"
+  },
+  {
+    "original": "Davis Hayes",
+    "gameName": "David Haye",
+    "fullName": "David Haye"
+  },
+  {
+    "original": "Victor Ochoa",
+    "gameName": "Victor Ortiz",
+    "fullName": "Victor Ortiz"
+  },
+  {
+    "original": "Bootz Ennys",
+    "gameName": "Jaron Ennis",
+    "fullName": "Jaron 'Boots' Ennis"
+  },
+  {
+    "original": "Junji Nakitana",
+    "gameName": "Junto Nakatani",
+    "fullName": "Junto Nakatani"
+  },
+  {
+    "original": "T. Furries",
+    "gameName": "Tyson Fury",
+    "fullName": "Tyson Fury"
+  },
+  {
+    "original": "Joshua Antony",
+    "gameName": "Anthony Joshua",
+    "fullName": "Anthony Joshua"
+  },
+  {
+    "original": "Tommy Bellow",
+    "gameName": "Tony Bellew",
+    "fullName": "Tony Bellew"
+  },
+  {
+    "original": "Andrew Warde",
+    "gameName": "Andre Ward",
+    "fullName": "Andre Ward"
+  },
+  {
+    "original": "Key'Shone Davids",
+    "gameName": "Keyshawn Davis",
+    "fullName": "Keyshawn Davis"
+  },
+  {
+    "original": "Izzac Cruize",
+    "gameName": "Isaac Cruz",
+    "fullName": "Isaac Cruz"
+  },
+  {
+    "original": "Z. Zang",
+    "gameName": "Zhilei Zhang",
+    "fullName": "Zhang Zhilei"
+  },
+  {
+    "original": "D.D Dubose",
+    "gameName": "Daniel Dubois",
+    "fullName": "Daniel Dubois"
+  },
+  {
+    "original": "A. Kabial",
+    "gameName": "Agit Kabayel",
+    "fullName": "Agit Kabayel"
+  },
+  {
+    "original": "Deon Wildest",
+    "gameName": "Deontay Wilder",
+    "fullName": "Deontay Wilder"
+  },
+  {
+    "original": "Jacob Parker",
+    "gameName": "Joseph Parker",
+    "fullName": "Joseph Parker"
+  },
+  {
+    "original": "J. Joce",
+    "gameName": "Joe Joyce",
+    "fullName": "Joe Joyce"
+  },
+  {
+    "original": "Darren Chistora",
+    "gameName": "D. Chisora",
+    "fullName": "Dereck Chisora"
+  },
+  {
+    "original": "Bam Ramirez",
+    "gameName": "Jesse Rodriguez",
+    "fullName": "Jesse 'Bam' Rodriguez"
+  },
+  {
+    "original": "M. Itoama",
+    "gameName": "Masayuki Ito",
+    "fullName": "Masayuki Ito"
+  },
+  {
+    "original": "Fabian Wardly",
+    "gameName": "Fabio Wardley",
+    "fullName": "Fabio Wardley"
+  },
+  {
+    "original": "Fillip Hergovick",
+    "gameName": "Filip Hrgovic",
+    "fullName": "Filip Hrgovic"
+  },
+  {
+    "original": "Dillon White",
+    "gameName": "Dillian Whyte",
+    "fullName": "Dillian Whyte"
+  },
+  {
+    "original": "Casey Planter",
+    "gameName": "Caleb Plant",
+    "fullName": "Caleb Plant"
+  },
+  {
+    "original": "Marcus Bakule",
+    "gameName": "M. Bakole",
+    "fullName": "Martin Bakole"
+  },
+  {
+    "original": "J. Opetaya",
+    "gameName": "Jai Opetaia",
+    "fullName": "Jai Opetaia"
+  },
+  {
+    "original": "Z. Rezendez",
+    "gameName": "G. Ramirez",
+    "fullName": "Gilberto Ramírez"
+  },
+  {
+    "original": "Rocko Balbano",
+    "gameName": "Rocky Balboa",
+    "fullName": "Rocky Balboa"
+  },
+  {
+    "original": "A.P Creed",
+    "gameName": "Apollo Creed",
+    "fullName": "Apollo Creed"
+  },
+  {
+    "original": "A.D Creed",
+    "gameName": "Adonis Creed",
+    "fullName": "Adonis Creed"
+  },
+  {
+    "original": "C. Laang",
+    "gameName": "Clubber Lang",
+    "fullName": "Clubber Lang"
+  },
+  {
+    "original": "Ivaan Dravko",
+    "gameName": "Ivan Drago",
+    "fullName": "Ivan Drago"
+  },
+  {
+    "original": "Viiktor Dravko",
+    "gameName": "Viktor Drago",
+    "fullName": "Viktor Drago"
+  },
+  {
+    "original": "Spyder Reeko",
+    "gameName": "Spider Rico",
+    "fullName": "Spider Rico"
+  },
+  {
+    "original": "Ippo Makinoji",
+    "gameName": "Ippo Makunouchi",
+    "fullName": "Ippo Makunouchi"
+  },
+  {
+    "original": "Tommy Rylee",
+    "gameName": "Tommy Riley",
+    "fullName": "Tommy Riley"
+  },
+  {
+    "original": "B. Mac",
+    "gameName": "Little Mac",
+    "fullName": "Little Mac"
+  },
+  {
+    "original": "S.F Bison",
+    "gameName": "Balrog",
+    "fullName": "Balrog"
+  },
+  {
+    "original": "I. Frozt",
+    "gameName": "Isaac Frost",
+    "fullName": "Isaac Frost"
+  },
+  {
+    "original": "A Bishup",
+    "gameName": "Andre Bishop",
+    "fullName": "Andre Bishop"
+  },
+  {
+    "original": "Louis Joe",
+    "gameName": "Joe Louis",
+    "fullName": "Joe Louis"
+  },
+  {
+    "original": "Sweet Roy Robbins",
+    "gameName": "Sugar Ray Robinson",
+    "fullName": "Sugar Ray Robinson"
+  }
+]
