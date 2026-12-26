@@ -2,6 +2,7 @@
 """Offline package builder tests; no access to game or GitHub."""
 import hashlib
 import json
+import math
 import re
 import tempfile
 import unittest
@@ -45,7 +46,7 @@ class ReleaseBuildTests(unittest.TestCase):
 
     def test_update_path_policy(self):
         for name in ("../data.win", "backups/receipt.json", "install-state.json", "logs/latest.txt",
-                     "CustomBoxers/Keep.json", "resources/../test.ps1", "resources/CON.txt",
+                     "CustomBoxers/Keep.json", "starter-boxers-v1.flag", "resources/../test.ps1", "resources/CON.txt",
                      "resources/test.ps1:stream", "resources/test.ps1.", "resources\\test.ps1",
                      "resources/Examples/../../data.win"):
             with self.subTest(name=name):
@@ -56,7 +57,7 @@ class ReleaseBuildTests(unittest.TestCase):
 
     def test_new_dependencies_in_release(self):
         manifest = set(safe_sources())
-        for name in ("MigrationCore.ps1", "UpdateInstaller.ps1", "UpdateInstallCore.ps1", "Test-MigrationUpdate.ps1"):
+        for name in ("MigrationCore.ps1", "UpdateInstaller.ps1", "UpdateInstallCore.ps1", "Test-MigrationUpdate.ps1", "StarterBoxers.ps1", "Test-StarterBoxers.ps1", "Test-CareerCompatibility.ps1", "GameBackup.ps1", "HolidayCore.ps1", "HolidayTab.ps1", "HolidayPatch.cs", "HolidayPack.txt", "Test-HolidayPack.ps1"):
             self.assertIn(str(PREFIX / "resources" / name), manifest)
 
     def test_update_footer_wiring_and_minimum_width(self):
@@ -84,6 +85,19 @@ class ReleaseBuildTests(unittest.TestCase):
             self.assertLessEqual(btn_y+btn_h, 65)
             self.assertLessEqual(max(version_x+version_w, btn_x+btn_w), social_x-(1180-1084))
 
+    def test_navigation_fits_smallest_window(self):
+        script = (SRC / PREFIX / "resources/GuiLauncher.ps1").read_text(encoding="utf-8-sig")
+        nav = [(label, int(x), int(w)) for label, x, w in re.findall(r"label='([^']+)';x=(\d+);w=(\d+)\}", script)]
+        self.assertEqual([n[0] for n in nav], ["Overview", "Roster", "Custom Roster++", "Create Boxer", "Game & Tools", "Cheats"])
+        for a, b in zip(nav, nav[1:]):
+            self.assertLessEqual(a[1]+a[2], b[1])
+        cmd = int(re.search(r"Place-ModWidget \$form \$cmd (\d+) ", script).group(1))
+        self.assertLessEqual(nav[-1][1]+nav[-1][2], cmd-(1180-1084))
+        rows = [(int(y), int(h), n) for y, h, n in re.findall(r"Add-ModOverviewRow \$overview (\d+) (\d+) '([^']+)'", script)]
+        self.assertEqual([r[2] for r in rows], ["Enhanced Roster", "Career Mode", "Custom Roster++", "Create Boxer", "Folder Import", "Game & Tools", "Cheats"])
+        for a, b in zip(rows, rows[1:]):
+            self.assertEqual(a[0]+a[1]+6, b[0])
+
     def test_structured_update_worker_packaging(self):
         archive, _ = build(self.out, "ExampleOwner/ExampleRepo", "v"+self.version)
         with zipfile.ZipFile(archive) as z:
@@ -98,6 +112,107 @@ class ReleaseBuildTests(unittest.TestCase):
             self.assertIn("[IO.File]::Move($partial,$Path)", core)
             self.assertIn("Read-ModUpdateResultFile $Job.resultPath", core)
             self.assertIn("Hidden worker result was not returned.", tests)
+
+    def test_json_profiles_and_counts(self):
+        resources = SRC / PREFIX / "resources"
+        def read(name):
+            return json.loads((resources / name).read_text(encoding="utf-8-sig"),
+                              parse_constant=lambda value: self.fail("Invalid JSON constant: "+value))
+        for f in resources.rglob("*.json"):
+            with self.subTest(file=f.name):
+                read(f.relative_to(resources))
+        template = read("creator-template.json")
+        base = read("Tae_Real_Boxers_60.json")
+        self.assertEqual(len(base), 60)
+        self.assertEqual(len({row["nameID"].casefold() for row in base}), 60)
+        self.assertEqual(len(read("roster-names.json")), 116)
+        self.assertEqual(len(read("career-roster-default.json")["customFighters"]), 89)
+        self.assertEqual(len(read("elite-fighters.json")["elite"]), 30)
+        examples = [read("Examples/Jake_Paul_Created.json"), read("Examples/Kimbo_Slice_Created.json"),
+                    read("Examples/Santa_Claus.json"), read("Examples/The_Grinch.json")]
+        self.assertEqual([r["nameID"] for r in examples], ["Jake Paul (Created)", "Kimbo Slice (Created)", "Santa Claus", "The Grinch"])
+        self.assertFalse({r["nameID"].casefold() for r in examples} & {r["nameID"].casefold() for r in base})
+        for r in examples:
+            self.assertEqual([r[k] for k in ("wins", "losses", "draws", "fightsCount")], [0]*4)
+            self.assertNotIn("customID", r)
+        # Use the same declared integer bounds as the native loader. Numeric
+        # strings, booleans, fractional integer values and malformed arrays fail.
+        loader = (resources / "BoxerFolder.ps1").read_text(encoding="utf-8-sig")
+        integer_table = loader.split("$integerLimits=@{", 1)[1].split("}", 1)[0]
+        limits = [(key, int(lo), int(hi)) for key,lo,hi in re.findall(r"(\w+)=@\((-?\d+),(-?\d+)\)", integer_table)]
+        self.assertGreaterEqual(len(limits), 40)
+        def number(n, lo, hi, integer=False):
+            self.assertIn(type(n), (int, float))
+            self.assertTrue(math.isfinite(n) and lo <= n <= hi)
+            if integer:
+                self.assertEqual(n, math.floor(n))
+        required = set(template)-{"hotHeadedScore","customID"}
+        for row in [template, *base, *examples]:
+            with self.subTest(profile=row["nameID"]):
+                self.assertTrue(required <= set(row) <= required|{"hotHeadedScore","customID"})
+                self.assertTrue(row["nameID"].strip() and len(row["nameID"]) <= 80)
+                for key,lo,hi in limits:
+                    number(row[key],lo,hi,True)
+                for key,lo,hi in [("boxingIQ",0,25),("height",-0.04,0.15),("weight",200,200),("purse",0,1e9)]:
+                    number(row[key],lo,hi)
+                if "hotHeadedScore" in row:
+                    number(row["hotHeadedScore"],0,100)
+                self.assertEqual(len(row["skill"]),6)
+                for v in row["skill"]:
+                    number(v,0,25)
+                self.assertEqual(len(row["belt"]),4)
+                for v in row["belt"]:
+                    number(v,-1,3,True)
+                self.assertEqual(len(row["vitals"]),7)
+                for pair in row["vitals"]:
+                    self.assertEqual(len(pair),2)
+                    for v in pair:
+                        number(v,0,100)
+                self.assertEqual(len(row["contraband"]),4)
+                for v in [*row["contraband"],row["earlyKO"],row["onPeds"]]:
+                    self.assertIs(type(v),bool)
+
+    def test_all_release_resources_and_script_dependencies(self):
+        manifest = set(safe_sources())
+        root = SRC / PREFIX
+        actual = {f.relative_to(SRC).as_posix() for f in root.rglob("*") if f.is_file()}
+        self.assertEqual(actual, manifest)
+        for f in (root / "resources").glob("*.ps*"):
+            script = f.read_text(encoding="utf-8-sig")
+            for dependency in re.findall(r"Join-Path \$PSScriptRoot '([^']+\.(?:ps1|psm1|json|txt|cs|bat|ico|png))'", script, re.I):
+                dependency = dependency.replace("\\","/")
+                with self.subTest(script=f.name,dependency=dependency):
+                    self.assertIn((PREFIX / "resources" / dependency).as_posix(), manifest)
+        for name in manifest:
+            if Path(name).suffix.lower() in {".ps1",".psm1",".json",".txt",".bat",".cs"}:
+                data=(SRC / name).read_text(encoding="utf-8-sig")
+                self.assertIsNone(re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", data), name)
+    
+    def test_starter_and_career_release_wiring(self):
+        resources = SRC / PREFIX / "resources"
+        read = lambda name: (resources / name).read_text(encoding="utf-8-sig")
+        starter = read("StarterBoxers.ps1")
+        gui = read("GuiLauncher.ps1")
+        cmd = read("Launcher.ps1")
+        career = read("CareerMod.ps1")
+        self.assertLess(gui.index("Assert-ModFolderMigration $script:guiRoot"), gui.index("Initialize-ModStarterBoxersForGame $script:guiRoot"))
+        self.assertIn("Initialize-ModStarterBoxersForGame $localRoot", cmd)
+        self.assertIn("Copy-ModVerifiedFile $entry.source $entry.destination $entry.hash", starter)
+        self.assertNotIn("Copy-ModVerifiedFile $entry.source $entry.destination $entry.hash -Replace", starter)
+        self.assertIn("starter-boxers-v1.flag", starter)
+        self.assertIn("$save.activeDay -in @(1,2,3,4,5,6)", career)
+        self.assertIn("Assert-AdvancedCareerReferences $prop.Value $changes", career)
+        self.assertIn("(!$introStart -and !$normalStart -and !$advancedPreFightStart)", career)
+        self.assertIn("Test-StarterBoxers.ps1", read("Test-Release.ps1"))
+        self.assertIn("Test-CareerCompatibility.ps1", read("Test-Release.ps1"))
+        for name in ["StarterBoxers.ps1","Examples/Jake_Paul_Created.json","Examples/Kimbo_Slice_Created.json"]:
+            self.assertIn("'resources/"+name+"'", read("UpdateInstallCore.ps1"))
+        readme = (SRC / PREFIX / "README.txt").read_bytes()
+        self.assertEqual(readme,(resources / "Release Guide.txt").read_bytes())
+        self.assertIn("v"+self.version, readme.decode("utf-8-sig").splitlines()[0])
+        self.assertIn("v"+self.version,(ROOT / "README.md").read_text().splitlines()[2])
+        self.assertIn("v"+self.version,read("Changelog.txt").splitlines()[2])
+        self.assertIn("**/starter-boxers-v1.flag",(ROOT / ".gitignore").read_text())
 
     def test_stable_archive(self):
         archive, _ = build(self.out)
