@@ -1,0 +1,100 @@
+{
+  "flagStyle": 20,
+  "level": 1,
+  "boxingIQ": 25,
+  "age": 17,
+  "bootsCol": 18,
+  "lacesCol": 4,
+  "patternStyle": 1,
+  "patternCol": 17,
+  "height": 0.075,
+  "boxingStyle": 1,
+  "tattooStyle": 0,
+  "secondaryCol": 0,
+  "wins": 0,
+  "losses": 0,
+  "belt": [
+    -1,
+    -1,
+    -1,
+    -1
+  ],
+  "draws": 0,
+  "skill": [
+    25,
+    25,
+    25,
+    25,
+    25,
+    25
+  ],
+  "faceStyle": 3,
+  "hairStyle": 5,
+  "hairCol": 3,
+  "scarTissue": 0,
+  "weight": 200,
+  "skinCol": 1,
+  "ranking": 199,
+  "patternMod": 0,
+  "hemCol": -1,
+  "purse": 0,
+  "tattooCol": -1,
+  "rankingBK": 199,
+  "pigment": 1,
+  "fat": 0,
+  "vitals": [
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ],
+    [
+      100,
+      100
+    ]
+  ],
+  "nameSoundFirst": -1,
+  "nameSoundMiddle": -1,
+  "contraband": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "nameSoundLast": -1,
+  "earlyKO": false,
+  "charisma": 3,
+  "temper": 10,
+  "composure": 4,
+  "ego": 9,
+  "professionalism": 2,
+  "fightsCount": 0,
+  "iqLo": 25,
+  "iqHi": 25,
+  "shortsCol": 4,
+  "nameID": "The Grinch",
+  "glovesCol": 7,
+  "wrapsCol": 0,
+  "waistbandCol": 17,
+  "onPeds": false,
+  "mobAffiliated": 0
+}
