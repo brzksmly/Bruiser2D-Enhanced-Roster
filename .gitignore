@@ -27,3 +27,6 @@
 *.tmp
 .env
 .env.*
+
+# One-time local starter-boxer installation receipt
+**/starter-boxers-v1.flag
