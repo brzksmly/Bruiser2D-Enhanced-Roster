@@ -1,4 +1,4 @@
-﻿BRUISER ENHANCED ROSTER | v0.6.2
+﻿BRUISER ENHANCED ROSTER | v0.6.9
 Release candidate - unofficial Windows / Steam mod by Tae
 
 Create the boxing roster you want to play. Bruiser Enhanced combines
@@ -9,12 +9,12 @@ favorites, and bring them into Quick Play without editing JSON by hand.
 
 UPGRADING FROM AN OLDER VERSION
 -------------------------------
-If you installed v0.6.0 or earlier, manually install v0.6.2 once. The
-older launcher cannot install updates. If your original v0.6.1 launcher
-shows Check Failed, install v0.6.2 manually as well. A repaired v0.6.1
-launcher can offer the v0.6.2 update when published.
+If you are running v0.6.2, select Check for Updates. Once v0.6.9 is
+published, the launcher can offer the verified update. If you installed
+v0.6.0 or earlier, or v0.6.1 with the original update-check bug, install
+v0.6.9 manually once. Repaired v0.6.1 builds can also offer updates.
 Close Bruisers and ALL mod launchers. Back up your existing mod folders
-and important saves separately. Extract the entire v0.6.2 player ZIP
+and important saves separately. Extract the entire v0.6.9 player ZIP
 beside data.win, allowing the supplied launcher files to replace the old
 ones in mods\Taes Enhanced Roster. There is NO need to delete or rename
 mods\TaeRosterMod yourself.
@@ -45,7 +45,7 @@ QUICK START
 5. Select Roster > Enhanced Roster > Install / Update. Review the
    confirmation and follow the prompts. The launcher checks the game
    version and backs up supported files before changing them.
-6. Select Play, or use Custom Roster to create and import your fighters.
+6. Select Play, or use Create Boxer to create and import your fighters.
 
 Windows PowerShell 5.1 is required. Use the Windows installation of
 Bruisers through Steam. No separate Python or .NET download is required
@@ -67,12 +67,15 @@ ROSTER
   - Optional Enhanced Career Roster: 89 ranked opponent conversions
     (50 professional, 39 bare-knuckle) for supported standard saves.
     Choose or shuffle top contenders from 30 elite profiles.
+  - First-week pre-fight compatibility: eligible existing saves at
+    internal days 1-6 are now supported in addition to fresh saves.
+    Calendar, current opponent, player, money and other progress are kept.
   - Compatible external career roster, early amateur opponent refresh
     and eligible original-career restoration.
   - Revert / Uninstall uses the original verified backups and keeps
     your CustomBoxers profiles.
 
-CUSTOM ROSTER - CREATE YOUR OWN BOXERS
+CREATE BOXER - MAKE YOUR OWN BOXERS
   This is not just a roster mod. Create a fighter from scratch in the
   GUI or the Legacy CMD creator:
   - Name, six skills (Speed, Power, Agility, Stamina, Heart, Grit)
@@ -84,7 +87,7 @@ CUSTOM ROSTER - CREATE YOUR OWN BOXERS
     record; edits keep the original name and are backed up.
   - Preview and save a name-based JSON directly into CustomBoxers.
 
-  GUI: select Custom Roster > New Boxer. Adjust the settings, then
+  GUI: select Create Boxer > New Boxer. Adjust the settings, then
   choose Save & Import (saves the profile to the folder).
   CMD: select Legacy CMD Launcher > option 9. Use the numbered menu
   to create, edit or duplicate a boxer, preview attributes and save.
@@ -92,26 +95,74 @@ CUSTOM ROSTER - CREATE YOUR OWN BOXERS
   returns to the launcher after saving; choose a load action.
 
   In either mode, saving a profile does NOT yet change the running
-  game's roster. Choose Load Folder, or Load & Play, then find the
-  fighters in Quick Play > Custom. Load & Play requests a normal game
+  game's roster. Choose Update Folder, or Update & Start, then find the
+  fighters in Quick Play > Custom. Update & Start requests a normal game
   close, verifies the saved roster and restarts the game via Steam.
   Saving the JSON is safe while the game is running; importing normally
   requires it to be closed. Save your game and return to its main menu
   before approving a close.
 
-  Try the optional example profiles in:
-    mods\Taes Enhanced Roster\resources\Examples
-  Kimbo Slice (Created) and Jake Paul (Created) demonstrate what the
-  creator can produce. Copy the JSONs into CustomBoxers if desired.
-  Their names differ from the existing roster and they are NOT installed
-  automatically. Stats and appearance are fan-made interpretations.
+  INCLUDED CREATED BOXERS
+  Kimbo Slice (Created) and Jake Paul (Created) are editable starter
+  profiles, separate from the 60 default presets. The launcher copies
+  them into CustomBoxers once after migration, on its first eligible
+  startup. Open Create Boxer to edit or duplicate them just like any
+  fighter. Use Update Folder / Update & Start to import into Quick Play.
+  Existing same-name fighters and occupied filenames are never replaced.
+  The 200-profile safety cap still applies. If you remove a starter after
+  setup, later launches and updates do not recreate it. You can manually
+  restore either original profile from resources\Examples. If startup
+  reports a folder or permission problem, fix it and reopen the launcher;
+  it will retry safely. Stats and appearance are fan-made interpretations.
 
   Import rules: duplicate names are skipped or conflicts are rejected;
-  protected base names and untracked saved fighters are preserved.
-  Removing an eligible managed profile can offer a removal confirmation.
+  the built-in roster of 60 is always preserved.
+  Update Folder and Update & Start make Custom match the CustomBoxers
+  folder. Every other saved boxer without a file in the folder is
+  deleted, including boxers made or imported in the game. You see the
+  full list and confirm once; choosing No keeps them all. The saved
+  list is backed up first. Careers are not changed. Want to keep a
+  boxer? Put its JSON in CustomBoxers before you update.
   The folder loader has a conservative 200-fighter safety cap, not a
   confirmed game engine limit. Native Edit Roster and career creation
   do not automatically receive new folder profiles.
+
+CAREER MODE - ELIGIBLE EXISTING SAVES
+  Save and close Bruisers. Open Roster > Enhanced Career Roster for
+  the bundled roster or Custom Career Roster for a compatible full
+  exported roster (at least 60 recognized real-boxer identities and 10
+  eligible elite profiles). Select your career slot, preview the changes,
+  and choose Install Career Roster. A verified original backup is made.
+  Starting a fresh Random Roster career is still recommended.
+  v0.6.3 also accepts supported first-week saves (week/year 0, internal
+  days 1-6) with no fights, no active bout or tournament, complete
+  starting skills and consistent fighter records/references. For these
+  advanced days the current opponent and calendar stay unchanged.
+  Careers beyond the first-week pre-fight stage remain protected;
+  the converter will not erase history or bypass its safety checks.
+  If the real roster is already present, verification may finish without
+  reinstalling. A single created-boxer JSON is not a full career export.
+
+CUSTOM ROSTER++ - HOLIDAY PACK
+  Santa: red hat, long white beard and hair, white eyebrows and a
+  bigger belly. The Grinch: green skin, a shaggy tuft and extra fur.
+  Their looks move with them in the ring and show on the health bar,
+  cutman, press conference and winner screens. Any boxer with Santa or
+  Grinch in the name gets the look. Everyone else, all stats, your
+  roster and your careers stay the same.
+  1. The Roster check line tells you if Enhanced Roster is installed. If
+     it is not, open Roster > Enhanced Roster > Install / Update first.
+  2. Close Bruisers and select Install Pack. The pack is added to the
+     game's own data.win. Santa Claus and The Grinch are added to your
+     saved custom boxers if you do not have them.
+  3. Select Play or start from Steam, then open Quick Play > Custom.
+  Remove Pack takes out the holiday looks, Santa Claus and The Grinch.
+  Your roster, careers and every other boxer stay.
+  Coming soon: custom boxers and public figures, each with a look made
+  just for them.
+  If Steam updates or verifies the game, the pack is removed. Open this
+  launcher once before you play: it resets the green skin, which the
+  normal game cannot show and would stop on.
 
 GAME & TOOLS
   Start or safely close the game, repair exported roster name labels,
@@ -140,7 +191,8 @@ LAUNCHER UPDATES
   automatic checking enabled and the game closed. An unsuccessful auto
   attempt is not repeatedly installed; use Install Update to retry.
   The updater never force-closes the game, changes data.win, rewrites
-  active boxer JSON, game saves, backups, receipts or logs. Same-version,
+  active boxer JSON, game saves, backups, receipts or logs. The separate
+  one-time starter setup adds only missing profiles after launcher restart. Same-version,
   prerelease, mismatched, incomplete or unsafe packages are refused.
   View GitHub Release remains available for manual installation.
   Offline or unconfigured builds retain all existing launcher features.
@@ -161,21 +213,22 @@ CHEATS - OPTIONAL, SINGLE-PLAYER
   not changed. If you played and spent or earned money/points, use Keep
   Current Progress to clear the receipt without overwriting progression.
   Disable Free Punches before installing, reverting, syncing or hot
-  reloading a roster. The combat patch requires an exact supported game
-  build, plus space for a full data.win copy and a backup.
+  reloading a roster, and before changing the Holiday Pack. The combat
+  patch requires an exact supported game build, plus temporary space
+  for a copy of data.win. Disabling restores the previous bytes.
 
 EXPERIMENTAL HOT RELOAD
   Import new boxers or remove eligible managed boxers WITHOUT restarting
   the game. Experimental: a compatible installed enhanced roster, exactly
   one running game instance and one compatible populated settings file
   are required. Disable Free Punches / Stamina before using this feature.
-  Normal Load Folder / Load & Play remains the recommended method.
+  Normal Update Folder / Update & Start remains the recommended method.
 
   1. Add: save a new compatible boxer JSON to CustomBoxers. Remove:
      move the JSON of an existing tracked boxer out of CustomBoxers.
      Hot reload does not edit the stats or appearance of existing slots.
   2. Start Bruisers in windowed mode. Keep the game and launcher visible
-     side by side. Open Custom Roster > Hot Reload (Experimental), or
+     side by side. Open Create Boxer > Hot Reload (Experimental), or
      Legacy CMD Launcher > option 7.
   3. Select Add or Remove. Select the desired fighter(s): one number,
      comma-separated numbers, or A for all eligible fighters when offered.
@@ -197,12 +250,17 @@ EXPERIMENTAL HOT RELOAD
   Protected/default and untracked fighters cannot be removed live.
   If a checkpoint fails or the change is not visible, do not keep
   repeating the live action. Save, return to the main menu, and use
-  Load & Play (or close the game, Load Folder, then Play). The launcher
+  Update & Start (or close the game, Update Folder, then Play). The launcher
   retains recovery backups and does not automatically retry live writes.
   Game updates, cached settings and timing can affect compatibility.
 
 UPDATING AND RECOVERY
 ---------------------
+- One clean copy of the original game file is kept beside data.win in
+  your Bruisers folder as data.win.original-backup (about 525 MB). It
+  is made before the first change, is never edited, and is checked
+  before every install, removal and restore. A backup made in the mod
+  folder by v0.6.4 or earlier is moved there automatically.
 - Close the older launcher and the game before extracting an update.
 - Follow the folder migration at the top of this guide for older builds.
 - For v0.6.2 and later (or repaired v0.6.1), use the built-in installer
@@ -235,7 +293,7 @@ TROUBLESHOOTING
   Troubleshoot.bat within Taes Enhanced Roster. Review logs\GUI-startup.log
   and the latest Launcher_*.log file (or startup log in TEMP).
 - A boxer does not appear? Check that its JSON is in CustomBoxers and
-  choose Load Folder or Load & Play. Check Quick Play > Custom.
+  choose Update Folder or Update & Start. Check Quick Play > Custom.
 - A save or patch is refused? Read Session Activity before retrying.
   Do not run multiple setup actions at once or interrupt file writes.
 - For an error report, include the mod version, game version/build if
@@ -245,8 +303,8 @@ TROUBLESHOOTING
 Detailed workflow: mods\Taes Enhanced Roster\resources\Advanced Guide.txt
 Release notes: mods\Taes Enhanced Roster\resources\Changelog.txt
 Windows checks: resources\Test-Release.ps1 (synthetic fixtures only).
-The static package audit verifies profile schemas, package contents,
-known patch-byte targets and release consistency. The Windows test suite
+The static package audit verifies profile schemas, package contents
+and release consistency. Existing patch definitions are unchanged. The Windows test suite
 and live gameplay still require a compatible Windows PC and Bruisers.
 This build is a release candidate, not a guarantee against all bugs.
 

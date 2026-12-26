@@ -1,4 +1,4 @@
-﻿param([ValidateSet('1','2','3','4','5','6','7','9','10','11','12','13','14')][string]$GuiAction,[string]$SelectedGameRoot)
+﻿param([ValidateSet('1','2','3','4','5','6','7','9','10','11','12','13','14','15','16')][string]$GuiAction,[string]$SelectedGameRoot)
 if($GuiAction){$env:TAE_ROSTER_GUI='1'}else{Remove-Item Env:\TAE_ROSTER_GUI -ErrorAction SilentlyContinue}
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'SetupUI.ps1')
@@ -6,7 +6,10 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'RosterRecovery.ps1')
 . (Join-Path $PSScriptRoot 'FolderLaunchReceipt.ps1')
 . (Join-Path $PSScriptRoot 'CheatCore.ps1')
+. (Join-Path $PSScriptRoot 'GameBackup.ps1')
+. (Join-Path $PSScriptRoot 'HolidayCore.ps1')
 . (Join-Path $PSScriptRoot 'ActionLock.ps1')
+. (Join-Path $PSScriptRoot 'StarterBoxers.ps1')
 if(!$GuiAction -or !$script:ModLogPath){Start-ModSessionLog}
 if($GuiAction -and $SelectedGameRoot -and (Test-Path -LiteralPath (Join-Path $SelectedGameRoot 'data.win') -PathType Leaf)){$script:LauncherGameRoot=[IO.Path]::GetFullPath($SelectedGameRoot)}
 function Move-LegacySetupFiles {
@@ -165,14 +168,15 @@ function Invoke-FolderLoadAndLaunch([string]$GameRoot){
 }
 function Invoke-LauncherAction([string]$choice){
     if($script:ModGuiEnabled){
-        $pageTitle=switch($choice){'1'{'Install or update roster'} '2'{'Revert or uninstall'} '3'{'Load CustomBoxers'} '4'{'Load and start'} '5'{'Start or restart game'} '6'{'Close game'} '7'{'Hot Reload (Experimental)'} '9'{'Boxer creator'} '10'{'Career roster'} '11'{'Custom career roster'} '12'{'Early amateur fight'} '13'{'Repair exported roster'} '14'{'Restore original career'} default{'Setup'}}
+        $pageTitle=switch($choice){'1'{'Install or update roster'} '2'{'Revert or uninstall'} '3'{'Load CustomBoxers'} '4'{'Load and start'} '5'{'Start or restart game'} '6'{'Close game'} '7'{'Hot Reload (Experimental)'} '9'{'Boxer creator'} '10'{'Career roster'} '11'{'Custom career roster'} '12'{'Early amateur fight'} '13'{'Repair exported roster'} '14'{'Restore original career'} '15'{'Install Holiday Pack'} '16'{'Remove Holiday Pack'} default{'Setup'}}
         Show-Page $pageTitle
     }
     if($choice -eq '13'){Run-SetupScript 'RepairRoster.ps1';return}
     $gameRoot=Resolve-LauncherGameRoot
     if(!$gameRoot){Show-Note 'Game selection cancelled.';return}
-    if($choice -in @('1','2','3','4','7') -and (Get-ModStaminaPatchState (Join-Path $gameRoot 'data.win')) -in @('On','Mixed')){
-        Show-Note 'Disable Free Punches (Experimental) in the visual Cheats tab before modifying or syncing the roster.'
+    if(!$GuiAction){Initialize-ModStarterBoxersForGame $gameRoot}
+    if($choice -in @('1','2','3','4','7','15','16') -and (Get-ModStaminaPatchState (Join-Path $gameRoot 'data.win')) -in @('On','Mixed')){
+        Show-Note 'Disable Free Punches (Experimental) in the visual Cheats tab before modifying or syncing the roster or the Holiday Pack.'
         return
     }
     switch($choice){
@@ -199,8 +203,8 @@ function Invoke-LauncherAction([string]$choice){
             if($script:ChildExitCode -eq 0){
                 Show-OK 'Creator saved profile(s) directly into CustomBoxers.'
                 Show-Note 'New fighters can use experimental hot reload; existing fighter edits require a normal load.'
-                Show-Option '1' 'Load Folder Only (Game Closes Normally)'
-                Show-Option '2' 'Load Folder And Start / Restart'
+                Show-Option '1' 'Update Folder Only (Game Closes Normally)'
+                Show-Option '2' 'Update Folder And Start / Restart'
                 Show-Option '3' 'Hot Reload (Experimental) - New Fighters Only'
                 Show-Option '0' 'Return To Launcher (Folder Files Already Saved)'
                 $next=Read-Choice 'Choose 1, 2, 3 or 0 (Enter = return)' @('1','2','3','0') '0'
@@ -218,16 +222,22 @@ function Invoke-LauncherAction([string]$choice){
         '11'{if(Close-Bruisers $gameRoot){Run-SetupScript 'CareerMod.ps1' @('-GameRoot',$gameRoot,'-UseCustomRoster')}}
         '12'{if(Close-Bruisers $gameRoot){Run-SetupScript 'CareerMod.ps1' @('-GameRoot',$gameRoot,'-EarlyAmateurRefresh')}}
         '14'{if(Close-Bruisers $gameRoot){Run-SetupScript 'CareerUndo.ps1'}}
+        '15'{if(Close-Bruisers $gameRoot){Run-SetupScript 'RosterMod.ps1' @('-Mode','InstallPack','-InstallRoot',$gameRoot)}}
+        '16'{if(Close-Bruisers $gameRoot){Run-SetupScript 'RosterMod.ps1' @('-Mode','RemovePack','-InstallRoot',$gameRoot)}}
     }
 }
 if($GuiAction){
-    try{Write-ModLog ("Visual launcher action: "+$GuiAction);Invoke-ModExclusiveAction {Invoke-LauncherAction $GuiAction};exit 0}
+    try{Write-ModLog ("Visual launcher action: "+$GuiAction);Invoke-ModExclusiveAction {Invoke-LauncherAction $GuiAction};if($GuiAction -in @('15','16') -and $script:ChildExitCode){exit $script:ChildExitCode};exit 0}
     catch{Write-ModWarning ('Launcher action stopped: '+$_.Exception.Message);exit 1}
 }
 try{
     Show-Page 'Welcome To Bruisers Enhanced'
+    $localRoot=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
+    if(Test-Path -LiteralPath (Join-Path $localRoot 'data.win') -PathType Leaf){
+        try{Assert-ModFolderMigration $localRoot;Move-ModOldBackup $localRoot;Sync-ModPackSkin $localRoot;Initialize-ModStarterBoxersForGame $localRoot}catch{Write-ModWarning ('Startup migration or starter setup deferred: '+$_.Exception.Message)}
+    }
     Show-Note '116 existing fighter name labels updated to real-boxer counterparts.'
-    Show-Note '60 initial custom presets plus extra fighter files from CustomBoxers.'
+    Show-Note '60 initial custom presets plus Jake Paul (Created) and Kimbo Slice (Created) in CustomBoxers.'
     Show-Note 'Optional balanced Career Mode rosters and versioned menu label where supported.'
     Show-Note 'Original files and saved rosters are backed up. Game closes normally, never forcibly.'
     if($script:ModLogPath){Show-Note ('Troubleshooting log: logs\'+[IO.Path]::GetFileName($script:ModLogPath))}
@@ -248,7 +258,7 @@ try{
         Show-Option '0' 'Exit Launcher' 'Closes the launcher only; leaves Bruisers running.'
         Show-Option '8' 'Open Troubleshooting Log' 'View this session log for troubleshooting.'
         Show-Page 'CustomBoxers' -Color Yellow
-        Show-Option '3' 'Load CustomBoxers Folder' 'Add new JSON profiles; offer to remove missing managed fighters; leave the game closed.' -KeyColor Yellow
+        Show-Option '3' 'Load CustomBoxers Folder' 'Match Custom to the folder: add new profiles, delete boxers not in it (built-in 60 stay). Game stays closed.' -KeyColor Yellow
         Show-Option '4' 'Load CustomBoxers And Start / Restart Bruisers' 'Sync folder fighters, verify saved roster, then start in windowed mode.' -KeyColor Yellow
         Show-Option '9' 'Create / Edit Custom Boxers' 'Full console creator with skills, appearance, gear, personality, edit and duplicate.' -KeyColor Yellow
         Show-Option '7' 'Hot Reload (Experimental) - No Restart' 'Test batch additions or tracked removals using Pause in a disposable non-Custom Quick Play match.' -KeyColor Yellow
@@ -256,12 +266,15 @@ try{
         Show-Option '5' 'Start / Restart Bruisers' 'Starts or safely restarts Bruisers in windowed mode when settings allow. Works before or after installing the mod.'
         Show-Option '6' 'Close Bruisers' 'Save and return to the game main menu before confirming.'
         Show-Page 'Career And Tools'
-        Show-Option '10' 'Apply Enhanced Career Roster'
-        Show-Option '11' 'Apply Custom Career Roster'
+        Show-Option '10' 'Apply Enhanced Career Roster' 'Eligible first-week careers before the first fight.'
+        Show-Option '11' 'Apply Custom Career Roster' 'Compatible full export; eligible first-week pre-fight career.'
         Show-Option '12' 'Prepare Early Amateur Fight'
         Show-Option '13' 'Repair Exported Roster'
         Show-Option '14' 'Restore Original Career'
-        $choice=Read-Choice 'Choose an option (Enter = exit)' @('1','2','0','8','3','4','5','6','7','9','10','11','12','13','14') '0'
+        Show-Page 'Custom Roster++'
+        Show-Option '15' 'Install Holiday Pack (Santa And The Grinch)' 'Needs the Enhanced Roster (option 1) first.'
+        Show-Option '16' 'Remove Holiday Pack' 'Takes out the holiday looks, Santa and The Grinch.'
+        $choice=Read-Choice 'Choose an option (Enter = exit)' @('1','2','0','8','3','4','5','6','7','9','10','11','12','13','14','15','16') '0'
         if($choice -eq '0'){Write-ModLog 'Launcher exited normally.';exit 0}
         if($choice -eq '8'){Open-ModSessionLog;continue}
         Write-ModLog "Main menu action: $choice."

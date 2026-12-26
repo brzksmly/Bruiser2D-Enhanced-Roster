@@ -7,6 +7,12 @@ $repo='ExampleOwner/ExampleRepo'
 $asset=[pscustomobject]@{name='Bruiser_Enhanced_Roster_v0.6.1.zip';state='uploaded';size=12345}
 $hash=[pscustomobject]@{name='Bruiser_Enhanced_Roster_v0.6.1.zip.sha256';state='uploaded';size=101}
 $release=[pscustomobject]@{tag_name='v0.6.1';draft=$false;prerelease=$false;assets=@($asset,$hash);html_url='https://example.invalid'}
+$next=[pscustomobject]@{tag_name='v0.6.3';draft=$false;prerelease=$false;assets=@(
+    [pscustomobject]@{name='Bruiser_Enhanced_Roster_v0.6.3.zip';state='uploaded';size=12345},
+    [pscustomobject]@{name='Bruiser_Enhanced_Roster_v0.6.3.zip.sha256';state='uploaded';size=101}
+)}
+Assert-UpdateTest ((Get-ModUpdateResult $next '0.6.2' $repo).status -eq 'Available') 'Configured v0.6.2 must discover v0.6.3.'
+Assert-UpdateTest ((Get-ModUpdateResult $next '0.6.3' $repo).status -eq 'Current') 'Installed v0.6.3 must report Current.'
 $r=Get-ModUpdateResult $release '0.6.0' $repo
 Assert-UpdateTest ($r.status -eq 'Available' -and $r.releaseUrl -ceq 'https://github.com/ExampleOwner/ExampleRepo/releases/tag/v0.6.1') 'New stable release or constructed URL failed.'
 Assert-UpdateTest ((Get-ModUpdateResult $release '0.6.1' $repo).status -eq 'Current') 'Equal version failed.'

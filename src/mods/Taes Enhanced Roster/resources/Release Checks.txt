@@ -1,57 +1,75 @@
-﻿BRUISER ENHANCED ROSTER v0.6.2 - RELEASE CHECKS
+﻿BRUISER ENHANCED ROSTER v0.6.9 - RELEASE CHECKS
+================================================
+Release candidate. Test on Windows before making this release public.
 
 Completed in the build workspace:
-PASS - Valid JSON and no invalid control characters in text files.
-PASS - Creator template and all 60 bundled profiles meet the audited
-       profile validation bounds, including fractional Boxing IQ.
-PASS - Both optional example JSON profiles match the creator schema.
-PASS - Counts: 116 fighter names, 60 presets, 89 career entries, 30 elites.
-PASS - Binary patch definitions, roster presets and career resources
-       match the preceding release byte-for-byte.
-PASS - Three experimental stamina patch byte targets match the
-       inspected original data.win build.
-PASS - Startup dependencies and named launcher entry points are present.
-PASS - Documentation and version are consistent; no data.win or career
-       save is packaged, and no active CustomBoxers JSONs are included.
+PASS - All 12 offline packaging/data tests (tools/test_build.py).
+PASS - Valid JSON, creator schema, numeric/appearance bounds, 60 default
+       profiles and both complete created starter profiles. Starter names
+       are distinct from protected defaults; their records start at zero.
+PASS - Counts: 116 existing name labels, 60 default presets, 89 career
+       profiles, 30 elite candidates, two editable starter profiles.
+PASS - Independent offline conversion simulation of an existing
+       first-week Day 6 save: 50 professional + 39 bare-knuckle
+       conversions. All 186 non-ladder fields, current opponent,
+       player record, ladder lengths, budgets and non-profile data
+       remained unchanged in the model. 13 negative eligibility model
+       cases rejected; original uploaded save hash unchanged.
+       No ranked-name reference was embedded in other saved fields.
+       This model is not an execution of the Windows PowerShell converter.
+PASS - The original created boxer profiles and 15 previous game-data,
+       roster, cheat, hot-reload, updater and migration resources are
+       byte-for-byte unchanged from v0.6.2.
+PASS - Version, documentation, named script dependencies, release
+       manifest, startup wiring, safe updater paths and footer layout
+       source checks. README and the in-app release guide match.
+PASS - Configured player archive, SHA-256, deterministic rebuild,
+       source archive structure and privacy exclusions.
+       No private saves, active custom boxer JSONs, recovery files,
+       logs, game binaries or local starter receipt in the packages.
 
-PASS - Renamed package paths and launcher references to Taes Enhanced Roster.
-PASS - README is next to the launcher and the in-app guide matches it.
-PASS - Static review of upgrade instructions and the pause-menu reload
-       workflow against the current launcher prompts.
+Windows tests included (not run in the Linux build workspace):
+1. Test-Release.ps1 runs Windows PowerShell 5.1 with all eight suites:
+   GUI parsing and dialog/inline creator, creator, CMD creator, cheats,
+   updater, migration/update transaction, starter boxers and career.
+2. Test-StarterBoxers.ps1 exercises fresh setup, exact verified copies,
+   existing edited same-name profiles, filename conflicts, deleted
+   starters, malformed-folder retry and 200-profile safety cap.
+3. Test-CareerCompatibility.ps1 exercises the actual converter with
+   synthetic Day 6 saves (bundled and external full-roster path),
+   preserved calendar/opponent/player/records, verified backup,
+   cancel, 15 rejected unsafe cases and original day-zero conversion.
+4. Test-UpdateCheck.ps1 and Test-MigrationUpdate.ps1 cover update metadata,
+   the v0.6.2 -> v0.6.3 check, hidden result handoff, staged paths,
+   conflicting/interrupted migration, rollback and protected data.
 
-PASS - Offline package builder tests, including release naming,
-       repository injection, checksum, tag mismatch and stable rebuild.
-PASS - No game binary, active player JSON, logs or backups in the ZIP.
+Maintainer smoke test before publishing:
+- Back up the installed mod folder and important careers independently;
+  close the game and launcher. Test on a disposable copy if possible.
+- Install the complete player ZIP. Launch Enhanced Roster.bat.
+  Confirm version v0.6.9 and navigate all six tabs. Check that
+  Jake Paul (Created) and Kimbo Slice (Created) appear under Create Boxer.
+  Existing user profiles must remain. Open and edit a starter, duplicate
+  a unique fighter, save, then use Update & Start. Check Quick Play > Custom.
+  For a disposable profile test, remove one copied starter and restart
+  the launcher: it must not reappear automatically.
+- Close Bruisers. Apply Enhanced Career Roster to a backed-up eligible
+  first-week pre-fight save or select Custom Career Roster with a full
+  compatible export. Confirm preview, original backup, same career day,
+  money, player and opponent after loading. Cancel tests and a played
+  career must leave the original save unchanged.
+- Check Legacy CMD option 9 and normal folder import; verify the updated
+  launcher can be reached from the existing v0.6.2 update checker after
+  publication. Before publishing, Up to Date is expected on an installed
+  v0.6.9 candidate when GitHub still serves an older release.
+- Run Test-Release.ps1 on Windows or the GitHub Actions Windows job and
+  resolve any failures before publishing. No need to use live saves for
+  those synthetic tests.
+- Test hot reload and Free Punches only on a supported game build and
+  disposable data. Both remain experimental.
 
-Maintainer Windows check:
-PASS - Repaired v0.6.1 launcher reported Up to Date against its published
-       stable release. The same transport code is included in v0.6.2.
-       End-to-end installation of a newer version remains unverified.
-
-Additional Windows checks (included, not executed in the build workspace):
-- Test-UpdateCheck.ps1 validates version and release metadata, footer
-  states, older-release handling, install-intent selection and the actual
-  hidden worker's structured result handoff with offline synthetic data.
-- On Windows, verify the version and Check for Updates button fit at
-  minimum dashboard width. Check current, offline and new-release states.
-- Test-MigrationUpdate.ps1 exercises synthetic migration, critical
-  recovery conflicts, interrupted-copy retry, unsafe ZIP paths,
-  checksum name validation, complete staging, rollback and preservation.
-- On Windows, check automatic migration with both folders, verify the
-  archived old profiles/backups, and test a real newer release update
-  on a disposable install with automatic installation opted in.
-- Check interrupted recovery marker and rollback archive retention.
-The automatic release workflow is included but not run here.
-
-Required before claiming Windows/live-game validation:
-- Run Test-Release.ps1 with Windows PowerShell 5.1.
-- On a backed-up installation, open the launcher and switch all tabs.
-- In Legacy CMD option 9, create a new unique profile, change its
-  skills/appearance, preview, save, edit and duplicate.
-- Import with Load & Play and verify Quick Play > Custom.
-- On a disposable career, apply and restore money and skill points.
-- Test Free Punches and hot reload only on a verified compatible build.
-
-The Windows test runner is included but was not executed in the build
-workspace (Windows PowerShell/WinForms and a running game were unavailable).
-This is a release candidate. Experimental functionality remains opt-in.
+The user confirmed the earlier v0.6.2 update installation in their
+Windows environment. This does not confirm v0.6.9 live compatibility.
+Windows PowerShell/WinForms and the running game were not available
+in this build workspace. The new Windows regression tests are included,
+not claimed as executed. This candidate is not a guarantee against bugs.

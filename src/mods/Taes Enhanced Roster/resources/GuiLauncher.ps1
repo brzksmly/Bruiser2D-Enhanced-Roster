@@ -12,8 +12,11 @@ Remove-Item Env:\TAE_ROSTER_GUI -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'BoxerFolder.ps1')
 . (Join-Path $PSScriptRoot 'BoxerCreatorCore.ps1')
 . (Join-Path $PSScriptRoot 'CheatCore.ps1')
+. (Join-Path $PSScriptRoot 'GameBackup.ps1')
+. (Join-Path $PSScriptRoot 'HolidayCore.ps1')
 . (Join-Path $PSScriptRoot 'UpdateCore.ps1')
 . (Join-Path $PSScriptRoot 'MigrationCore.ps1')
+. (Join-Path $PSScriptRoot 'StarterBoxers.ps1')
 Start-ModSessionLog
 $script:guiJob=$null
 $script:guiUpdateJob=$null
@@ -39,6 +42,12 @@ $script:guiCustomInventory=@()
 $script:guiActionButtons=New-Object 'System.Collections.Generic.List[object]'
 $script:guiRoot=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
 Assert-ModFolderMigration $script:guiRoot
+Initialize-ModStarterBoxersForGame $script:guiRoot
+function Sync-ModGameFiles {
+    try{Invoke-ModExclusiveAction {Move-ModOldBackup $script:guiRoot;Sync-ModPackSkin $script:guiRoot}}
+    catch{Write-ModLog ('Game file check: '+$_.Exception.Message) 'WARN'}
+}
+Sync-ModGameFiles
 $script:guiLogLength=-1
 $script:guiLastStatus=[DateTime]::MinValue
 Trace-ModGuiStartup 'Creating dashboard form'
@@ -101,17 +110,19 @@ function Switch-ModDashboardPage([string]$Name){
     if($null -ne $script:guiGameCard){$script:guiGameCard.Visible=($Name -ne 'Custom')}
     if($null -ne $script:guiSessionCard){$script:guiSessionCard.Visible=($Name -ne 'Custom')}
     if($Name -eq 'Cheats' -and $null -ne $script:guiCheatSlots){Refresh-ModCheatPanel}
+    if($Name -eq 'CustomPlus' -and $null -ne $script:guiPackStatus){Update-ModPackStatus}
     if($Name -eq 'Custom' -and $null -ne $script:guiCustomGrid -and $null -eq $script:guiJob){
         Refresh-ModCustomInventory
         [void](Ensure-ModInlineCreator)
     }
 }
 $navEntries=@(
-    [pscustomobject]@{name='Overview';label='Overview';x=275;w=106},
-    [pscustomobject]@{name='Roster';label='Roster';x=385;w=90},
-    [pscustomobject]@{name='Custom';label='Custom Roster';x=479;w=140},
-    [pscustomobject]@{name='Tools';label='Game & Tools';x=623;w=136},
-    [pscustomobject]@{name='Cheats';label='Cheats';x=763;w=84}
+    [pscustomobject]@{name='Overview';label='Overview';x=275;w=86},
+    [pscustomobject]@{name='Roster';label='Roster';x=363;w=78},
+    [pscustomobject]@{name='CustomPlus';label='Custom Roster++';x=443;w=136},
+    [pscustomobject]@{name='Custom';label='Create Boxer';x=581;w=108},
+    [pscustomobject]@{name='Tools';label='Game & Tools';x=691;w=112},
+    [pscustomobject]@{name='Cheats';label='Cheats';x=805;w=78}
 )
 foreach($entry in $navEntries){
     $button=New-ModGuiButton $entry.label
@@ -125,7 +136,7 @@ foreach($entry in $navEntries){
     $script:guiNavButtons[$entry.name]=$button
 }
 $cmd=New-ModGuiButton 'Legacy CMD Launcher';$cmd.AutoSize=$false
-Place-ModWidget $form $cmd 948 19 212 38 $tr
+Place-ModWidget $form $cmd 988 19 172 38 $tr
 [void]$script:guiActionButtons.Add($cmd)
 $divider=New-Object System.Windows.Forms.Panel;$divider.BackColor=$script:ModGuiLine
 Place-ModWidget $form $divider 0 72 1180 1 $tlr
@@ -166,7 +177,7 @@ function Add-ModActionCard($Grid,[string]$Key,[string]$Title,[string]$Descriptio
     $detail=New-ModGuiLabel $Description 9 -Muted;$detail.AutoSize=$false;$detail.UseMnemonic=$false
     Place-ModWidget $card $detail 13 30 447 34 $tl
     $actionText=switch($Key){
-        '1'{'Install / Update'} '9'{'Open Editor'} '3'{'Load Folder'} '4'{'Load & Play'}
+        '1'{'Install / Update'} '9'{'Open Editor'} '3'{'Update Folder'} '4'{'Update & Start'}
         '7'{'Hot Reload'} '2'{'Restore'} '10'{'Apply Roster'} '11'{'Apply Custom'}
         '12'{'Prepare Fight'} '14'{'Restore Career'} '5'{'Start / Restart'}
         '6'{'Close Game'} '13'{'Select JSON'} default{'Open'}
@@ -196,7 +207,7 @@ function Add-ModOverviewRow($Page,[int]$Y,[int]$Height,[string]$Feature,[string]
 }
 Trace-ModGuiStartup 'Creating overview, roster, custom roster and game navigation pages'
 $overview=New-ModLauncherTab 'Overview' 'Bruiser Enhanced Roster' 'An unofficial roster expansion, original fighter creator and career toolkit.'
-$intro=New-ModGuiLabel 'Start in Roster to install the enhancement, or go straight to Custom Roster to design your own boxer. Build original fighters or recreate favorites such as Kimbo Slice and Jake Paul, tune their stats and appearance, then save and import them. Optional career tools and cheats are separate from the standard Quick Play roster.' 10
+$intro=New-ModGuiLabel 'Start in Roster to install the enhancement, explore Custom Roster++, or use Create Boxer to create your own boxer. Jake Paul (Created) and Kimbo Slice (Created) are editable starter profiles. Tune stats and appearance, save and import them into Quick Play. Optional career tools and cheats are separate.' 10
 $intro.AutoSize=$false;$intro.UseMnemonic=$false
 Place-ModWidget $overview $intro 0 78 674 103 $tl
 $disclaimer=New-ModGuiLabel 'Unofficial fan-made mod. Not affiliated with, endorsed by, or sponsored by the Bruisers development team.' 10 -Bold
@@ -207,12 +218,13 @@ Place-ModWidget $overview $featureHeader 12 234 162 22 $tl
 $descHeader=New-ModGuiLabel 'What You Can Do' 10 -Bold;$descHeader.AutoSize=$false
 Place-ModWidget $overview $descHeader 181 234 480 22 $tl
 Add-ModOverviewRow $overview 260 92 'Enhanced Roster' '116 existing fighter name labels updated; 60 bundled default custom presets including Mike Tyson, Muhammad Ali, Canelo Alvarez and Kimbo Slice. Quick Play combat stats remain unchanged.'
-Add-ModOverviewRow $overview 358 101 'Custom Roster' 'Create your own boxers from scratch, edit or duplicate profiles, and tune six skills (0-25), boxing IQ, physique, style, personality and gear. Save directly to CustomBoxers from either the GUI or Legacy CMD creator.'
-Add-ModOverviewRow $overview 465 88 'Folder Import' 'Load one or multiple JSON profiles, apply approved edits to eligible tracked fighters, or remove eligible missing profiles. Load Folder leaves Bruisers closed; Load & Play syncs and verifies before restarting.'
-Add-ModOverviewRow $overview 559 102 'Career Mode' 'Standard 60-NPC ladders support 89 ranked conversions (50 professional, 39 bare-knuckle). Preview or shuffle the top ten from 30 curated elite profiles; use a compatible external career roster or refresh an eligible early amateur opponent. Player progression is preserved.'
-Add-ModOverviewRow $overview 667 86 'Game & Tools' 'Start or safely restart Bruisers through Steam, request normal closure, repair exported roster names, access CustomBoxers and review session activity. Legacy CMD remains available as an optional fallback.'
-Add-ModOverviewRow $overview 759 82 'Cheats' 'Optional career cash and skill-point bonuses, plus experimental free punches. Close the game to apply or restore; recovery copies are kept.'
-$overview.AutoScrollMinSize=[System.Drawing.Size]::new(0,851)
+Add-ModOverviewRow $overview 358 102 'Career Mode' '89 ranked conversions (50 professional, 39 bare-knuckle) on standard ladders. Preview or shuffle 30 elite profiles, apply a compatible full roster export, or refresh an early amateur opponent. Eligible first-week pre-fight saves are supported.'
+Add-ModOverviewRow $overview 466 102 'Custom Roster++' 'Special fighters with looks the boxer editor can''t make. First up: Santa vs. The Grinch in the Holiday Pack. More custom boxers and public figures are on the way. Needs Enhanced Roster. Remove a pack at any time.'
+Add-ModOverviewRow $overview 574 101 'Create Boxer' 'Create your own boxers from scratch, edit or duplicate profiles, and tune six skills (0-25), boxing IQ, physique, style, personality and gear. Save directly to CustomBoxers from either the GUI or Legacy CMD creator.'
+Add-ModOverviewRow $overview 681 88 'Folder Import' 'Makes Custom match your CustomBoxers folder: adds new profiles, applies approved edits and deletes boxers that are not in the folder. The built-in 60 stay. Update Folder leaves Bruisers closed; Update & Start restarts it.'
+Add-ModOverviewRow $overview 775 86 'Game & Tools' 'Start or safely restart Bruisers through Steam, request normal closure, repair exported roster names, access CustomBoxers and review session activity. Legacy CMD remains available as an optional fallback.'
+Add-ModOverviewRow $overview 867 82 'Cheats' 'Optional career cash and skill-point bonuses, plus experimental free punches. Close the game to apply or restore; recovery copies are kept.'
+$overview.AutoScrollMinSize=[System.Drawing.Size]::new(0,959)
 
 $roster=New-ModLauncherTab 'Roster' 'Roster & Career Manager' 'Install the enhanced game roster and configure optional career opponents.'
 Add-ModActionCard $roster '1' 'Enhanced Roster' "60 presets: Mike Tyson, Muhammad Ali, Kimbo Slice, Canelo.`n116 existing names updated; Quick Play stats unchanged." -Primary
@@ -220,12 +232,12 @@ Add-ModActionCard $roster '2' 'Revert / Uninstall' "Restore original game files,
 $careerHeader=New-ModGuiLabel 'Career Management' 14 -Bold;$careerHeader.AutoSize=$false
 Place-ModWidget $roster $careerHeader 0 237 670 32 $tl
 $roster.Tag=0
-Add-ModActionCard $roster '10' 'Enhanced Career Roster' "89 ranked conversions on a standard save: 50 pro, 39 bare-knuckle.`n30 elite profiles: Tyson, Ali, Crawford and more." -Primary -StartY 274
-Add-ModActionCard $roster '11' 'Custom Career Roster' "Use a compatible external roster (60+ recognized fighters,`n10+ eligible elites). Preview and confirm before editing a save." -StartY 274
+Add-ModActionCard $roster '10' 'Enhanced Career Roster' "89 ranked conversions: 50 pro, 39 bare-knuckle; 30 elites.`nEligible first-week, pre-fight saves supported." -Primary -StartY 274
+Add-ModActionCard $roster '11' 'Custom Career Roster' "Compatible external roster: 60+ fighters, 10+ elites.`nEligible first-week, pre-fight saves; preview before applying." -StartY 274
 Add-ModActionCard $roster '12' 'Early Amateur Fight' "Refresh an eligible generated opponent in fights 1-3.`nKeeps existing opponent skill budgets and career progress." -StartY 274
 Add-ModActionCard $roster '14' 'Restore Original Career' "Restore an unchanged tracked career from its verified backup.`nPlayed or edited saves are protected from automatic rollback." -StartY 274
 
-$custom=New-ModLauncherTab 'Custom' 'Custom Roster' 'Browse, create, edit and sync your fighters in one workspace.'
+$custom=New-ModLauncherTab 'Custom' 'Create Boxer' 'Create, edit and sync fighters, including Jake Paul and Kimbo Slice.'
 $custom.Size=[System.Drawing.Size]::new(1140,596);$custom.Anchor=$all;$custom.AutoScroll=$false
 $customBrowse=New-ModGuiButton 'Browse Game Folder';$customBrowse.AutoSize=$false
 Place-ModWidget $custom $customBrowse 955 4 176 38 $tr
@@ -274,8 +286,8 @@ Place-ModWidget $inventoryPanel $refreshProfiles 184 287 164 38 $bl
 Place-ModWidget $inventoryPanel $openProfiles 12 330 336 38 $bl
 $syncHeader=New-ModGuiLabel 'Game Sync' 11 -Bold;$syncHeader.AutoSize=$false
 Place-ModWidget $inventoryPanel $syncHeader 12 375 336 26 $bl
-$load=New-ModGuiButton 'Load Folder';$load.AutoSize=$false;$load.Tag=[pscustomobject]@{key='3';label='Load CustomBoxers Folder'}
-$loadPlay=New-ModGuiButton 'Load & Play' -Primary;$loadPlay.AutoSize=$false;$loadPlay.Tag=[pscustomobject]@{key='4';label='Load Folder & Start'}
+$load=New-ModGuiButton 'Update Folder';$load.AutoSize=$false;$load.Tag=[pscustomobject]@{key='3';label='Update CustomBoxers Folder'}
+$loadPlay=New-ModGuiButton 'Update & Start' -Primary;$loadPlay.AutoSize=$false;$loadPlay.UseMnemonic=$false;$loadPlay.Tag=[pscustomobject]@{key='4';label='Update Folder & Start'}
 $hot=New-ModGuiButton 'Hot Reload';$hot.AutoSize=$false;$hot.Tag=[pscustomobject]@{key='7';label='Hot Reload (Experimental)'}
 $hotWarning=New-ModGuiLabel '(Experimental)' 10 -Bold;$hotWarning.AutoSize=$false;$hotWarning.ForeColor=[System.Drawing.Color]::FromArgb(244,99,103)
 Place-ModWidget $inventoryPanel $load 12 404 161 38 $bl
@@ -298,6 +310,7 @@ $script:guiInlinePlaceholder.AutoSize=$false;$script:guiInlinePlaceholder.Dock='
 $script:guiInlinePlaceholder.TextAlign=[System.Drawing.ContentAlignment]::MiddleCenter
 $script:guiInlineHost.Controls.Add($script:guiInlinePlaceholder)
 
+. (Join-Path $PSScriptRoot 'HolidayTab.ps1')
 $tools=New-ModLauncherTab 'Tools' 'Game & Tools' 'Control Bruisers, repair exports, or review the session activity.'
 Add-ModActionCard $tools '5' 'Start / Restart Bruisers' "Launch via Steam, or request a normal close before restarting.`nAttempts windowed startup when the game's settings allow." -Primary
 Add-ModActionCard $tools '6' 'Close Bruisers' "Save and return to the game main menu before confirming.`nRequests normal closure; does not force-kill the game."
@@ -496,7 +509,7 @@ Place-ModWidget $gameCard $script:guiPathLabel 12 72 395 22 $tlr
 $browse=New-ModGuiButton 'Browse Game Folder';$browse.AutoSize=$false
 Place-ModWidget $gameCard $browse 12 98 176 38 $tl
 [void]$script:guiActionButtons.Add($browse)
-$customLabel=New-ModGuiLabel 'Custom Boxers Location' 9 -Bold;$customLabel.AutoSize=$false
+$customLabel=New-ModGuiLabel 'Created Boxers Location' 9 -Bold;$customLabel.AutoSize=$false
 Place-ModWidget $gameCard $customLabel 12 154 165 23 $tl
 $folder=New-ModGuiButton 'Open Folder';$folder.AutoSize=$false
 Place-ModWidget $gameCard $folder 276 142 132 38 $tr
@@ -840,7 +853,7 @@ function Set-ModDashboardBusy([bool]$Busy){
     $script:guiCheatSlots.Enabled=!$Busy
     $script:guiInlineHost.Enabled=!$Busy
     $close.Enabled=!$Busy
-    if(!$Busy){Sync-ModCustomSelection;Update-ModCheatReadout}
+    if(!$Busy){Sync-ModCustomSelection;Update-ModCheatReadout;Update-ModPackStatus}
     if($Busy){$script:guiFooterTitle.Text='Action in progress';$script:guiFooterNote.Text='Follow the session activity and any open dialogs.'}
 }
 function Test-ModDashboardEditorDirty {
@@ -912,7 +925,7 @@ function Open-ModNativeCreator([ValidateSet('New','Edit','Duplicate')][string]$M
     }
     try{
         $opened=& $script:guiInlineModule {param($mode,$entry) Open-ModInlineCreatorProfile $mode $entry} $Mode $initial
-        if($opened){$script:guiActivityLabel.Text='Editing a fighter in Custom Roster.'}
+        if($opened){$script:guiActivityLabel.Text='Editing a fighter in Create Boxer.'}
     }catch{
         Write-ModLog ('Inline creator action: '+$_.Exception.Message) 'WARN'
         [void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Boxer Creator','OK','Warning')
@@ -920,11 +933,11 @@ function Open-ModNativeCreator([ValidateSet('New','Edit','Duplicate')][string]$M
 }
 function Start-ModDashboardAction([string]$Key,[string]$Label){
     if($null -ne $script:guiJob -or $script:guiMountingEditor){return}
-    if($Key -in @('1','2','3','4','7') -and (Get-ModStaminaPatchState (Join-Path $script:guiRoot 'data.win')) -in @('On','Mixed')){
-        [void][System.Windows.Forms.MessageBox]::Show($form,'Disable Free Punches in Cheats before changing or hot-reloading the roster.','Cheat active','OK','Warning');return
+    if($Key -in @('1','2','3','4','7','15','16') -and (Get-ModStaminaPatchState (Join-Path $script:guiRoot 'data.win')) -in @('On','Mixed')){
+        [void][System.Windows.Forms.MessageBox]::Show($form,'Disable Free Punches in Cheats before changing the roster or the Holiday Pack.','Cheat active','OK','Warning');return
     }
     if($Key -eq '9'){Open-ModNativeCreator 'New';return}
-    if($Key -in @('1','2','3','4','7','10','11','12','14') -and (Test-ModDashboardEditorDirty)){
+    if($Key -in @('1','2','3','4','7','10','11','12','14','15','16') -and (Test-ModDashboardEditorDirty)){
         [void][System.Windows.Forms.MessageBox]::Show($form,'Save and import your current boxer, or select New Boxer and discard unsaved edits before changing the roster.','Unsaved Boxer','OK','Information');return
     }
     if(!$script:ModLogPath){[void][System.Windows.Forms.MessageBox]::Show($form,'A session log could not be created. Use the Legacy CMD Launcher or check folder permissions.','Launcher','OK','Warning');return}
@@ -958,6 +971,8 @@ function Select-ModGameFolder {
                 Close-ModDashboardEditor
                 $script:guiRoot=$next
             }
+            Initialize-ModStarterBoxersForGame $script:guiRoot
+            Sync-ModGameFiles
             Sync-ModDashboardStatus
             if($script:guiActivePage -eq 'Custom'){Refresh-ModCustomInventory;[void](Ensure-ModInlineCreator)}
             if($script:guiActivePage -eq 'Cheats'){Refresh-ModCheatPanel}
@@ -992,6 +1007,7 @@ $timer.Add_Tick({
         Sync-ModDashboardLog
         Sync-ModUpdateCheck
         if($script:guiInstallingUpdate){return}
+        if($script:guiActivePage -eq 'CustomPlus' -and $null -eq $script:guiJob){Update-ModPackStatus}
         if($null -ne $script:guiInlineState -and $script:guiInlineState.savedRevision -ne $script:guiInlineRevision){
             $script:guiInlineRevision=$script:guiInlineState.savedRevision
             $script:guiActivityLabel.Text='Saved '+[IO.Path]::GetFileName($script:guiInlineState.lastFile)+' to CustomBoxers.'

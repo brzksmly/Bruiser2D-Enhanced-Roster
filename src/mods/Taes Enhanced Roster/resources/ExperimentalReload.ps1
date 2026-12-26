@@ -120,6 +120,7 @@ function Start-ExperimentalFolderReload([string]$GameRoot,[string]$BackupDir,[in
     Assert-ExperimentalGameProcess $GameRoot $ExpectedGamePid
     $folder=Join-Path (Join-Path $GameRoot 'mods\Taes Enhanced Roster') 'CustomBoxers'
     $profiles=@(Get-BoxerFolderProfiles $folder)
+    Set-ModPackProfileLook $GameRoot $profiles
     $protected=Get-FolderBaseNames
     $choices=@()
     foreach($entry in @(Get-SettingsTargets)){

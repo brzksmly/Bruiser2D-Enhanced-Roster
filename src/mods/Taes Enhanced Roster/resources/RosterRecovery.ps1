@@ -176,8 +176,8 @@ function Restore-MenuLabels([string]$GameRoot,[string]$BackupDir,$State){
             $before=Hash $target
             if($State -and $State.localeRelativePath -eq $relative -and $State.localeOriginalSHA256 -match '^[A-F0-9]{64}$'){
                 $backup=Join-Path $BackupDir ('loc-'+$State.localeOriginalSHA256+'.tsv')
-                if($before -eq $State.localeOriginalSHA256 -and (Read-PreservedText $target).text -notmatch "Tae's Roster Mod Enabled v\d+\.\d+|Roster Mod v0\.1"){Show-OK 'Original menu localization already present.';continue}
-                if($before -eq $State.localePatchedSHA256 -and (Test-Path -LiteralPath $backup -PathType Leaf) -and (Hash $backup) -eq $State.localeOriginalSHA256 -and (Read-PreservedText $backup).text -notmatch "Tae's Roster Mod Enabled v\d+\.\d+|Roster Mod v0\.1"){
+                if($before -eq $State.localeOriginalSHA256 -and (Read-PreservedText $target).text -notmatch "(?:Tae's Roster Mod|Taes Enhanced Roster) Enabled v\d+\.\d+|Roster Mod v0\.1"){Show-OK 'Original menu localization already present.';continue}
+                if($before -eq $State.localePatchedSHA256 -and (Test-Path -LiteralPath $backup -PathType Leaf) -and (Hash $backup) -eq $State.localeOriginalSHA256 -and (Read-PreservedText $backup).text -notmatch "(?:Tae's Roster Mod|Taes Enhanced Roster) Enabled v\d+\.\d+|Roster Mod v0\.1"){
                     $tmp=$target+'.tae-restore-'+[Guid]::NewGuid().ToString('N')
                     [IO.File]::Copy($backup,$tmp,$false)
                     ReplaceVerified $tmp $target $before $State.localeOriginalSHA256 $BackupDir
@@ -191,7 +191,7 @@ function Restore-MenuLabels([string]$GameRoot,[string]$BackupDir,$State){
             $parts=[regex]::Split($data.text,'(\r\n|\n|\r)')
             $header=[string[]]($parts[0] -split "`t")
             $keyIndex=[Array]::IndexOf($header,'Keys')
-            $suffix="(?: \| Tae's Roster Mod Enabled v\d+\.\d+(?:\.\d+)?)+$"
+            $suffix="(?: \| (?:Tae's Roster Mod|Taes Enhanced Roster) Enabled v\d+\.\d+(?:\.\d+)?)+$"
             $found=0;$changed=0
             if($keyIndex -ge 0){
                 for($i=2;$i -lt $parts.Count;$i+=2){
@@ -207,7 +207,7 @@ function Restore-MenuLabels([string]$GameRoot,[string]$BackupDir,$State){
                 }
             }
             $updated=$parts -join ''
-            if($updated -match 'Tae''s Roster Mod Enabled v\d+\.\d+' -or $updated -match '(?m)(?:^|\t)Roster Mod v0\.1(?:\t|$)'){throw 'Older or unrecognized menu marker remains. Verify game files in Steam.'}
+            if($updated -match '(?:Tae''s Roster Mod|Taes Enhanced Roster) Enabled v\d+\.\d+' -or $updated -match '(?m)(?:^|\t)Roster Mod v0\.1(?:\t|$)'){throw 'Older or unrecognized menu marker remains. Verify game files in Steam.'}
             if($changed -gt 0){
                 if($found -ne 1){throw 'Ambiguous developer-version translation row.'}
                 SaveBackup $target $before (Join-Path $BackupDir ('loc-recovery-'+$before+'.tsv'))

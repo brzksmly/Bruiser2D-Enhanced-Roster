@@ -114,8 +114,10 @@ function Test-MatchesFolderProfile($Saved,$Preset){
     }
     return $true
 }
+# Update Folder makes the saved custom list match the folder: the built-in roster stays, and every
+# other saved boxer without a profile in CustomBoxers is removed after one confirmation.
 function Get-FolderSyncPlan($Base,$Profiles,$State,$Protected,$BaselineIds,[bool]$SyncManaged){
-    $remove=@();$adopt=@();$legacyMissing=@();$legacyAdopt=@()
+    $remove=@();$adopt=@()
     if(!$SyncManaged){return [pscustomobject]@{remove=$remove;adopt=$adopt}}
     $byName=@{};$idCounts=@{};$nameCounts=@{}
     foreach($p in $Profiles){$byName[[string]$p.row.nameID]=$p.row}
@@ -124,63 +126,25 @@ function Get-FolderSyncPlan($Base,$Profiles,$State,$Protected,$BaselineIds,[bool
         if(!$idCounts.ContainsKey($id)){$idCounts[$id]=0};$idCounts[$id]++
         if(!$nameCounts.ContainsKey($name)){$nameCounts[$name]=0};$nameCounts[$name]++
     }
-    $known=@{};foreach($rec in $State.entries){$known[[string]$rec.id]=[string]$rec.name}
-    # These are the specific non-base profiles distributed in older mod builds.
-    # They are not proof of ownership: each legacy removal requires explicit approval.
-    $legacyNames=@{'Jake Paul'=$true;'Nikolai Valuev'=$true;'Cade Mercer'=$true;'Chuck Norris'=$true}
-    $untrackedMissing=0
     for($i=0;$i -lt $Base.rows.Count;$i++){
         $row=$Base.rows[$i];$id=[string]$row.customID;$name=[string]$row.nameID
-        if($Protected.ContainsKey($name) -or $BaselineIds.ContainsKey($id) -or [string]::IsNullOrWhiteSpace($id) -or $idCounts[$id] -ne 1){continue}
-        if($known.ContainsKey($id)){
-            if($known[$id] -cne $name){Write-ModWarning "Previously managed slot renamed; preserving $name.";continue}
-            if(!$byName.ContainsKey($name)){$remove+=[pscustomobject]@{index=$i;id=$id;name=$name}}
-        }elseif($byName.ContainsKey($name) -and $nameCounts[$name] -eq 1 -and (Test-FolderManagedId $id)){
-            if(Test-MatchesFolderProfile $row $byName[$name]){$adopt+=$row}
-            elseif($legacyNames.ContainsKey($name)){$legacyAdopt+=$row}
-        }elseif(!$byName.ContainsKey($name)){
-            $untrackedMissing++
-            if($legacyNames.ContainsKey($name) -and $nameCounts[$name] -eq 1){
-                $legacyMissing+=[pscustomobject]@{index=$i;id=$id;name=$name}
-            }else{Write-ModLog "Untracked missing profile preserved: $name."}
-        }
+        if($Protected.ContainsKey($name)){continue}
+        if(!$byName.ContainsKey($name)){$remove+=[pscustomobject]@{index=$i;id=$id;name=$name};continue}
+        # Remember exact folder matches so later edits to the profile can be applied.
+        if(!$State.ids.ContainsKey($id) -and !$BaselineIds.ContainsKey($id) -and $idCounts[$id] -eq 1 -and $nameCounts[$name] -eq 1 -and (Test-FolderManagedId $id) -and (Test-MatchesFolderProfile $row $byName[$name])){$adopt+=$row}
     }
-    Write-ModLog "Folder sync: $($Base.rows.Count) saved fighters; $($Profiles.Count) folder profiles; $($State.entries.Count) tracked slots; $($remove.Count) tracked missing; $($legacyMissing.Count) recognized legacy missing; $untrackedMissing untracked missing in total."
-    if($adopt.Count -gt 0){
-        Show-Page 'Previously Loaded Fighter Profiles'
-        foreach($row in $adopt){Show-Note ([string]$row.nameID)}
-        Show-Note 'These saved fighters exactly match files in CustomBoxers, but older versions did not record ownership.'
-        Show-Note 'Only approve if these are folder-loaded fighters, not fighters you created/imported manually. Protected default fighters are excluded.'
-        $choice=Read-Choice 'Track these matching slots for future folder cleanup? (Y/N, Enter = N)' @('Y','N') 'N'
-        if($choice -ne 'Y'){$adopt=@()}
-    }
-    if($legacyAdopt.Count -gt 0){
-        Show-Page 'Track Earlier Folder Fighters'
-        Show-Note 'These names match earlier folder profiles, but saved stats or appearance differ. Approve only fighters you added through the launcher.'
-        foreach($row in $legacyAdopt){
-            $choice=Read-Choice "Track $($row.nameID) for future cleanup? (Y/N, Enter = N)" @('Y','N') 'N'
-            if($choice -eq 'Y'){$adopt+=$row}
-        }
+    Write-ModLog "Folder sync: $($Base.rows.Count) saved fighters; $($Profiles.Count) folder profiles; $($remove.Count) not in the folder; $($adopt.Count) newly recorded."
+    if($remove.Count -gt 0 -and $remove.Count -eq $Base.rows.Count){
+        Show-Note 'None of your saved boxers has a file in CustomBoxers. Nothing was deleted. Add at least one profile first.'
+        $remove=@()
     }
     if($remove.Count -gt 0){
-        Show-Page 'Remove Missing Folder Fighters'
-        foreach($row in $remove){Show-Note ('Remove: '+$row.name)}
-        Show-Note 'These tracked folder fighters no longer have a matching JSON. The settings file is backed up before removal. Default and untracked fighters are kept.'
-        $choice=Read-Choice "Remove these $($remove.Count) managed fighter(s)? (Y/N, Enter = N)" @('Y','N') 'N'
-        if($choice -ne 'Y'){$remove=@();Show-Note 'Removal skipped. Existing fighters preserved.'}
-    }
-    if($legacyMissing.Count -gt 0){
-        Show-Page 'Remove Earlier Folder Fighters'
-        Show-Note 'These known extra fighter names have no JSON in CustomBoxers and were added before slot tracking. They are not automatically owned by the launcher.'
-        Show-Note 'Approve each only if you recognize it as a previously folder-loaded fighter. Keep any fighter you manually created.'
-        foreach($candidate in $legacyMissing){
-            $choice=Read-Choice "Remove $($candidate.name)? (Y/N, Enter = N)" @('Y','N') 'N'
-            if($choice -eq 'Y'){$remove+=$candidate;Write-ModLog "Legacy removal explicitly approved: $($candidate.name)."}
-            else{Show-Note "Kept: $($candidate.name)."}
-        }
-    }
-    if($remove.Count -eq 0 -and $untrackedMissing -gt 0){
-        Show-Note 'Untracked fighters without a matching file are preserved unless individually approved.'
+        Show-Page 'Delete Boxers Not In The Folder'
+        Show-Note 'These saved boxers have no file in CustomBoxers. That includes boxers you made or imported in the game.'
+        Show-Note 'The built-in roster and careers are kept, and your saved list is backed up first.'
+        foreach($row in $remove){$label=$row.name;if(!$label){$label='(no name)'};Show-Note ('Delete: '+$label)}
+        $choice=Read-Choice "Delete these $($remove.Count) boxer(s) from Custom? (Y/N, Enter = N)" @('Y','N') 'N'
+        if($choice -ne 'Y'){$remove=@();Show-Note 'Nothing deleted. All saved boxers were kept.'}
     }
     return [pscustomobject]@{remove=$remove;adopt=$adopt}
 }

@@ -1,7 +1,12 @@
 ﻿# Load complete, data-only fighter presets into the game's saved custom list.
 # The native Edit Roster array is distinct and is not modified by this loader.
 function Test-BoxerNumber($Value,[double]$Min,[double]$Max,[string]$Field,[bool]$Integer=$false){
-    if($null -eq $Value -or $Value -is [string] -or $Value -is [bool] -or $Value -is [array] -or $Value -is [PSCustomObject]){throw "Invalid numeric field: $Field"}
+    # Validate the underlying CLR type. Windows PowerShell 5.1 may report
+    # a PSObject-decorated numeric scalar as PSCustomObject even though it
+    # is a valid number. Never coerce strings, booleans, arrays or objects.
+    if($null -eq $Value){throw "Invalid numeric field: $Field"}
+    $code=[int][System.Type]::GetTypeCode($Value.GetType())
+    if($code -lt 5 -or $code -gt 15){throw "Invalid numeric field: $Field"}
     try{$n=[double]$Value}catch{throw "Invalid numeric field: $Field"}
     if([double]::IsInfinity($n) -or [double]::IsNaN($n) -or $n -lt $Min -or $n -gt $Max -or ($Integer -and $n -ne [math]::Floor($n))){throw "Out-of-range field: $Field"}
 }
@@ -76,10 +81,12 @@ function Get-BoxerFolderProfiles([string]$Folder){
     }
     return $entries
 }
-function Install-BoxerFolder([string]$GameRoot,[string]$BackupDir,[string]$LoadReceiptPath,[switch]$SyncManaged){
+function Install-BoxerFolder([string]$GameRoot,[string]$BackupDir,[string]$LoadReceiptPath,[switch]$SyncManaged,[string[]]$OnlyNames=@()){
     Show-Page 'Load CustomBoxers Folder'
     $folder=Join-Path (Join-Path $GameRoot 'mods\Taes Enhanced Roster') 'CustomBoxers'
     $profiles=@(Get-BoxerFolderProfiles $folder)
+    if($OnlyNames.Count -gt 0){$profiles=@($profiles | Where-Object {$OnlyNames -contains [string]$_.row.nameID})}
+    Set-ModPackProfileLook $GameRoot $profiles
     Show-Note "$($profiles.Count) validated fighter profile(s) in CustomBoxers."
     $options=@()
     foreach($entry in (Get-SettingsTargets)){
@@ -177,7 +184,7 @@ function Install-BoxerFolder([string]$GameRoot,[string]$BackupDir,[string]$LoadR
         if((Read-PreservedText $tmp).text -cne $updated){throw 'Custom roster preview failed verification.'}
         Assert-CustomGameClosed $GameRoot
         ReplaceVerified $tmp $target $before (Hash $tmp) (Split-Path -Parent $target)
-        Show-OK "$($added.Count) new folder fighter(s) loaded; $($removed.Count) managed fighter(s) removed; $tuned managed fighter(s) tuned. $($verified.rows.Count) total saved custom fighters."
+        Show-OK "$($added.Count) new folder fighter(s) loaded; $($removed.Count) not in the folder deleted; $tuned folder fighter(s) tuned. $($verified.rows.Count) total saved custom fighters."
         Show-OK 'All other roster slots and unrelated settings retained; pre-change settings backed up.'
     }finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force}}
     Save-FolderOwnership $ownership $GameRoot $BackupDir
@@ -185,10 +192,10 @@ function Install-BoxerFolder([string]$GameRoot,[string]$BackupDir,[string]$LoadR
     Show-Note 'Launch Bruisers; choose Custom in Quick Play. Edit Roster uses a separate native roster list.'
     return 'Installed'
 }
-function Start-BoxerFolderSetup([string]$GameRoot,[string]$BackupDir,[string]$LoadReceiptPath,[switch]$SyncManaged){
+function Start-BoxerFolderSetup([string]$GameRoot,[string]$BackupDir,[string]$LoadReceiptPath,[switch]$SyncManaged,[string[]]$OnlyNames=@()){
     while($true){
         try{
-            $result=Install-BoxerFolder $GameRoot $BackupDir $LoadReceiptPath -SyncManaged:$SyncManaged
+            $result=Install-BoxerFolder $GameRoot $BackupDir $LoadReceiptPath -SyncManaged:$SyncManaged -OnlyNames $OnlyNames
             if($result -eq 'Installed'){return $true}
             if($result -eq 'Skipped'){return $false}
             Show-Note 'First launch is needed so Bruisers can create its own settings.'

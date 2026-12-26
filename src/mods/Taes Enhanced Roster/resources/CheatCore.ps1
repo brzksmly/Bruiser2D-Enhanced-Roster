@@ -4,6 +4,8 @@ $script:CheatStaminaEdits=@(
     @{offset=0x37A1C4;original='9A9999999999E93F';enabled='0000000000000000'},
     @{offset=0x37A1F0;original='01000F84';enabled='00000F84'}
 )
+# The Holiday Pack version of data.win holds the same bytes 668 later.
+function Get-ModStaminaShift([long]$Length){if($Length -eq 525008202){return 668};return 0}
 function Convert-ModCheatHex([string]$Hex){
     $bytes=New-Object byte[] ($Hex.Length/2)
     for($i=0;$i -lt $bytes.Length;$i++){$bytes[$i]=[Convert]::ToByte($Hex.Substring($i*2,2),16)}
@@ -14,9 +16,10 @@ function Get-ModStaminaPatchState([string]$Path){
     $original=0;$enabled=0;$stream=$null
     try{
         $stream=[IO.File]::Open($Path,'Open','Read','ReadWrite')
+        $shift=Get-ModStaminaShift $stream.Length
         foreach($edit in $script:CheatStaminaEdits){
             $buf=New-Object byte[] ($edit.original.Length/2)
-            $stream.Position=$edit.offset
+            $stream.Position=$edit.offset+$shift
             if($stream.Read($buf,0,$buf.Length) -ne $buf.Length){return 'Unsupported'}
             $hex=[BitConverter]::ToString($buf).Replace('-','')
             if($hex -ceq $edit.original){$original++}elseif($hex -ceq $edit.enabled){$enabled++}else{return 'Unsupported'}
@@ -134,14 +137,13 @@ function Invoke-ModStaminaCheat([string]$Root,[bool]$Enable){
     if($state -notin @('On','Off')){throw 'Unsupported or partially patched game data. No changes made.'}
     $known=ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'known-build.json')))
     $hash=Get-ModCheatFileHash $path
-    $allowed=@($known.originalSHA256,$known.patchedSHA256,$known.previousEditorPatchedSHA256,$known.previousNativePatchedSHA256,$known.previousPatchedSHA256,$known.legacyPatchedSHA256)
-    if((Get-Item -LiteralPath $path).Length -ne $known.size){throw 'Game build size does not match the inspected build.'}
+    $allowed=@($known.originalSHA256,$known.patchedSHA256,$known.previousEditorPatchedSHA256,$known.previousNativePatchedSHA256,$known.previousPatchedSHA256,$known.legacyPatchedSHA256,$known.holidayPatchedSHA256)
+    if((Get-Item -LiteralPath $path).Length -notin @($known.size,$known.holidaySize)){throw 'Game build size does not match the inspected build.'}
     if($Enable -and $hash -notin $allowed){throw 'Unrecognized game build or another data.win mod is installed. No changes made.'}
     $id=[Guid]::NewGuid().ToString('N')
-    $dir=Get-ModCheatBackupDir $Root
-    [void][IO.Directory]::CreateDirectory($dir)
     $temp=Join-Path $Root ('.tae-stamina-'+$id+'.tmp')
-    $backup=Join-Path $dir ('data.win.'+$id+'.bak')
+    # Held only until the changed file passes its check. Disabling restores the exact previous bytes.
+    $backup=Join-Path $Root ('.tae-stamina-'+$id+'.bak')
     try{
         [IO.File]::Copy($path,$temp,$false)
         if((Get-ModCheatFileHash $temp) -cne $hash){throw 'Game data changed during copy.'}
@@ -150,7 +152,7 @@ function Invoke-ModStaminaCheat([string]$Root,[bool]$Enable){
             foreach($edit in $script:CheatStaminaEdits){
                 $hex=if($Enable){$edit.enabled}else{$edit.original}
                 $bytes=Convert-ModCheatHex $hex
-                $fs.Position=$edit.offset;$fs.Write($bytes,0,$bytes.Length)
+                $fs.Position=$edit.offset+(Get-ModStaminaShift $fs.Length);$fs.Write($bytes,0,$bytes.Length)
             }
             $fs.Flush($true)
         }finally{$fs.Dispose()}
@@ -161,6 +163,7 @@ function Invoke-ModStaminaCheat([string]$Root,[bool]$Enable){
         if((Get-ModCheatFileHash $path) -cne $hash){throw 'Game data changed while preparing the cheat.'}
         [IO.File]::Replace($temp,$path,$backup)
         if((Get-ModCheatFileHash $path) -cne $expected -or (Get-ModCheatFileHash $backup) -cne $hash){throw 'Game data post-write verification failed. The backup was retained; do not launch the game until reviewed.'}
-        return "Free Punches (Experimental) is $desired. Game data backed up; restart Bruisers to test."
+        Remove-Item -LiteralPath $backup -Force
+        return "Free Punches (Experimental) is $desired. Game data checked; restart Bruisers to test."
     }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
 }

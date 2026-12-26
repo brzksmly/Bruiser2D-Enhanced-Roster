@@ -20,13 +20,13 @@ try{
     [void](Invoke-ModCareerCheat $root 'slot_0.json' 'cash' $false)
     Assert-Test ([IO.File]::ReadAllText($file) -ceq $raw) 'Exact cash restoration failed.'
     [void](Invoke-ModCareerCheat $root 'slot_0.json' 'skillPoints' $true)
-    Assert-Test ([IO.File]::ReadAllText($file) -ceq $raw.Replace('2.0','100')) 'Skill points edit failed.'
-    [IO.File]::WriteAllText($file,$raw.Replace('2.0','99'))
+    Assert-Test ([IO.File]::ReadAllText($file) -ceq $raw.Replace('skillPoints":2.0','skillPoints":100')) 'Skill points edit failed.'
+    [IO.File]::WriteAllText($file,$raw.Replace('skillPoints":2.0','skillPoints":99'))
     $rejected=$false
     try{[void](Invoke-ModCareerCheat $root 'slot_0.json' 'skillPoints' $false)}catch{$rejected=$true}
     Assert-Test $rejected 'Changed progress must not be overwritten.'
     [void](Clear-ModCareerCheatReceipt $root 'slot_0.json' 'skillPoints')
-    Assert-Test ([IO.File]::ReadAllText($file) -ceq $raw.Replace('2.0','99')) 'Keep Current Progress must not change the save.'
+    Assert-Test ([IO.File]::ReadAllText($file) -ceq $raw.Replace('skillPoints":2.0','skillPoints":99')) 'Keep Current Progress must not change the save.'
     Write-Host 'Synthetic cheat save checks passed.'
 }finally{
     $env:LOCALAPPDATA=$oldEnv
