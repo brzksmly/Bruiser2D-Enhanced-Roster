@@ -70,7 +70,7 @@ try{
 
     # Updater zip path and checksum validation.
     Assert-Test (Test-ModReleaseRelativePath 'resources/GuiLauncher.ps1') 'Valid release path refused.'
-    foreach($bad in @('../data.win','backups/receipt.json','CustomBoxers/Kimbo.json','resources/../x.ps1','resources/CON.txt','resources/a.ps1:stream','resources/a.ps1.','resources/Examples/../../data.win','resources\GuiLauncher.ps1')){
+    foreach($bad in @('../data.win','backups/receipt.json','CustomBoxers/Kimbo.json','starter-boxers-v1.flag','resources/../x.ps1','resources/CON.txt','resources/a.ps1:stream','resources/a.ps1.','resources/Examples/../../data.win','resources\GuiLauncher.ps1')){
         Assert-Test (!(Test-ModReleaseRelativePath $bad)) "Unsafe update path accepted: $bad"
     }
     $sha=Join-Path $fixture 'asset.sha256'
@@ -99,6 +99,10 @@ try{
         foreach($relative in @('Enhanced Roster.bat','README.txt','CustomBoxers/How to add boxers.txt')){
             [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $sourceRoot ($relative.Replace('/','\'))),($prefix+$relative))
         }
+        foreach($item in @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Examples') -Filter '*.json' -File)){
+            $relative='resources/Examples/'+$item.Name
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,$item.FullName,($prefix+$relative))
+        }
         foreach($item in @(Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object {Test-ModReleaseRelativePath ('resources/'+$_.Name)})){
             $relative='resources/'+$item.Name
             if($item.Name -eq 'update-config.json'){
@@ -120,6 +124,7 @@ try{
     Put-Test (Join-Path $mod 'CustomBoxers\Keep.json') 'private fighter'
     Put-Test (Join-Path $mod 'backups\receipt.json') 'private backup'
     Put-Test (Join-Path $mod 'resources\Private.json') 'unlisted resource'
+    Put-Test (Join-Path $mod 'starter-boxers-v1.flag') '1'
     Put-Test (Join-Path $game 'data.win') 'game data'
     $stage=Join-Path $fixture 'transaction-stage'
     Put-Test (Join-Path $stage 'README.txt') 'new guide'
@@ -143,7 +148,7 @@ try{
     Assert-Test (([IO.File]::ReadAllText((Join-Path $mod 'resources\mod-version.txt'))) -ceq '0.6.1') 'Version marker not installed.'
     Assert-Test (([IO.File]::ReadAllText((Join-Path $mod 'README.txt'))) -ceq 'new guide') 'New release file missing.'
     Assert-Test (([IO.File]::ReadAllText((Join-Path $recovery 'previous-files\README.txt'))) -ceq 'old guide') 'Rollback backup not preserved.'
-    foreach($pair in @(@('CustomBoxers\Keep.json','private fighter'),@('backups\receipt.json','private backup'),@('resources\Private.json','unlisted resource'))){
+    foreach($pair in @(@('CustomBoxers\Keep.json','private fighter'),@('backups\receipt.json','private backup'),@('resources\Private.json','unlisted resource'),@('starter-boxers-v1.flag','1'))){
         Assert-Test (([IO.File]::ReadAllText((Join-Path $mod $pair[0]))) -ceq $pair[1]) "Private file changed: $($pair[0])"
     }
     Assert-Test (([IO.File]::ReadAllText((Join-Path $game 'data.win'))) -ceq 'game data') 'Updater changed game data.'

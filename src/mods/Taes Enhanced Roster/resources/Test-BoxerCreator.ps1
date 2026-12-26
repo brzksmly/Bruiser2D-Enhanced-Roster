@@ -29,6 +29,11 @@ try{
     $protected=@{'Protected Test'=$true}
     $row=Get-CreatorTemplate
     Assert-BoxerPreset $row $row
+    Test-BoxerNumber ([double]12.25) 0 25 'Fractional IQ'
+    foreach($bad in @('12',$true,([pscustomobject]@{value=12}),([double]::NaN),([double]::PositiveInfinity))){
+        Expect-Rejection {Test-BoxerNumber $bad 0 25 'Invalid field'} 'Non-numeric or non-finite value accepted.'
+    }
+    Expect-Rejection {Test-BoxerNumber @(12,13) 0 25 'Array'} 'Numeric array accepted as scalar.'
     $row.nameID='Creator Test One'
     $row.skill=@(5,10,15,20,25,7.5)
     $first=Save-CreatorProfile $folder $backups $row $null $protected

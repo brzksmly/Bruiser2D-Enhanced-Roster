@@ -1,5 +1,62 @@
 ﻿BRUISER ENHANCED ROSTER - CHANGELOG
 
+v0.6.9 | Holiday Pack startup fix
+- Fixed the Holiday Pack stopping the game at startup with "local variable
+  _iq not set before reading it". One jump in the game's startup code was
+  lost when the pack was first made. It is restored, and all of the pack's
+  game code was compared with the working roster version.
+- If the first pack build is still installed, the launcher says so and
+  Remove Pack clears it. Do not use the pack from v0.6.5, v0.6.6 or v0.6.8.
+
+v0.6.8 | Holiday boxers come and go with the pack
+- Remove Pack now also removes Santa Claus and The Grinch from Custom and
+  CustomBoxers. Their files and the saved list are backed up first.
+- If Steam took the looks out, Remove Pack still clears the two boxers.
+- Custom Roster++ and Overview describe what is coming next.
+- Version 0.6.7 was skipped.
+
+v0.6.6 | Update Folder matches your folder
+- Update Folder and Update & Start now delete saved custom boxers that
+  have no file in CustomBoxers, after one list and one confirmation. The
+  built-in 60 and careers are kept, and the saved list is backed up.
+- Boxers that match a folder file are recorded without asking.
+
+v0.6.5 | Holiday Pack
+- New Holiday Pack in Custom Roster++: Santa and The Grinch looks, added
+  to the game's own data.win. Install Pack and Remove Pack buttons.
+- The tab checks your game first and says whether you still need to
+  install the Enhanced Roster.
+- Santa Claus and The Grinch boxers are added if you do not have them.
+- The original game backup is now one checked file beside data.win:
+  data.win.original-backup. Older backups are moved out of the mod folder.
+- Free Punches no longer leaves full copies of data.win in the mod folder.
+- Custom Roster is now Create Boxer, after Custom Roster++. Load Folder is
+  now Update Folder, and Load & Play is now Update & Start.
+- Overview follows the tab order and describes Custom Roster++.
+- The smallest window size is the same as in v0.6.3 again.
+- Restore also recognizes the current mod name in the game's menu label.
+
+v0.6.4 | Custom Roster++ tab
+- Added an empty Custom Roster++ tab after Custom Roster, ready for
+  upcoming features. No roster, career or game file changes.
+- Widened the minimum window size so the tabs never overlap the
+  Legacy CMD Launcher button.
+- Fixed the synthetic cheat test, which failed on its own sample data.
+
+v0.6.3 | Career compatibility and created boxers
+- Fixed the first-week restriction for eligible existing Random Roster
+  careers before the first fight (including internal Day 6).
+- Preserve the calendar, current opponent, player, progression, skill
+  budgets, records and other save data. Refuse active bouts, tournaments,
+  unsafe references and later/played careers. Preview and backup remain.
+- Jake Paul (Created) and Kimbo Slice (Created) now appear in CustomBoxers
+  after one-time starter setup. Existing names/files are retained; removed
+  starters are not recreated. Edit or duplicate them using either creator.
+- Hardened numeric profile validation for Windows PowerShell 5.1.
+- Updated launcher descriptions, README, guide, release checks and
+  test coverage for career compatibility, starter profiles and updater.
+- Existing v0.6.2 update and migration mechanisms remain in place.
+
 v0.6.2 | Update-check repair
 - Fixed the launcher displaying Check Failed after a successful GitHub
   version check. The background worker now publishes a complete UTF-8

@@ -1,7 +1,7 @@
-﻿param([string]$GameRoot,[switch]$UseCustomRoster,[string]$SaveFile,[switch]$LegacyRefresh,[switch]$EarlyAmateurRefresh)
+﻿param([string]$GameRoot,[switch]$UseCustomRoster,[string]$SaveFile,[switch]$LegacyRefresh,[switch]$EarlyAmateurRefresh,[switch]$FunctionsOnly)
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot 'SetupUI.ps1')
-# Local-only, new-career converter. Never reads another player's save or contacts a service.
+if(!$FunctionsOnly){. (Join-Path $PSScriptRoot 'SetupUI.ps1')}
+# Local-only career converter for eligible pre-fight saves.
 $lookFields=@('skinCol','hairStyle','hairCol','faceStyle','pigment','height','fat','tattooStyle','flagStyle','patternStyle','patternCol','secondaryCol','shortsCol','waistbandCol','glovesCol','wrapsCol','bootsCol','lacesCol','boxingStyle','earlyKO')
 $allowedFields=@($lookFields + @('skill','nameID','nameSoundFirst','nameSoundMiddle','nameSoundLast'))
 $script:legacySkillPattern='("skill"\s*:\s*)\{\s*"value"\s*:\s*(\[[^\[\]{}]*\])\s*,\s*"Count"\s*:\s*6\s*\}'
@@ -61,10 +61,10 @@ function ValidFighter($f){
     }
     if($f.skill -isnot [array] -or $f.skill.Length -ne 6){return $false}
     try{
-        foreach($n in $f.skill){$v=[double]$n;if([double]::IsNaN($v) -or [double]::IsInfinity($v) -or $v -lt 0 -or $v -gt 25){return $false}}
+        foreach($n in $f.skill){if((GetJsonKind $n) -ne 'number'){return $false};$v=[double]$n;if([double]::IsNaN($v) -or [double]::IsInfinity($v) -or $v -lt 0 -or $v -gt 25){return $false}}
         foreach($k in $lookFields){
             if($k -eq 'earlyKO'){if($f.$k -isnot [bool]){return $false}}
-            else{$v=[double]$f.$k;if([double]::IsNaN($v) -or [double]::IsInfinity($v) -or [math]::Abs($v) -gt 1000){return $false}}
+            else{if((GetJsonKind $f.$k) -ne 'number'){return $false};$v=[double]$f.$k;if([double]::IsNaN($v) -or [double]::IsInfinity($v) -or [math]::Abs($v) -gt 1000){return $false}}
         }
     }catch{return $false}
     return $true
@@ -145,16 +145,39 @@ function AssertFighter($a,$b){
     foreach($k in $a.PSObject.Properties.Name){if($allowedFields -notcontains $k -and (J $a.$k) -cne (J $b.$k)){throw "Unapproved fighter field changed: $k"}}
 }
 function CheckRefs($node){
-    if($null -eq $node){return}
-    if($node -is [string]){
-        if($changes.ContainsKey($node) -and $changes[$node] -cne $node){throw "Unexpected old name reference remains: $node. New-career tools stopped."}
+    $kind=GetJsonKind $node
+    if($kind -eq 'string'){
+        if($changes.ContainsKey($node) -and $changes[$node] -cne $node){throw "Unexpected old name reference remains: $node. Career conversion stopped."}
         return
     }
-    if($node -is [System.Collections.IEnumerable]){foreach($item in $node){CheckRefs $item};return}
-    if($node -is [PSCustomObject]){
+    if($kind -eq 'array'){foreach($item in $node){CheckRefs $item};return}
+    if($kind -eq 'object'){
         foreach($prop in $node.PSObject.Properties){
             if($changes.ContainsKey($prop.Name) -and $changes[$prop.Name] -cne $prop.Name){throw 'Unexpected old name used as a save key.'}
             CheckRefs $prop.Value
+        }
+    }
+}
+# An advanced first-week save may already contain tutorial/mail/story text.
+# Never rename a ranked boxer referenced anywhere outside the ladders.
+function Assert-AdvancedCareerReferences($Node,$Changes){
+    $kind=GetJsonKind $Node
+    if($kind -eq 'string'){
+        foreach($oldName in $Changes.Keys){
+            if($Changes[$oldName] -cne $oldName -and $Node.IndexOf([string]$oldName,[StringComparison]::OrdinalIgnoreCase) -ge 0){
+                throw "A ranked boxer is referenced by existing career data: $oldName. No roster changes applied."
+            }
+        }
+        return
+    }
+    if($kind -eq 'array'){
+        foreach($item in $Node){Assert-AdvancedCareerReferences $item $Changes}
+        return
+    }
+    if($kind -eq 'object'){
+        foreach($prop in $Node.PSObject.Properties){
+            Assert-AdvancedCareerReferences ([string]$prop.Name) $Changes
+            Assert-AdvancedCareerReferences $prop.Value $Changes
         }
     }
 }
@@ -274,7 +297,12 @@ function CompleteCareerAttempt([string]$CandidateText,$ExpectedSave,[string]$Sav
         Write-Host ''
         Show-Note "$($ProCount+$BkCount) ranked fighters ready: $ProCount professional + $BkCount bare-knuckle."
         Show-Note "$ElitePoolCount eligible elite profiles; shuffle changes the top ten before installation."
-        Show-Note "Opening opponent: $($roundTrip.fighterOpponent.nameID) (original skill budget preserved)."
+        if($roundTrip.activeDay -ne 0){
+            Show-Note "Current opponent: $($roundTrip.fighterOpponent.nameID) (unchanged)."
+            Show-Note "Career calendar preserved: week $($roundTrip.careerWeek), day $($roundTrip.activeDay)."
+        }else{
+            Show-Note "Opening opponent: $($roundTrip.fighterOpponent.nameID) (original skill budget preserved)."
+        }
         Show-Note 'If the game generates a new amateur, use Prepare Early Amateur Fight.bat before fights 1-3.'
         if($PreviousEliteTen.Count -eq 0){
             Show-Note 'Real names and appearances; skill profiles balanced to existing rank budgets.'
@@ -563,7 +591,7 @@ function SelectCareerSave([string]$SaveDir,[string]$GameRoot){
     Show-Note 'Use MY ROSTER to verify an already-real-boxer roster, or RANDOM ROSTER for the optional enhanced conversion.'
     Write-Host '  3. Set your boxer name and appearance; spend ALL starting skill points.'
     Write-Host '  4. Back out to the main menu to save your career, then close Bruisers.'
-    Show-Note 'Do not advance a day or fight before saving.'
+    Show-Note 'For best compatibility, save before advancing a day or fighting. Eligible first-week pre-fight saves are also supported.'
     $ready=Read-Choice 'Press Enter when ready (0 = cancel)' @('1','0') '1'
     if($ready -eq '0'){return $null}
     while($true){
@@ -639,7 +667,7 @@ function InvokeCareerAttempt {
     if($EarlyAmateurRefresh){InvokeAmateurRefresh $save $savePath $originalHash $GameRoot;return}
     if($save.careerWeek -gt 0 -or $logCount -gt 0){
         if($LegacyRefresh){InvokeAmateurRefresh $save $savePath $originalHash $GameRoot;return}
-        throw 'This career has already started. Choose a fresh Random Roster save; existing progress is safe.'
+        throw 'This career is beyond the supported first-week pre-fight stage. Your existing progress is safe.'
 
     }
 
@@ -648,6 +676,24 @@ function InvokeCareerAttempt {
     # Returning players begin at internal day 0 with their player rows.
     $introStart=($save.newPlayer -eq $true -and $save.activeDay -in @(0,4) -and $save.tutorial.progress -eq 0 -and $save.tutorial.showIntro -eq $false)
     $normalStart=($save.activeDay -eq 0)
+    # v0.6.3: allow a saved first-week career
+    # after advancing days, but only before any recorded player fight.
+    # Never replace an active opponent, reset the calendar, or relax the
+    # existing fight-history, tournament, identity and reference safeguards.
+    $advancedPreFightStart=(
+        (GetJsonKind $save.activeDay) -eq 'number' -and
+        $save.activeDay -in @(1,2,3,4,5,6) -and
+        $save.fightLog -is [array] -and
+        $save.fightLog.Length -eq 0 -and
+        $save.tournament.active -is [bool] -and $save.tournament.active -eq $false -and
+        $save.wentPro -is [bool] -and $save.wentPro -eq $false -and
+        (GetJsonKind $save.professionalStatus) -eq 'number' -and
+        $save.professionalStatus -eq 1 -and
+        $save.hasOpponent -is [bool] -and $save.hasOpponent -eq $false -and
+        $save.oppCampRollPending -is [bool] -and $save.oppCampRollPending -eq $false -and
+        $save.tournament.bracketPending -is [bool] -and $save.tournament.bracketPending -eq $false -and
+        $save.tournament.awardPending -is [bool] -and $save.tournament.awardPending -eq $false
+    )
     $recordFields=@('wins','losses','draws','fightsCount')
     $playerHasFought=$false
     foreach($k in $recordFields){
@@ -658,8 +704,8 @@ function InvokeCareerAttempt {
     foreach($k in @('winsAmateur','lossesAmateur','drawsAmateur','winsBareknuckle','lossesBareknuckle','drawsBareknuckle')){
         if($save.$k -ne 0){$careerHasFought=$true}
     }
-    if($save.careerWeek -ne 0 -or $save.activeWeek -ne 0 -or $save.activeYear -ne 0 -or (!$introStart -and !$normalStart) -or $logCount -ne 0 -or $playerHasFought -or $careerHasFought -or $save.tournament.active -ne $false -or $save.wentPro -ne $false){
-        throw "Not a supported fresh career (week $($save.careerWeek), day $($save.activeDay), fights $($save.fighterPlayer.fightsCount)). Start a new Random Roster career and back out to the main menu to save before fighting or advancing a day."
+    if($save.careerWeek -ne 0 -or $save.activeWeek -ne 0 -or $save.activeYear -ne 0 -or (!$introStart -and !$normalStart -and !$advancedPreFightStart) -or $logCount -ne 0 -or $playerHasFought -or $careerHasFought -or $save.tournament.active -ne $false -or $save.wentPro -ne $false){
+        throw "Not an eligible pre-fight career (week $($save.careerWeek), day $($save.activeDay), fights $($save.fighterPlayer.fightsCount)). Use a first-week Random Roster save with no fights, active bout or tournament. Your original save was not changed."
     }
     $player=[string]$save.fighterPlayer.nameID
     if([string]::IsNullOrWhiteSpace($player) -or $player -cne [string]$save.myName){throw 'Player identity not safely recognized. Finish naming your boxer and save again.'}
@@ -674,7 +720,19 @@ function InvokeCareerAttempt {
         Write-Warning 'Starting skill points could not be checked on this save. Confirm yourself that you finished all starting skill points.'
     }
 
-    if(CheckAndRepairLegacy $save $player $savePath $originalHash $GameRoot){return}
+    # Historical malformed-save repair remains restricted to the original
+    # fresh-start states. Advanced saves must have valid fighter arrays.
+    if(($introStart -or $normalStart) -and (CheckAndRepairLegacy $save $player $savePath $originalHash $GameRoot)){return}
+    if($advancedPreFightStart -and !$introStart -and !$normalStart){
+        foreach($k in @('careerWeek','activeWeek','activeYear','winsAmateur','lossesAmateur','drawsAmateur','winsBareknuckle','lossesBareknuckle','drawsBareknuckle')){
+            if((GetJsonKind $save.$k) -ne 'number' -or $save.$k -ne 0){throw "Unsupported pre-fight counter: $k. Save unchanged."}
+        }
+        foreach($k in $recordFields){
+            if((GetJsonKind $save.fighterPlayer.$k) -ne 'number' -or $save.fighterPlayer.$k -ne 0){throw "Unsupported pre-fight player record: $k. Save unchanged."}
+        }
+        AssertWireFighters $save
+        Show-OK "First-week pre-fight eligibility passed (day $($save.activeDay)). Your calendar and current opponent will be preserved."
+    }
     $ladderPlayerCounts=@()
     foreach($k in @('proFighter','bkFighter')){
         if(@($save.$k).Count -lt 10 -or @($save.$k).Count -gt 200){throw "Unexpected $k roster length."}
@@ -731,7 +789,7 @@ function InvokeCareerAttempt {
         Show-OK "$recognized recognized ranked entries: $($recognizedCounts['proFighter']) professional + $($recognizedCounts['bkFighter']) bare-knuckle."
         Show-OK 'Fighter records validated. Your career save is unchanged.'
         Show-Note 'This confirms the existing real-boxer roster, not a new 89-fighter conversion.'
-        Show-Note 'For the optional balanced roster and elite shuffle, create a separate fresh Random Roster career.'
+        Show-Note 'For the optional balanced roster and elite shuffle, use a separate eligible first-week Random Roster career.'
         Show-Note ('Setup complete. Launch Bruisers and load '+[IO.Path]::GetFileName($savePath)+'.')
         $script:careerApplied=$true
         return
@@ -778,7 +836,7 @@ function InvokeCareerAttempt {
         $script:careerShuffleRequested=$false
         if((Hash $savePath) -ne $originalHash){throw 'Original save changed. Retry using the correct closed career.'}
         $save=ReadJson $savePath
-        # Fresh baseline and profile dictionary remain unchanged.
+        # Original baseline and profile dictionary remain unchanged.
         # An organic progression: keep the generated amateur opponent and the
         # entry-level portion of each ranked ladder. Seed the higher ranks once.
         # With the standard 60 NPC rows per ladder: 50 professional, 39 BK.
@@ -851,6 +909,14 @@ function InvokeCareerAttempt {
                 if(!$changes.ContainsKey([string]$before.nameID) -and (J $before) -cne (J $after)){throw 'An intentionally retained lower-ranked boxer changed.'}
             }
         }
+        if($advancedPreFightStart -and !$introStart -and !$normalStart){
+            foreach($prop in $baseline.PSObject.Properties){
+                if($prop.Name -notin @('proFighter','bkFighter')){
+                    Assert-AdvancedCareerReferences ([string]$prop.Name) $changes
+                    Assert-AdvancedCareerReferences $prop.Value $changes
+                }
+            }
+        }
         CheckRefs $save
         if($previousEliteTen.Count -eq 0){Show-OK "Verified $($proTarget+$bkTarget) ranked conversions; player stats and fighter skill budgets unchanged."}
         $wire=J $save
@@ -865,6 +931,7 @@ function InvokeCareerAttempt {
     }
 
 }
+if($FunctionsOnly){return}
 # Retry in the same console. Re-read the save, identity dictionary and selected
 # roster for each attempt; no partial in-memory conversion carries forward.
 while($true){

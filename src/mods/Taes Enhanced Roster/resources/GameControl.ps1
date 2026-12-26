@@ -75,6 +75,8 @@ function Get-BruisersProcesses([string]$GameRoot){
 function Start-Bruisers([string]$GameRoot,[string]$PreferredSettings){
     $active=@(Get-BruisersProcesses $GameRoot)
     if($active.Count -gt 0){Show-OK 'Bruisers is already running.';return $true}
+    # The updater loads this file without the pack functions.
+    if(Get-Command Sync-ModPackSkin -ErrorAction SilentlyContinue){Sync-ModPackSkin $GameRoot}
     Set-BruisersWindowedStartup $GameRoot $PreferredSettings
     if(@(Get-BruisersProcesses $GameRoot).Count -gt 0){Show-OK 'Bruisers reopened during startup preparation.';return $true}
     Show-Note 'Requesting Bruisers launch through Steam...'

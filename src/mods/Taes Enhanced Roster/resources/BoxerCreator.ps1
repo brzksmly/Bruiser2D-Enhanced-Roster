@@ -508,7 +508,7 @@ if($Inline){
     Set-CreatorSkillTotal
     $InlineHost.Controls.Add($form)
     $form.BringToFront()
-    Write-ModLog 'Boxer creator mounted in Custom Roster tab.'
+    Write-ModLog 'Boxer creator mounted in Create Boxer tab.'
 }else{
 $closeBtn.Add_Click({$script:form.Close()})
 $form.Add_FormClosing({param($sender,$eventArgs);if(!(Confirm-CreatorDiscard)){$eventArgs.Cancel=$true}})
@@ -549,7 +549,7 @@ $form.Add_Shown({
                     if($selectedIndex -ge 0){
                         $script:list.SelectedIndex=$selectedIndex
                         Open-CreatorSelected -Duplicate:$DuplicateProfile
-                    }else{Show-CreatorError 'The selected profile changed since the dashboard was refreshed. Refresh the Custom Roster tab and select it again.';$script:form.Close();return}
+                    }else{Show-CreatorError 'The selected profile changed since the dashboard was refreshed. Refresh the Create Boxer tab and select it again.';$script:form.Close();return}
                 }
                 Write-ModLog 'Creator folder inventory ready.'
             }catch{Show-CreatorError $_.Exception.Message;$script:status.Text='Folder needs attention. Refresh after correcting the reported file.'}

@@ -1,6 +1,6 @@
 # Taes Enhanced Roster
 
-**v0.6.2 · Bruisers 2D Boxing · Windows / Steam**
+**v0.6.9 · Bruisers 2D Boxing · Windows / Steam**
 
 An unofficial fan-made enhancement by Tae. Create a personalized boxing roster, add custom fighters, and manage optional career improvements through one integrated launcher.
 
@@ -9,7 +9,9 @@ An unofficial fan-made enhancement by Tae. Create a personalized boxing roster, 
 - 116 existing fighter name-label updates, without changing the base Quick Play combat ratings.
 - 60 included fighter presets, featuring Muhammad Ali, Mike Tyson, Kimbo Slice, Canelo Alvarez, and more.
 - Native custom boxer creator and text-based Legacy CMD creator; adjust skills, appearance, gear, personality and fighting style, then save/import.
-- Enhanced Career Roster with 89 ranked opponent conversions and optional elite profiles.
+- Optional Holiday Pack in Custom Roster++: Santa and The Grinch looks in the ring, added to your own `data.win` and removable. Needs the Enhanced Roster.
+- Two editable starter profiles: Jake Paul (Created) and Kimbo Slice (Created). On first eligible startup, missing profiles are copied into CustomBoxers without overwriting existing fighters. Use Update Folder / Update & Start to import them; deleted starters are not recreated.
+- Enhanced Career Roster with 89 ranked opponent conversions and optional elite profiles, including eligible first-week saves before the first fight.
 - Optional single-player career money, training points, and experimental Free Punches.
 - Experimental hot reload for eligible new or removed folder boxers (follow the exact in-game pause procedure).
 - Original backups, guarded restoration, session logs and a unified launcher.
@@ -21,12 +23,16 @@ Download the named **Bruiser_Enhanced_Roster_vX.Y.Z.zip** release asset from thi
 
 1. Close Bruisers and the launcher.
 2. In Steam, select **Bruisers 2D Boxing → Manage → Browse local files**.
-3. Manually install v0.6.2 if using v0.6.0 or earlier, or if your original v0.6.1 launcher shows Check Failed. A repaired v0.6.1 launcher can offer the new version directly. Back up both mod folders and important saves separately; leave the old `mods\TaeRosterMod` where it is. The new launcher will migrate missing data and archive the complete original folder after verification.
+3. If using v0.6.2, use Check for Updates once v0.6.9 is published. Manually install v0.6.9 if using v0.6.0 or earlier, or if your original v0.6.1 launcher shows Check Failed. A repaired v0.6.1 launcher can offer the new version directly. Back up both mod folders and important saves separately; leave the old `mods\TaeRosterMod` where it is. The new launcher will migrate missing data and archive the complete original folder after verification.
 4. Extract the player ZIP into the game installation beside `data.win`.
 5. Open `mods\Taes Enhanced Roster\Enhanced Roster.bat`.
-6. Choose **Roster → Enhanced Roster → Install / Update**. Follow the prompts. For your own boxers, use **Custom Roster**; saving a profile does not automatically change the active roster.
+6. Choose **Roster → Enhanced Roster → Install / Update**. Follow the prompts. For your own boxers, use **Create Boxer**; saving a profile does not automatically change the active roster.
 
 The full [player README](src/mods/Taes%20Enhanced%20Roster/README.txt) explains each feature, including precisely when to resume and open the Pause menu for hot reload. Normal folder import is recommended over the experimental method.
+
+## Career compatibility
+
+Choose Roster → Enhanced Career Roster (bundled profiles) or Custom Career Roster (a compatible **full** external roster export, not an individual fighter JSON). Select the existing eligible save and review the preview. v0.6.3 supports first-week internal days 1–6 before the first fight, with no active bout or tournament, completed starting skills and verified fighter records/references. Calendar, opponent, player and other progress remain unchanged when converting an advanced pre-fight day. The original save is backed up before applying. Careers with fight history or later weeks remain protected.
 
 ## Launcher updates
 
@@ -39,8 +45,8 @@ The legacy-folder migration copies and verifies missing data before archiving th
 To verify an asset before installing in Windows PowerShell:
 
 ```powershell
-(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v0.6.2.zip" -Algorithm SHA256).Hash
-Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v0.6.2.zip.sha256"
+(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v0.6.9.zip" -Algorithm SHA256).Hash
+Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v0.6.9.zip.sha256"
 ```
 
 Compare the 64-character SHA-256 value (case does not matter), using the actual downloaded version's filename. The checksum detects unexpected changes or download corruption; it is not an independent signature. Only download releases from Tae's verified, owner-controlled repository.
@@ -92,7 +98,7 @@ See [Publishing and maintenance](PUBLISHING.md) for the first GitHub upload and 
 
 ## Compatibility and support
 
-Windows PowerShell 5.1 is required, and game-data patches check the supported game build. Synthetic tests do not prove live game compatibility. Hot Reload and Free Punches remain experimental. Keep independent copies of important saves, and use normal folder imports when reliability matters.
+Windows PowerShell 5.1 is required, and game-data patches check the supported game build. Offline package/data checks and synthetic Windows tests do not prove live game compatibility. The new v0.6.3 career and starter workflows should be verified with the included Windows test runner and a backed-up game installation before publishing. Hot Reload and Free Punches remain experimental. Keep independent copies of important saves, and use normal folder imports when reliability matters.
 
 Created by **Tae** · [X @Tashawn](https://x.com/Tashawn) · [Reddit u/Tashawn](https://www.reddit.com/user/Tashawn/)
 

@@ -1,9 +1,12 @@
-﻿BRUISER ENHANCED ROSTER v0.6.2 - ADVANCED GUIDE
+﻿BRUISER ENHANCED ROSTER v0.6.9 - ADVANCED GUIDE
 =======================
 PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
+- v0.6.3 supports eligible first-week pre-fight career saves and
+  installs two editable starter boxer JSONs once without overwriting
+  existing profiles. The game is untouched until a normal import.
 - v0.6.2 repairs the GUI update-check result handoff and adds useful
   diagnostic logs. v0.6.1 added automatic folder migration and in-launcher
-  update installation. Install v0.6.2 manually if coming from an older
+  update installation. Install v0.6.9 manually if coming from an older
   unpatched version. Future startup installations can be opted into in
   Game & Tools. See README.txt for automatic install and recovery details.
 - Fixed the invalid path character when selecting a Career Save in Cheats.
@@ -60,9 +63,9 @@ sponsored by the Bruisers development team.
 Overview opens first with a detailed introduction and a focused
 feature table covering the enhanced roster, custom profiles, folder
 import, optional career conversion and game controls. Career tools
-are now included under Roster, immediately before Custom Roster.
+are now included under Roster, beside Custom Roster++ and Create Boxer.
 
-The Custom Roster tab is a single integrated workspace: the fighter
+The Create Boxer tab is a single integrated workspace: the fighter
 table, New Boxer, Edit Selected, Duplicate, Refresh and game-sync
 controls sit beside the full native editor (skills, appearance, gear
 and personality). The editor is a UserControl inside the dashboard,
@@ -72,8 +75,8 @@ Click Save & Import to write a name-only JSON (e.g. Jax_Briggs.json).
 Spaces/punctuation are sanitized; reserved Windows names and filename
 collisions are refused rather than overwritten. Existing files keep
 their original names, including old generated names. The table
-refreshes after a successful save. Load Folder, Load & Play and
-experimental Hot Reload remain available in the Custom Roster tab.
+refreshes after a successful save. Update Folder, Update & Start and
+experimental Hot Reload remain available in the Create Boxer tab.
 Saving does not directly write a game roster; sync is explicit.
 Changing game folders or closing the launcher requests confirmation
 for unsaved editor changes. Legacy CMD option 9 now opens a fully text-based creator with new, edit, duplicate, preview and save actions.
@@ -87,7 +90,7 @@ game status and activity panel, and a fixed play/restart action bar.
 The inline editor and confirmation windows share the same theme. No
 third-party branding or proprietary interface artwork is included.
 
-The dashboard has Overview, Roster, Custom Roster, Game & Tools, and Cheats navigation, a
+The dashboard has Overview, Roster, Custom Roster++, Create Boxer, Game & Tools, and Cheats navigation, a
 game folder picker, game status, and live session activity. The same
 validated roster, career, removal, hot reload and recovery operations
 are used in both modes. Confirmation dialogs, file selections and
@@ -106,7 +109,7 @@ Unofficial Windows / Steam fan mod
 
 INSTALL
 Before upgrading, close Bruisers and all launchers, keep separate backups
-of your old mod and saves, and extract the complete v0.6.2 ZIP. Startup
+of your old mod and saves, and extract the complete v0.6.9 ZIP. Startup
 migrates missing player data, checks recovery record conflicts, and
 archives the complete older folder under Taes Enhanced Roster Recovery.
 Do not manually delete old folders or recovery archives. See README.txt
@@ -198,7 +201,7 @@ CUSTOM BOXER FOLDER
    older releases are kept; this update does not recreate them. One
    complete fighter object or array of complete fighters per file
    is supported.
-3. Open the visual launcher and choose Load Folder & Start / Restart
+3. Open the visual launcher and choose Update Folder & Start / Restart
    (option 4 in CMD) to load boxers
    and start/restart the game automatically, or option 3 to load only.
    Normal install/update also runs the same loader.
@@ -207,23 +210,15 @@ Existing names are not duplicated; new profiles append with unique slot IDs.
 Options 3/4 can now offer opt-in tuning for eligible tracked fighters.
 Identical duplicate folder profiles are skipped. Conflicting profiles
 with the same name stop loading before any roster changes.
-Starting with v0.3.8, options 3 and 4 synchronize managed folder
-fighters. Moving or deleting a fighter JSON from CustomBoxers and
-running either option offers to remove its tracked saved slot.
-Review the names and enter Y to approve; default N keeps them.
-Original 60 preset names and associated aliases are protected, plus
-slot IDs from a verified pre-install settings backup when available.
-Manually created and untracked slots are never removed by name.
-Earlier versions did not track ownership. When an existing non-base
-fighter exactly matches a folder profile, the loader offers to adopt
-that saved slot for future cleanup. Approve only if you recognize it
-as a folder-loaded fighter. If a previous JSON is already missing, known older folder names
-(Jake Paul, Nikolai Valuev, Cade Mercer, Chuck Norris) are offered
-for individual removal confirmation. No JSON restoration is needed.
-Other untracked names remain untouched; ambiguous slots are skipped.
-When an earlier named profile is still present but stats differ,
-individual ownership confirmation can establish later cleanup.
-Ambiguous, renamed, or untracked slots are preserved.
+Starting with v0.6.6, options 3 and 4 make the saved custom list match
+the CustomBoxers folder. The original 60 preset names and associated
+aliases always stay. Every other saved boxer without a profile in the
+folder is listed for deletion, including boxers made or imported in the
+game. Enter Y once to delete the whole list; default N keeps them all.
+If none of the saved boxers would be left, nothing is deleted.
+The saved settings are copied to backups\settings-recovery-*.json before
+any change. Saved boxers that exactly match a folder profile are recorded
+automatically, so later edits to that profile can be applied.
 The loader tracks saved IDs in backups\folder-managed-local.json
 or backups\folder-managed-savedata.json; do not delete these journals.
 Regular install/update adds profiles and tracks new slots, but does
@@ -242,7 +237,7 @@ BOXER CREATOR (OPTION 9) - NATIVE CUSTOM ROSTER TAB
 1. Extract this complete update over the existing mod in the game
    folder. Close any older launcher first. Existing CustomBoxers
    JSONs and backups are not included or replaced by the ZIP.
-2. Open the GUI and select Custom Roster. Use New Boxer, Edit Selected
+2. Open the GUI and select Create Boxer. Use New Boxer, Edit Selected
    or Duplicate from the folder table, or choose 9 in Legacy CMD
    for the menu-driven text creator.
 3. Create a new boxer with a unique name, or select a folder
@@ -271,16 +266,16 @@ BOXER CREATOR (OPTION 9) - NATIVE CUSTOM ROSTER TAB
    are preserved. Prior files are backed up outside CustomBoxers
    under backups\creator-profiles. Duplicate names and protected
    base names are rejected. The game is not touched by the editor.
-6. After saving, choose Load Folder, Load & Play, or Hot Reload
-   (Experimental) for NEW fighters in the Custom Roster workspace. For edits to fighters already in the game,
-   select Load Folder Only or Load Folder And Start / Restart.
+6. After saving, choose Update Folder, Update & Start, or Hot Reload
+   (Experimental) for NEW fighters in the Create Boxer workspace. For edits to fighters already in the game,
+   select Update Folder Only or Update Folder And Start / Restart.
    Carefully review the displayed old/new fields and approve Y
    for each eligible custom fighter you intend to tune.
    Only unique, tracked folder slots with matching ID and name
    (and not protected baseline slots) are eligible. The saved ID,
    fight record, vitals and other fields are retained. Default N
-   skips changes. Previously untracked slots cannot be tuned
-   without first establishing safe ownership through normal load.
+   skips changes. A saved boxer is recorded the first time it
+   exactly matches its folder profile.
 7. Check Quick Play > Custom in the game. This creates Quick Play
    custom boxers, not native Edit Roster or active career fighters.
    No hot reload of changed existing stats or appearances is
@@ -314,7 +309,9 @@ remain the reliable methods, and option 7 never restarts the game.
 
 1. Add: put compatible JSONs for new fighters in CustomBoxers.
    Remove: move/delete the JSON of a previously tracked fighter.
-   Existing files are not overwritten or recreated by this update.
+   Existing files are not overwritten by updates. v0.6.3 adds two
+   missing starter profiles once, after migration, without replacing
+   existing names or files. Removed starters are not recreated.
 2. Start Bruisers with option 5. Keep the game and launcher windows
    visible side by side. Select option 7, then Add or Remove.
 3. Select one fighter, several comma-separated numbers (1,3,4),
@@ -381,7 +378,12 @@ the folder loader. A new game must create its own settings file first.
 INSTALL UPDATED ROSTERS FOR CAREER MODE (OPTIONAL)
 1. Choose the Career Mode enhancement after the game roster
    installs, or run resources\Apply Career Roster.bat later.
-2. Select Create a new career or an existing FRESH career save.
+2. Select Create a new career or an eligible first-week career save.
+   Internal days 1-6 are supported only with week/year 0, zero fights,
+   completed starting skills, no active bout or tournament, and valid
+   player/ladder identities and references. The saved opponent, day,
+   progress and every non-ladder field remain unchanged on these days.
+   Played careers and later weeks are not eligible for full conversion.
 3. If creating a new career:
    - Leave setup open and launch Bruisers from Steam.
    - Start a NEW career in an empty save slot. Choose My Roster
@@ -406,6 +408,10 @@ INSTALL UPDATED ROSTERS FOR CAREER MODE (OPTIONAL)
    the same career. No further roster refresh is needed.
 
 CAREER FEATURES
+For Custom Career Roster, select a complete compatible export (60+
+recognized real-world identities and 10+ eligible elites). Individual
+created profiles in CustomBoxers are for Quick Play imports, not a full
+career roster source.
 Standard 60-NPC ranked ladders: 89 ranked fighter conversions,
 50 professional and 39 bare-knuckle. Actual counts are calculated
 from each eligible save, shown in the preview and success summary.
