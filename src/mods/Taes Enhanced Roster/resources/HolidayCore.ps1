@@ -1,17 +1,18 @@
 ﻿# Holiday Pack rules shared by the launcher, the roster installer and the game start.
 # The pack is part of the game's own data.win. Green skin (6) only works while it is there;
 # the normal game crashes on it, so it is set and cleared here and is never a creator choice.
-$script:ModPackSize=525008202
+$script:ModPackSize=525029322
+$script:ModOldPackSizes=@(525008202,525023946)
 $script:ModPackGreen=6
 function Test-ModPackInGame([string]$GameRoot){
-    # No other supported data.win has this size. Installs and removals check the full hash.
+    # No other supported data.win has these sizes. Installs and removals check the full hash.
     $live=Join-Path $GameRoot 'data.win'
-    return ((Test-Path -LiteralPath $live -PathType Leaf) -and (Get-Item -LiteralPath $live).Length -eq $script:ModPackSize)
+    return ((Test-Path -LiteralPath $live -PathType Leaf) -and (Get-Item -LiteralPath $live).Length -in (@($script:ModPackSize)+$script:ModOldPackSizes))
 }
 # What the launcher tells the player before an install.
-function Get-ModPackState([string]$Hash,[string]$CheatState,$Known){
-    if($CheatState -in @('On','Mixed')){return 'Cheat'}
+function Get-ModPackState([string]$Hash,$Known){
     if($Hash -ceq $Known.holidayPatchedSHA256){return 'Installed'}
+    if($Hash -in @($Known.holidayPreviousSHA256)){return 'OldPack'}
     if($Hash -ceq $Known.holidayBrokenSHA256){return 'BrokenPack'}
     if($Hash -ceq $Known.patchedSHA256){return 'Ready'}
     if($Hash -ceq $Known.originalSHA256){return 'NoRoster'}
@@ -31,6 +32,10 @@ function Get-ModPackSkinText([string]$Raw,[bool]$Green){
     }
     return [regex]::Replace($Raw,'(skinCol\\?"\s*:\s*)6(?=(?:\.0+)?\s*[,}\r\n])','${1}1')
 }
+# Boxers made before v0.6.10 were saved with rank 199. The game's ladders end at 60.
+function Get-ModSavedRankText([string]$Raw){
+    return [regex]::Replace($Raw,'((?<![A-Za-z])ranking(?:BK)?\\?"\s*:\s*)(?:6[1-9]|[7-9][0-9]|[1-9][0-9]{2,})(?=(?:\.0+)?\s*[,}\r\n])','${1}60')
+}
 function Set-ModPackSkin([string]$GameRoot,[bool]$Green){
     if([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)){return}
     $base=Join-Path $env:LOCALAPPDATA 'new_boxing_game_0_1'
@@ -45,7 +50,8 @@ function Set-ModPackSkin([string]$GameRoot,[bool]$Green){
             $codec=[Text.UTF8Encoding]::new($bom,$true)
             $skip=0;if($bom){$skip=3}
             $old=$codec.GetString($bytes,$skip,$bytes.Length-$skip)
-            $new=Get-ModPackSkinText $old $Green
+            $new=Get-ModPackSkinText $old $Green;$skinChanged=($new -cne $old);$rankChanged=$false
+            if($file.Name -ieq 'settings.json'){$ranked=Get-ModSavedRankText $new;$rankChanged=($ranked -cne $new);$new=$ranked}
             if($new -ceq $old){continue}
             [void](ConvertFrom-Json -InputObject $new)
             $backups=Join-Path $GameRoot 'mods\Taes Enhanced Roster\backups'
@@ -57,7 +63,8 @@ function Set-ModPackSkin([string]$GameRoot,[bool]$Green){
                 [IO.File]::Replace($temp,$file.FullName,[NullString]::Value)
             }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
             $tone='normal';if($Green){$tone='green'}
-            Write-ModLog ('Holiday Pack: Grinch skin set to '+$tone+' in '+$file.Name+'.')
+            if($skinChanged){Write-ModLog ('Holiday Pack: Grinch skin set to '+$tone+' in '+$file.Name+'.')}
+            if($rankChanged){Write-ModLog ('Saved boxers: ladder rank corrected in '+$file.Name+'.')}
         }
     }
 }

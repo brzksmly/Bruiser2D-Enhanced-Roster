@@ -57,7 +57,7 @@ class ReleaseBuildTests(unittest.TestCase):
 
     def test_new_dependencies_in_release(self):
         manifest = set(safe_sources())
-        for name in ("MigrationCore.ps1", "UpdateInstaller.ps1", "UpdateInstallCore.ps1", "Test-MigrationUpdate.ps1", "StarterBoxers.ps1", "Test-StarterBoxers.ps1", "Test-CareerCompatibility.ps1", "GameBackup.ps1", "HolidayCore.ps1", "HolidayTab.ps1", "HolidayPatch.cs", "HolidayPack.txt", "Test-HolidayPack.ps1"):
+        for name in ("MigrationCore.ps1", "UpdateInstaller.ps1", "UpdateInstallCore.ps1", "Test-MigrationUpdate.ps1", "StarterBoxers.ps1", "Test-StarterBoxers.ps1", "Test-CareerCompatibility.ps1", "GameBackup.ps1", "HolidayCore.ps1", "HolidayTab.ps1", "HolidayPatch.cs", "HolidayPack.txt", "Test-HolidayPack.ps1", "CareerTools.ps1", "CheatsTab.ps1", "Test-CareerTools.ps1", "LauncherAsk.ps1"):
             self.assertIn(str(PREFIX / "resources" / name), manifest)
 
     def test_update_footer_wiring_and_minimum_width(self):
@@ -84,6 +84,18 @@ class ReleaseBuildTests(unittest.TestCase):
             self.assertLessEqual(version_y+version_h, btn_y)
             self.assertLessEqual(btn_y+btn_h, 65)
             self.assertLessEqual(max(version_x+version_w, btn_x+btn_w), social_x-(1180-1084))
+
+    def test_no_popup_windows(self):
+        # Allowed: no launcher window exists yet or any more, or the standalone creator window.
+        allowed = {"GuiBootstrap.ps1", "UpdateInstaller.ps1", "BoxerCreator.ps1"}
+        for path in (SRC / PREFIX / "resources").glob("*.ps*1"):
+            if path.name in allowed or path.name.startswith("Test-"):
+                continue
+            text = path.read_text(encoding="utf-8-sig")
+            self.assertNotIn("MessageBox]::Show", text, path.name)
+            for line in text.splitlines():
+                if ".ShowDialog(" in line:
+                    self.assertTrue("$form.ShowDialog()" in line or "$d.ShowDialog" in line or "$dlg.ShowDialog" in line or "$dialog.ShowDialog" in line, path.name + ": " + line.strip())
 
     def test_navigation_fits_smallest_window(self):
         script = (SRC / PREFIX / "resources/GuiLauncher.ps1").read_text(encoding="utf-8-sig")

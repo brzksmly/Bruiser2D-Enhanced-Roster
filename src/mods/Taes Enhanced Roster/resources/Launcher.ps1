@@ -8,6 +8,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'CheatCore.ps1')
 . (Join-Path $PSScriptRoot 'GameBackup.ps1')
 . (Join-Path $PSScriptRoot 'HolidayCore.ps1')
+. (Join-Path $PSScriptRoot 'CareerTools.ps1')
 . (Join-Path $PSScriptRoot 'ActionLock.ps1')
 . (Join-Path $PSScriptRoot 'StarterBoxers.ps1')
 if(!$GuiAction -or !$script:ModLogPath){Start-ModSessionLog}
@@ -47,6 +48,12 @@ function Run-SetupScript([string]$Name,[string[]]$Arguments=@()){
     if($script:ModGuiEnabled){$script:ChildExitCode=Invoke-ModHiddenScript $target $Arguments}
     else{& $windowsPowerShell -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File $target @Arguments;$script:ChildExitCode=[int]$LASTEXITCODE}
     Write-ModLog "Setup script finished: $Name; mode: $mode; exit code $script:ChildExitCode."
+}
+# These replace data.win, so paused ages are turned off for the change and back on afterward.
+function Run-RosterModKeepingAges([string]$Mode,[string]$GameRoot){
+    $paused=@(Get-ModPausedAges $GameRoot)
+    Run-SetupScript 'RosterMod.ps1' @('-Mode',$Mode,'-InstallRoot',$GameRoot)
+    if($paused.Count -gt 0){Restore-ModPausedAges $GameRoot $paused}
 }
 function Show-Uninstall([string]$GameRoot) {
     Show-Page 'Revert Or Uninstall'
@@ -91,7 +98,7 @@ function Invoke-RosterInstall([string]$GameRoot){
     if(!(Close-Bruisers $GameRoot)){return}
     Show-Note 'Selected: Install / update roster mod.'
     try{Move-LegacySetupFiles}catch{Write-ModWarning 'Old setup file cleanup was skipped. Mod setup remains available.'}
-    Run-SetupScript 'RosterMod.ps1' @('-Mode','Install','-InstallRoot',$GameRoot)
+    Run-RosterModKeepingAges 'Install' $GameRoot
     $script:InstallSucceeded=($script:ChildExitCode -eq 0)
 }
 function Invoke-FolderLoad([string]$GameRoot,[switch]$VerifyForLaunch){
@@ -175,10 +182,6 @@ function Invoke-LauncherAction([string]$choice){
     $gameRoot=Resolve-LauncherGameRoot
     if(!$gameRoot){Show-Note 'Game selection cancelled.';return}
     if(!$GuiAction){Initialize-ModStarterBoxersForGame $gameRoot}
-    if($choice -in @('1','2','3','4','7','15','16') -and (Get-ModStaminaPatchState (Join-Path $gameRoot 'data.win')) -in @('On','Mixed')){
-        Show-Note 'Disable Free Punches (Experimental) in the visual Cheats tab before modifying or syncing the roster or the Holiday Pack.'
-        return
-    }
     switch($choice){
         '1'{
             Invoke-RosterInstall $gameRoot
@@ -222,8 +225,8 @@ function Invoke-LauncherAction([string]$choice){
         '11'{if(Close-Bruisers $gameRoot){Run-SetupScript 'CareerMod.ps1' @('-GameRoot',$gameRoot,'-UseCustomRoster')}}
         '12'{if(Close-Bruisers $gameRoot){Run-SetupScript 'CareerMod.ps1' @('-GameRoot',$gameRoot,'-EarlyAmateurRefresh')}}
         '14'{if(Close-Bruisers $gameRoot){Run-SetupScript 'CareerUndo.ps1'}}
-        '15'{if(Close-Bruisers $gameRoot){Run-SetupScript 'RosterMod.ps1' @('-Mode','InstallPack','-InstallRoot',$gameRoot)}}
-        '16'{if(Close-Bruisers $gameRoot){Run-SetupScript 'RosterMod.ps1' @('-Mode','RemovePack','-InstallRoot',$gameRoot)}}
+        '15'{if(Close-Bruisers $gameRoot){Run-RosterModKeepingAges 'InstallPack' $gameRoot}}
+        '16'{if(Close-Bruisers $gameRoot){Run-RosterModKeepingAges 'RemovePack' $gameRoot}}
     }
 }
 if($GuiAction){
@@ -231,10 +234,10 @@ if($GuiAction){
     catch{Write-ModWarning ('Launcher action stopped: '+$_.Exception.Message);exit 1}
 }
 try{
-    Show-Page 'Welcome To Bruisers Enhanced'
+    Show-Page 'Welcome To Tae''s Enhanced Roster'
     $localRoot=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
     if(Test-Path -LiteralPath (Join-Path $localRoot 'data.win') -PathType Leaf){
-        try{Assert-ModFolderMigration $localRoot;Move-ModOldBackup $localRoot;Sync-ModPackSkin $localRoot;Initialize-ModStarterBoxersForGame $localRoot}catch{Write-ModWarning ('Startup migration or starter setup deferred: '+$_.Exception.Message)}
+        try{Assert-ModFolderMigration $localRoot;Move-ModOldBackup $localRoot;Repair-ModGameEdits $localRoot;Sync-ModPackSkin $localRoot;Initialize-ModStarterBoxersForGame $localRoot}catch{Write-ModWarning ('Startup migration or starter setup deferred: '+$_.Exception.Message)}
     }
     Show-Note '116 existing fighter name labels updated to real-boxer counterparts.'
     Show-Note '60 initial custom presets plus Jake Paul (Created) and Kimbo Slice (Created) in CustomBoxers.'

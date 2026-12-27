@@ -1,22 +1,48 @@
-﻿param([Parameter(Mandatory=$true)][string]$GameRoot,[Parameter(Mandatory=$true)][ValidateSet('cashOn','cashOff','cashKeep','skillOn','skillOff','skillKeep','staminaOn','staminaOff')][string]$Action,[string]$Slot='')
+﻿param([Parameter(Mandatory=$true)][string]$GameRoot,[Parameter(Mandatory=$true)][ValidateSet('cashAdd','cashLose','cashUndo','skillAdd','skillLose','skillUndo','ageMineOn','ageMineOff','ageOthersOn','ageOthersOff','heal','backup','restore','rematch','look','lookUndo')][string]$Action,[string]$Slot='',[double]$Amount=0,[string]$Boxer='')
 $ErrorActionPreference='Stop'
 Remove-Item Env:\TAE_ROSTER_GUI -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'SetupUI.ps1')
 . (Join-Path $PSScriptRoot 'GameControl.ps1')
 . (Join-Path $PSScriptRoot 'CheatCore.ps1')
+. (Join-Path $PSScriptRoot 'HolidayCore.ps1')
+. (Join-Path $PSScriptRoot 'CareerTools.ps1')
+. (Join-Path $PSScriptRoot 'BoxerFolder.ps1')
+. (Join-Path $PSScriptRoot 'BoxerCreatorCore.ps1')
 . (Join-Path $PSScriptRoot 'ActionLock.ps1')
 if(!$script:ModLogPath){Start-ModSessionLog}
+function Set-ModAgePause([string]$Group,[bool]$On){
+    if($On -and $Group -eq 'ageMine'){
+        $career=Open-ModCareer $GameRoot $Slot
+        if($career.info.age -lt 17){throw 'Your boxer must be 17 or older. The game only lets you turn pro at 17.'}
+    }
+    [void](Set-ModGameEdit $GameRoot $Group $On)
+    $who='Your age is';if($Group -eq 'ageOthers'){$who='The other fighters'' ages are'}
+    if($On){return "$who paused in every career on this PC."}
+    return "$who no longer paused. Birthdays start again at the next new year."
+}
 try{
     $result=Invoke-ModExclusiveAction {switch($Action){
-        'cashOn'{Invoke-ModCareerCheat $GameRoot $Slot 'cash' $true}
-        'cashOff'{Invoke-ModCareerCheat $GameRoot $Slot 'cash' $false}
-        'cashKeep'{Clear-ModCareerCheatReceipt $GameRoot $Slot 'cash'}
-        'skillOn'{Invoke-ModCareerCheat $GameRoot $Slot 'skillPoints' $true}
-        'skillOff'{Invoke-ModCareerCheat $GameRoot $Slot 'skillPoints' $false}
-        'skillKeep'{Clear-ModCareerCheatReceipt $GameRoot $Slot 'skillPoints'}
-        'staminaOn'{Invoke-ModStaminaCheat $GameRoot $true}
-        'staminaOff'{Invoke-ModStaminaCheat $GameRoot $false}
+        'cashAdd'{Set-ModCareerValue $GameRoot $Slot 'cash' 'Add' $Amount}
+        'cashLose'{Set-ModCareerValue $GameRoot $Slot 'cash' 'Lose'}
+        'cashUndo'{Set-ModCareerValue $GameRoot $Slot 'cash' 'Undo'}
+        'skillAdd'{Set-ModCareerValue $GameRoot $Slot 'skillPoints' 'Add' $Amount}
+        'skillLose'{Set-ModCareerValue $GameRoot $Slot 'skillPoints' 'Lose'}
+        'skillUndo'{Set-ModCareerValue $GameRoot $Slot 'skillPoints' 'Undo'}
+        'ageMineOn'{Set-ModAgePause 'ageMine' $true}
+        'ageMineOff'{Set-ModAgePause 'ageMine' $false}
+        'ageOthersOn'{Set-ModAgePause 'ageOthers' $true}
+        'ageOthersOff'{Set-ModAgePause 'ageOthers' $false}
+        'heal'{Invoke-ModCareerHeal $GameRoot $Slot}
+        'backup'{Save-ModCareerBackup $GameRoot $Slot}
+        'restore'{Restore-ModCareerBackup $GameRoot $Slot}
+        'rematch'{Invoke-ModRematch $GameRoot $Slot}
+        'look'{
+            $rows=@(Get-CreatorInventory (Join-Path $GameRoot 'mods\Taes Enhanced Roster\CustomBoxers') | Where-Object {[string]$_.row.nameID -ceq $Boxer})
+            if($rows.Count -ne 1){throw 'That boxer is no longer in CustomBoxers. Pick another one.'}
+            Import-ModCareerLook $GameRoot $Slot $rows[0].row
+        }
+        'lookUndo'{Undo-ModCareerLook $GameRoot $Slot}
     }}
     Write-ModLog ([string]$result) 'OK'
     exit 0
-}catch{Write-ModLog ('Cheat action stopped: '+$_.Exception.Message) 'WARN';Write-Warning $_.Exception.Message;exit 1}
+}catch{Write-ModLog ('Action stopped: '+$_.Exception.Message) 'WARN';Write-Warning $_.Exception.Message;exit 1}

@@ -1,4 +1,61 @@
-﻿BRUISER ENHANCED ROSTER - CHANGELOG
+﻿TAE'S ENHANCED ROSTER - CHANGELOG
+
+v0.7.4 | One Holiday Pack button
+- The Holiday Pack has one button. It says Install Pack, Update Pack or
+  Remove Pack, whichever fits your game.
+- The launcher title is now Tae's Enhanced Roster.
+
+v0.7.3 | No more popup windows
+- Questions and messages now appear inside the launcher, in the Session
+  Activity area, instead of popup windows. This covers Update Folder and
+  imported boxers, Install / Update, Restore, the Holiday Pack, career
+  tools, Cheats, Import Look to Career, launcher updates and Create Boxer.
+- On Create Boxer, a question covers the editor until you answer it.
+- Choosing a file still uses the Windows file picker.
+
+v0.7.2 | Santa turns his head
+- Santa's hat, hair and beard now turn with him when he looks to the side
+  at press conferences and face-offs.
+- The Grinch's fur is slightly brighter in fights.
+- If the Holiday Pack is installed, open Custom Roster++ and select
+  Install Pack once to update it.
+
+v0.7.1 | Santa and The Grinch in career
+- Fixed Santa and The Grinch showing no hat, beard, belly or fur on the
+  career character screen, weigh-in, press conferences, face-offs, street
+  scenes, newspapers and Arcade.
+- Fixed amateur fights and sparring: headgear no longer replaces Santa's
+  hat and hair or The Grinch's fur.
+- The Grinch's fur is darker and shaggier, so it shows on small screens.
+- If the Holiday Pack is installed, open Custom Roster++ and select
+  Install Pack once to update it.
+
+v0.7.0 | New Cheats tab and Import Look to Career
+- Cheats was rebuilt. Money: add $10K, $50K, $100K, $500K or $1M, or lose
+  it all. Skill points: add 5, 10, 25 or 50, or clear them. Each has its
+  own Undo Last Change.
+- New: pause your age, the other fighters' ages, or both.
+- New: Heal My Boxer, Career Backup and Rematch Last Fight.
+- Cheats stay locked until you hold a button for five seconds, once.
+- The top of Cheats now shows name, level, age, record, cash and skill
+  points.
+- Custom Roster++: new Import Look to Career gives your career boxer the
+  look of a boxer you created. Santa and The Grinch need the Holiday
+  Pack and also rename the career boxer.
+- Remove Pack moved into the Holiday Pack box. It asks if a career that
+  uses Santa or The Grinch should get its own name and look back.
+- Fixed random boxers sometimes getting green skin with the Holiday Pack.
+  An installed pack is updated by itself.
+- Removed Free Punches / Stamina. If it was on, it is turned off for you.
+- Includes the career crash fix from v0.6.10.
+
+v0.6.10 | Career crash after Quick Play
+- Fixed the game stopping with "Variable Index [199] out of range [61]"
+  at gml_Script_McLainEnter. It happened when Career was selected after a
+  pro or bare-knuckle Quick Play fight as a created boxer.
+- Created boxers used ladder rank 199, but the game's ladders end at 60.
+  They now use 60. Boxers you already saved are corrected when the
+  launcher opens or starts the game. Career saves are not changed.
 
 v0.6.9 | Holiday Pack startup fix
 - Fixed the Holiday Pack stopping the game at startup with "local variable

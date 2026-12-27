@@ -10,6 +10,11 @@ function Test-BoxerNumber($Value,[double]$Min,[double]$Max,[string]$Field,[bool]
     try{$n=[double]$Value}catch{throw "Invalid numeric field: $Field"}
     if([double]::IsInfinity($n) -or [double]::IsNaN($n) -or $n -lt $Min -or $n -gt $Max -or ($Integer -and $n -ne [math]::Floor($n))){throw "Out-of-range field: $Field"}
 }
+# The game's ladders have places 0 to 60. A higher rank stops the game when Career opens after Quick Play.
+$script:ModLastRank=60
+function Limit-BoxerRank($Row){
+    foreach($key in @('ranking','rankingBK')){if($Row.$key -gt $script:ModLastRank){$Row.$key=$script:ModLastRank}}
+}
 function Assert-BoxerPreset($Row,$Template){
     if($null -eq $Row -or $Row -isnot [PSCustomObject]){throw 'Each preset must be a complete fighter JSON object.'}
     $keys=@($Row.PSObject.Properties.Name)
@@ -64,6 +69,7 @@ function Get-BoxerFolderProfiles([string]$Folder){
             if($rows.Count -eq 0){throw 'Empty fighter file.'}
             foreach($row in $rows){
                 Assert-BoxerPreset $row $template
+                Limit-BoxerRank $row
                 $name=[string]$row.nameID
                 $canonical=ConvertTo-Json -InputObject $row -Compress -Depth 100
                 if($names.ContainsKey($name)){

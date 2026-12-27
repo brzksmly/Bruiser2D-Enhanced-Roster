@@ -1,7 +1,7 @@
-﻿BRUISER ENHANCED ROSTER | v0.6.9
+﻿TAE'S ENHANCED ROSTER | v0.7.4
 Release candidate - unofficial Windows / Steam mod by Tae
 
-Create the boxing roster you want to play. Bruiser Enhanced combines
+Create the boxing roster you want to play. Tae's Enhanced Roster combines
 boxer name updates, a curated collection of real-world fighters, a
 full custom boxer creator, optional career opponents and game tools in
 one desktop launcher. Build your own original fighters, recreate your
@@ -9,12 +9,12 @@ favorites, and bring them into Quick Play without editing JSON by hand.
 
 UPGRADING FROM AN OLDER VERSION
 -------------------------------
-If you are running v0.6.2, select Check for Updates. Once v0.6.9 is
+If you are running v0.6.2, select Check for Updates. Once v0.7.4 is
 published, the launcher can offer the verified update. If you installed
 v0.6.0 or earlier, or v0.6.1 with the original update-check bug, install
-v0.6.9 manually once. Repaired v0.6.1 builds can also offer updates.
+v0.7.4 manually once. Repaired v0.6.1 builds can also offer updates.
 Close Bruisers and ALL mod launchers. Back up your existing mod folders
-and important saves separately. Extract the entire v0.6.9 player ZIP
+and important saves separately. Extract the entire v0.7.4 player ZIP
 beside data.win, allowing the supplied launcher files to replace the old
 ones in mods\Taes Enhanced Roster. There is NO need to delete or rename
 mods\TaeRosterMod yourself.
@@ -146,8 +146,9 @@ CAREER MODE - ELIGIBLE EXISTING SAVES
 CUSTOM ROSTER++ - HOLIDAY PACK
   Santa: red hat, long white beard and hair, white eyebrows and a
   bigger belly. The Grinch: green skin, a shaggy tuft and extra fur.
-  Their looks move with them in the ring and show on the health bar,
-  cutman, press conference and winner screens. Any boxer with Santa or
+  Their looks move with them in fights and show on career screens,
+  weigh-ins, press conferences, the health bar, cutman, Arcade and
+  winner screens. Any boxer with Santa or
   Grinch in the name gets the look. Everyone else, all stats, your
   roster and your careers stay the same.
   1. The Roster check line tells you if Enhanced Roster is installed. If
@@ -156,8 +157,22 @@ CUSTOM ROSTER++ - HOLIDAY PACK
      game's own data.win. Santa Claus and The Grinch are added to your
      saved custom boxers if you do not have them.
   3. Select Play or start from Steam, then open Quick Play > Custom.
+  The same button changes to Update Pack when an update is ready, and to
+  Remove Pack when the pack is installed. Updating keeps your roster,
+  careers and boxers.
   Remove Pack takes out the holiday looks, Santa Claus and The Grinch.
   Your roster, careers and every other boxer stay.
+  Remove Pack also asks if a career that uses Santa or The Grinch
+  should get its own name and look back.
+
+  Import Look to Career gives your career boxer the look of any boxer
+  in CustomBoxers. Make the boxer in Create Boxer, close Bruisers, pick
+  the career and the boxer, then select Use This Look. Only the look
+  changes. Undo Last Change brings the old look back.
+  Advanced customizations need the Holiday Pack. Santa and The Grinch
+  also rename your career boxer to match, because their looks follow
+  the name.
+
   Coming soon: custom boxers and public figures, each with a look made
   just for them.
   If Steam updates or verifies the game, the pack is removed. Open this
@@ -200,28 +215,35 @@ LAUNCHER UPDATES
   only configure a repository you trust.
 
 CHEATS - OPTIONAL, SINGLE-PLAYER
-  Close Bruisers before applying or restoring a cheat.
-  - Career Money: raise a selected career balance to at least
-    $100,000,000. This is a repeatable bonus, not a live money freeze.
-  - Skill Points: raise available career training points to at least 100.
-  - Free Punches / Stamina (Experimental): changes the inspected game's
-    player punch-stamina multiplier. Other stamina drains may continue.
-    This is not confirmed unlimited stamina.
-
-  The money and skill-point cheats keep a recovery receipt and backup.
-  Restore is allowed only if the matching career and applied value have
-  not changed. If you played and spent or earned money/points, use Keep
-  Current Progress to clear the receipt without overwriting progression.
-  Disable Free Punches before installing, reverting, syncing or hot
-  reloading a roster, and before changing the Holiday Pack. The combat
-  patch requires an exact supported game build, plus temporary space
-  for a copy of data.win. Disabling restores the previous bytes.
+  Cheats can make Career too easy and less rewarding. Use them at your
+  own risk. The first time, hold Hold 5s to Enable for five seconds.
+  You only do this once. Close Bruisers before making changes.
+  - Career Money: add $10K, $50K, $100K, $500K or $1M, or lose it all.
+  - Career Training: add 5, 10, 25 or 50 skill points, or clear the
+    unspent ones. Trained skills are kept.
+  - Undo Last Change: goes back one step. Available only while there is
+    a change to undo and you have not earned or spent anything since.
+  - Career Age: pause your age, the other fighters' ages, or both. This
+    affects every career on this PC. While your age is paused, age does
+    not wear down health or skills. Your boxer must be 17 or older,
+    because the game only lets you turn pro at 17. Paused opponents
+    rarely retire, so fewer new fighters join.
+  - Heal My Boxer: clears heart damage and scar tissue.
+  - Career Backup: keeps a copy of the selected career. Restore brings
+    it back and replaces the current progress.
+  - Rematch Last Fight: takes your career back to just before your last
+    fight. Keep this launcher open while you play so it can save that
+    moment. Everything after it is undone, including the result.
+  A recovery copy is kept before every career change, in
+  mods\Taes Enhanced Roster\backups\cheats.
+  Free Punches / Stamina was removed in v0.7.0. If it was on, the
+  launcher turns it off by itself.
 
 EXPERIMENTAL HOT RELOAD
   Import new boxers or remove eligible managed boxers WITHOUT restarting
   the game. Experimental: a compatible installed enhanced roster, exactly
   one running game instance and one compatible populated settings file
-  are required. Disable Free Punches / Stamina before using this feature.
+  are required.
   Normal Update Folder / Update & Start remains the recommended method.
 
   1. Add: save a new compatible boxer JSON to CustomBoxers. Remove:
@@ -277,8 +299,8 @@ UPDATING AND RECOVERY
   was not an update target. Never delete game or player data to recover.
 - If a Steam update changes the game build, the mod may refuse an
   unsupported patch. Do not force the patch or delete backups.
-- For a regular restore, use Roster > Revert / Uninstall. If Free Punches
-  is enabled, disable it first.
+- For a regular restore, use Roster > Revert / Uninstall. Paused ages
+  are turned off with it.
 - Career restoration requires a verified eligible original backup; it
   refuses played/changed saves when restoring would discard progression.
 - Steam Cloud can overwrite local settings or saves. Review its prompts

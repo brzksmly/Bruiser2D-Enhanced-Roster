@@ -35,8 +35,8 @@ try{
     $reader.Dispose()
 
     # Messages shown before an install
-    foreach($case in @(@($known.patchedSHA256,'Off','Ready'),@($known.holidayPatchedSHA256,'Off','Installed'),@($known.holidayBrokenSHA256,'Off','BrokenPack'),@($known.originalSHA256,'Off','NoRoster'),@($known.legacyPatchedSHA256,'Off','OldRoster'),@(('0'*64),'Unsupported','Unsupported'),@($known.patchedSHA256,'On','Cheat'))){
-        Assert-Test ((Get-ModPackState $case[0] $case[1] $known) -ceq $case[2]) ('Wrong roster check result: '+$case[2])
+    foreach($case in @(@($known.patchedSHA256,'Ready'),@($known.holidayPatchedSHA256,'Installed'),@($known.holidayPreviousSHA256[0],'OldPack'),@($known.holidayPreviousSHA256[1],'OldPack'),@($known.holidayPreviousSHA256[2],'OldPack'),@($known.holidayBrokenSHA256,'BrokenPack'),@($known.originalSHA256,'NoRoster'),@($known.legacyPatchedSHA256,'OldRoster'),@(('0'*64),'Unsupported'))){
+        Assert-Test ((Get-ModPackState $case[0] $known) -ceq $case[1]) ('Wrong roster check result: '+$case[1])
     }
 
     # Backup: made once, checked, moved out of the mod folder, never replaced by a modded file
@@ -89,18 +89,28 @@ try{
     Sync-ModPackSkin $root
     Assert-Test ([IO.File]::ReadAllText($settings) -ceq $green.Replace('"skinCol":6.0','"skinCol":1.0') -and [IO.File]::ReadAllText($slot) -ceq '{"rival":{"nameID":"The Grinch","skinCol":1}}') 'Green skin was not cleared without the pack.'
 
+    # Ladder rank: boxers saved before v0.6.10 are corrected, with or without the pack; careers are not touched
+    $raw='{"customFighters":[{"nameID":"A","ranking":199.0,"rankingBK":199.0},{"nameID":"B","ranking":60.0,"rankingBK":0.0},{"nameID":"C","rankingBK":61,"ranking":59}],"text":"{\"ranking\":199.0}","difficulty":199.0}'
+    $fixed='{"customFighters":[{"nameID":"A","ranking":60.0,"rankingBK":60.0},{"nameID":"B","ranking":60.0,"rankingBK":0.0},{"nameID":"C","rankingBK":60,"ranking":59}],"text":"{\"ranking\":60.0}","difficulty":199.0}'
+    foreach($greenPass in @($true,$false)){
+        [IO.File]::WriteAllText($settings,$raw);[IO.File]::WriteAllText($slot,'{"x":{"ranking":199}}')
+        Set-ModPackSkin $root $greenPass
+        Assert-Test ([IO.File]::ReadAllText($settings) -ceq $fixed) 'Saved ladder ranks were not corrected.'
+        Assert-Test ([IO.File]::ReadAllText($slot) -ceq '{"x":{"ranking":199}}') 'A career save was changed.'
+    }
+
     # Bundled boxers load in the normal game; green comes only with the pack
     $template=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'creator-template.json')))
     $rows=@();foreach($name in @('Santa_Claus.json','The_Grinch.json')){
         $row=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path (Join-Path $PSScriptRoot 'Examples') $name)))
-        Assert-BoxerPreset $row $template;$rows+=[pscustomobject]@{row=$row;file=$name}
+        Assert-BoxerPreset $row $template;Assert-Test ($row.ranking -eq 60 -and $row.rankingBK -eq 60) 'Bundled boxer has a rank outside the ladder.';$rows+=[pscustomobject]@{row=$row;file=$name}
     }
     Set-ModPackProfileLook $root $rows
     Assert-Test ($rows[1].row.skinCol -eq 1) 'Green was used without the pack.'
-    $fs=[IO.File]::Create($live);try{$fs.SetLength($script:ModPackSize);foreach($edit in $script:CheatStaminaEdits){$x=Convert-ModCheatHex $edit.original;$fs.Position=$edit.offset+668;$fs.Write($x,0,$x.Length)}}finally{$fs.Dispose()}
+    $fs=[IO.File]::Create($live);try{$fs.SetLength($script:ModPackSize);foreach($group in $script:ModGameEdits.Keys){foreach($edit in $script:ModGameEdits[$group]){$x=Convert-ModCheatHex $edit.original;$fs.Position=$edit.pack;$fs.Write($x,0,$x.Length)}}}finally{$fs.Dispose()}
     Set-ModPackProfileLook $root $rows
     Assert-Test ($rows[0].row.skinCol -eq 0 -and $rows[1].row.skinCol -eq 6) 'Pack look was not applied to the right boxer.'
-    Assert-Test ((Get-ModStaminaPatchState $live) -eq 'Off') 'Free Punches cannot read the pack version.'
+    foreach($group in $script:ModGameEdits.Keys){Assert-Test ((Get-ModGameEditState $live $group) -eq 'Off') "$group cannot read the pack version."}
     Write-Host 'PASS: roster check, one clean backup, pack build and refusals, green skin set and cleared, bundled boxers and cheat offsets.' -ForegroundColor Green
 }finally{
     $env:LOCALAPPDATA=$oldEnv
