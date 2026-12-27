@@ -72,9 +72,56 @@ function Get-BruisersProcesses([string]$GameRoot){
         $proc
     }
 }
+# The game's main menu shows the mod version from a line in its text file. Installing the roster adds
+# that line; this keeps its number equal to the launcher's. It only edits this mod's own version text,
+# and never stops the launcher or the game.
+function Sync-ModMenuVersion([string]$GameRoot){
+    $temp=$null
+    try{
+        $mod=Join-Path $GameRoot 'mods\Taes Enhanced Roster'
+        $versionPath=Join-Path $mod 'resources\mod-version.txt'
+        if(!(Test-Path -LiteralPath $versionPath -PathType Leaf)){return}
+        $version=[IO.File]::ReadAllText($versionPath).Trim()
+        if($version -notmatch '^\d+\.\d+\.\d+$'){return}
+        foreach($relative in @('loc\loc_terms.tsv','datafiles\loc\loc_terms.tsv')){
+            $target=Join-Path $GameRoot $relative
+            if(!(Test-Path -LiteralPath $target -PathType Leaf)){continue}
+            $bytes=[IO.File]::ReadAllBytes($target)
+            $bom=($bytes.Length -ge 3 -and $bytes[0] -eq 239 -and $bytes[1] -eq 187 -and $bytes[2] -eq 191)
+            $codec=[Text.UTF8Encoding]::new($bom,$true)
+            $skip=0;if($bom){$skip=3}
+            $old=$codec.GetString($bytes,$skip,$bytes.Length-$skip)
+            $script:menuVersionMark='${1}'+$version
+            $new=[regex]::Replace($old,'(?m)^(?:[^\t\r\n]*\t)*?UI_Menu_Version\t[^\r\n]*',{
+                param($row) [regex]::Replace($row.Value,"( \| (?:Tae's Roster Mod|Taes Enhanced Roster) Enabled v)\d+\.\d+(?:\.\d+)?",$script:menuVersionMark)})
+            if($new -ceq $old){continue}
+            if(@(Get-BruisersProcesses $GameRoot).Count -gt 0){return}
+            $before=Get-ModMenuFileHash $target
+            $temp=$target+'.tae-version-'+[Guid]::NewGuid().ToString('N')
+            [IO.File]::WriteAllText($temp,$new,$codec)
+            $after=Get-ModMenuFileHash $temp
+            [IO.File]::Replace($temp,$target,[NullString]::Value)
+            # Restore Original and the roster installer recognise the file by this record.
+            $statePath=Join-Path $mod 'backups\install-state.json'
+            if(Test-Path -LiteralPath $statePath -PathType Leaf){
+                $state=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($statePath))
+                if($state.localeRelativePath -eq $relative -and $state.localePatchedSHA256 -eq $before){
+                    $state.localePatchedSHA256=$after
+                    $temp=$statePath+'.tae-version-'+[Guid]::NewGuid().ToString('N')
+                    [IO.File]::WriteAllText($temp,(ConvertTo-Json -InputObject $state -Depth 6),[Text.UTF8Encoding]::new($false))
+                    [IO.File]::Replace($temp,$statePath,[NullString]::Value)
+                }
+            }
+            Write-ModLog ('Game menu version set to v'+$version+'.')
+        }
+    }catch{Write-ModLog ('Game menu version: '+$_.Exception.Message) 'WARN'}
+    finally{if($temp -and (Test-Path -LiteralPath $temp)){try{Remove-Item -LiteralPath $temp -Force}catch{}}}
+}
+function Get-ModMenuFileHash([string]$Path){return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpperInvariant()}
 function Start-Bruisers([string]$GameRoot,[string]$PreferredSettings){
     $active=@(Get-BruisersProcesses $GameRoot)
     if($active.Count -gt 0){Show-OK 'Bruisers is already running.';return $true}
+    Sync-ModMenuVersion $GameRoot
     # The updater loads this file without the pack functions.
     if(Get-Command Repair-ModGameEdits -ErrorAction SilentlyContinue){try{Repair-ModGameEdits $GameRoot}catch{Write-ModLog ('Game file check: '+$_.Exception.Message) 'WARN'}}
     if(Get-Command Sync-ModPackSkin -ErrorAction SilentlyContinue){Sync-ModPackSkin $GameRoot}

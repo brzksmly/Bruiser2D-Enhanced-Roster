@@ -1,4 +1,4 @@
-﻿TAE'S ENHANCED ROSTER v0.7.4 - ADVANCED GUIDE
+﻿TAE'S ENHANCED ROSTER v0.7.5 - ADVANCED GUIDE
 =======================
 PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
 - v0.6.3 supports eligible first-week pre-fight career saves and
@@ -6,7 +6,7 @@ PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
   existing profiles. The game is untouched until a normal import.
 - v0.6.2 repairs the GUI update-check result handoff and adds useful
   diagnostic logs. v0.6.1 added automatic folder migration and in-launcher
-  update installation. Install v0.7.4 manually if coming from an older
+  update installation. Install v0.7.5 manually if coming from an older
   unpatched version. Future startup installations can be opted into in
   Game & Tools. See README.txt for automatic install and recovery details.
 - Fixed the invalid path character when selecting a Career Save in Cheats.
@@ -108,7 +108,7 @@ Unofficial Windows / Steam fan mod
 
 INSTALL
 Before upgrading, close Bruisers and all launchers, keep separate backups
-of your old mod and saves, and extract the complete v0.7.4 ZIP. Startup
+of your old mod and saves, and extract the complete v0.7.5 ZIP. Startup
 migrates missing player data, checks recovery record conflicts, and
 archives the complete older folder under Taes Enhanced Roster Recovery.
 Do not manually delete old folders or recovery archives. See README.txt
@@ -186,8 +186,10 @@ WHAT THE GAME ROSTER INSTALLS
 - 60 real-boxer default Edit Roster presets on the verified build.
 - Quick Play combat stats unchanged.
 - My Roster default for new careers on the verified build.
-- "Tae's Roster Mod Enabled v0.6.0" beside the developer version,
-  when the game's localization file supports the marker.
+- "Taes Enhanced Roster Enabled" and the mod version beside the
+  developer version on the game's main menu, when the game's text file
+  supports it. The launcher keeps the number current when it opens and
+  before it starts the game.
 - Original game files are retained as verified backups.
 Existing populated saved custom roster slots are retained.
 New folder fighters are appended, not substituted for base fighters.
