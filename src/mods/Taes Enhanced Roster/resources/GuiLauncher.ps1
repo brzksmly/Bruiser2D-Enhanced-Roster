@@ -45,7 +45,7 @@ $script:guiRoot=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
 Assert-ModFolderMigration $script:guiRoot
 Initialize-ModStarterBoxersForGame $script:guiRoot
 function Sync-ModGameFiles {
-    try{Invoke-ModExclusiveAction {Move-ModOldBackup $script:guiRoot;Repair-ModGameEdits $script:guiRoot;Sync-ModPackSkin $script:guiRoot}}
+    try{Invoke-ModExclusiveAction {Sync-ModMenuVersion $script:guiRoot;Move-ModOldBackup $script:guiRoot;Repair-ModGameEdits $script:guiRoot;Sync-ModPackSkin $script:guiRoot}}
     catch{Write-ModLog ('Game file check: '+$_.Exception.Message) 'WARN'}
 }
 Sync-ModGameFiles

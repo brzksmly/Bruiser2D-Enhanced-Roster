@@ -237,7 +237,7 @@ try{
     Show-Page 'Welcome To Tae''s Enhanced Roster'
     $localRoot=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
     if(Test-Path -LiteralPath (Join-Path $localRoot 'data.win') -PathType Leaf){
-        try{Assert-ModFolderMigration $localRoot;Move-ModOldBackup $localRoot;Repair-ModGameEdits $localRoot;Sync-ModPackSkin $localRoot;Initialize-ModStarterBoxersForGame $localRoot}catch{Write-ModWarning ('Startup migration or starter setup deferred: '+$_.Exception.Message)}
+        try{Assert-ModFolderMigration $localRoot;Sync-ModMenuVersion $localRoot;Move-ModOldBackup $localRoot;Repair-ModGameEdits $localRoot;Sync-ModPackSkin $localRoot;Initialize-ModStarterBoxersForGame $localRoot}catch{Write-ModWarning ('Startup migration or starter setup deferred: '+$_.Exception.Message)}
     }
     Show-Note '116 existing fighter name labels updated to real-boxer counterparts.'
     Show-Note '60 initial custom presets plus Jake Paul (Created) and Kimbo Slice (Created) in CustomBoxers.'

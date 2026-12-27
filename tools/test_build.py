@@ -224,6 +224,11 @@ class ReleaseBuildTests(unittest.TestCase):
         self.assertIn("v"+self.version, readme.decode("utf-8-sig").splitlines()[0])
         self.assertIn("v"+self.version,(ROOT / "README.md").read_text().splitlines()[2])
         self.assertIn("v"+self.version,read("Changelog.txt").splitlines()[2])
+        for name in ["Advanced Guide.txt","Release Checks.txt"]:
+            self.assertIn("v"+self.version,read(name).splitlines()[0])
+        # The game's own menu must show this version too.
+        self.assertIn("Test-MenuVersion.ps1", read("Test-Release.ps1"))
+        self.assertIn("    Sync-ModMenuVersion $GameRoot\n", read("GameControl.ps1").replace("\r\n","\n"))
         self.assertIn("**/starter-boxers-v1.flag",(ROOT / ".gitignore").read_text())
 
     def test_stable_archive(self):

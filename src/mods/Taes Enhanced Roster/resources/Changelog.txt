@@ -1,5 +1,10 @@
 ﻿TAE'S ENHANCED ROSTER - CHANGELOG
 
+v0.7.5 | Version number in the game
+- Fixed the game's main menu showing an old mod version after a launcher
+  update. The launcher now keeps it current when it opens and before it
+  starts the game.
+
 v0.7.4 | One Holiday Pack button
 - The Holiday Pack has one button. It says Install Pack, Update Pack or
   Remove Pack, whichever fits your game.

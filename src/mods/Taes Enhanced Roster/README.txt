@@ -1,4 +1,4 @@
-﻿TAE'S ENHANCED ROSTER | v0.7.4
+﻿TAE'S ENHANCED ROSTER | v0.7.5
 Release candidate - unofficial Windows / Steam mod by Tae
 
 Create the boxing roster you want to play. Tae's Enhanced Roster combines
@@ -9,12 +9,12 @@ favorites, and bring them into Quick Play without editing JSON by hand.
 
 UPGRADING FROM AN OLDER VERSION
 -------------------------------
-If you are running v0.6.2, select Check for Updates. Once v0.7.4 is
+If you are running v0.6.2, select Check for Updates. Once v0.7.5 is
 published, the launcher can offer the verified update. If you installed
 v0.6.0 or earlier, or v0.6.1 with the original update-check bug, install
-v0.7.4 manually once. Repaired v0.6.1 builds can also offer updates.
+v0.7.5 manually once. Repaired v0.6.1 builds can also offer updates.
 Close Bruisers and ALL mod launchers. Back up your existing mod folders
-and important saves separately. Extract the entire v0.7.4 player ZIP
+and important saves separately. Extract the entire v0.7.5 player ZIP
 beside data.win, allowing the supplied launcher files to replace the old
 ones in mods\Taes Enhanced Roster. There is NO need to delete or rename
 mods\TaeRosterMod yourself.
