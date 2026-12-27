@@ -1,6 +1,6 @@
 # Tae's Enhanced Roster
 
-**v0.7.4 · Bruisers 2D Boxing · Windows / Steam**
+**v0.7.5 · Bruisers 2D Boxing · Windows / Steam**
 
 An unofficial fan-made enhancement by Tae. Create a personalized boxing roster, add custom fighters, and manage optional career improvements through one integrated launcher.
 
@@ -24,7 +24,7 @@ Download the named **Bruiser_Enhanced_Roster_vX.Y.Z.zip** release asset from thi
 
 1. Close Bruisers and the launcher.
 2. In Steam, select **Bruisers 2D Boxing → Manage → Browse local files**.
-3. If using v0.6.2, use Check for Updates once v0.7.4 is published. Manually install v0.7.4 if using v0.6.0 or earlier, or if your original v0.6.1 launcher shows Check Failed. A repaired v0.6.1 launcher can offer the new version directly. Back up both mod folders and important saves separately; leave the old `mods\TaeRosterMod` where it is. The new launcher will migrate missing data and archive the complete original folder after verification.
+3. If using v0.6.2, use Check for Updates once v0.7.5 is published. Manually install v0.7.5 if using v0.6.0 or earlier, or if your original v0.6.1 launcher shows Check Failed. A repaired v0.6.1 launcher can offer the new version directly. Back up both mod folders and important saves separately; leave the old `mods\TaeRosterMod` where it is. The new launcher will migrate missing data and archive the complete original folder after verification.
 4. Extract the player ZIP into the game installation beside `data.win`.
 5. Open `mods\Taes Enhanced Roster\Enhanced Roster.bat`.
 6. Choose **Roster → Enhanced Roster → Install / Update**. Follow the prompts. For your own boxers, use **Create Boxer**; saving a profile does not automatically change the active roster.
@@ -46,8 +46,8 @@ The legacy-folder migration copies and verifies missing data before archiving th
 To verify an asset before installing in Windows PowerShell:
 
 ```powershell
-(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v0.7.4.zip" -Algorithm SHA256).Hash
-Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v0.7.4.zip.sha256"
+(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v0.7.5.zip" -Algorithm SHA256).Hash
+Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v0.7.5.zip.sha256"
 ```
 
 Compare the 64-character SHA-256 value (case does not matter), using the actual downloaded version's filename. The checksum detects unexpected changes or download corruption; it is not an independent signature. Only download releases from Tae's verified, owner-controlled repository.
