@@ -12,7 +12,8 @@ foreach($file in @(Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object
 Assert-GuiTest ((ConvertTo-ModWindowsArg 'C:\My Games\Bruisers') -ceq '"C:\My Games\Bruisers"') 'Space-containing argument was not quoted.'
 Assert-GuiTest ((ConvertTo-ModWindowsArg 'C:\My Games\') -ceq '"C:\My Games\\"') 'Trailing backslash escaping failed.'
 Assert-GuiTest ((ConvertTo-ModWindowsArg 'A"B') -ceq '"A\"B"') 'Quote escaping failed.'
-# Build only synthetic dialog data (not a running launcher session).
+# Build only synthetic question data (not a running launcher session).
+Add-Type -AssemblyName System.Windows.Forms;Add-Type -AssemblyName System.Drawing
 . (Join-Path $PSScriptRoot 'GuiDialogs.ps1')
 function Write-ModLog {param($Message,$Level)}
 Set-ModGuiPage 'Synthetic confirmation'
@@ -56,6 +57,42 @@ try{
     $env:TAE_ROSTER_ASK=$oldAsk;$env:TAE_ROSTER_ASK_PID=$oldPid
     if(Test-Path -LiteralPath $askDir){Remove-Item -LiteralPath $askDir -Recurse -Force}
 }
+# The question panel itself, on a small stand-in window that is never shown.
+. (Join-Path $PSScriptRoot 'GuiTheme.ps1')
+$form=New-Object System.Windows.Forms.Form;$form.ClientSize=[System.Drawing.Size]::new(1180,760)
+$timer=$null
+try{
+    function Add-ModLockedText($Button){}
+    $script:guiSessionCard=New-Object System.Windows.Forms.Panel;$script:guiSessionCard.SetBounds(738,321,422,361)
+    $script:guiInlineHost=New-Object System.Windows.Forms.Panel;$script:guiInlineHost.SetBounds(392,171,768,513)
+    $script:guiLogBox=New-ModGuiTextArea 'Example activity';$script:guiActivityLabel=New-ModGuiLabel 'Ready';$script:guiActivePage='Cheats';$script:guiJob=$null
+    foreach($control in @($script:guiSessionCard,$script:guiInlineHost)){$form.Controls.Add($control)}
+    [void]$form.Handle
+    . (Join-Path $PSScriptRoot 'LauncherAsk.ps1')
+    Assert-GuiTest ($null -ne ('TaeAskFilter' -as [type])) 'The question focus helper did not compile on this Windows PowerShell.'
+    foreach($case in @(@('Yes',$true),@('No',$false))){
+        $script:wanted=$case[0];$timer=New-Object System.Windows.Forms.Timer;$timer.Interval=50
+        $timer.Add_Tick({$button=@($script:guiAskButtons | Where-Object {$_.Text -ceq $script:wanted});if($null -ne $script:guiAsk -and $button.Count -eq 1){Submit-ModAsk ([string]$button[0].Tag)}})
+        $timer.Start();$answer=Confirm-ModAsk 'Set the money to $0?' 'Cheats';$timer.Stop();$timer.Dispose()
+        Assert-GuiTest ($answer -eq $case[1] -and $null -eq $script:guiAsk -and $null -eq $script:guiAskFilter) ('The question panel returned the wrong answer for '+$case[0])
+    }
+    $reply=Join-Path $script:guiAskDir 'answer-test.txt'
+    foreach($case in @(@('List',1,'#pick','b'),@('Batch',0,'#checked','1,2'))){
+        $rows=@([pscustomobject]@{key='a';label='First';help='Help a'},[pscustomobject]@{key='b';label='Second';help='Help b'})
+        [IO.File]::WriteAllText((Join-Path $script:guiAskDir 'ask-test.json'),(ConvertTo-Json -Depth 5 -InputObject ([pscustomobject]@{kind=$case[0];page='Example';prompt='Pick';notes='Notes';default='0';rows=$rows;action='Add';max=2;all=$true;reply=$reply})))
+        $script:guiJob=[pscustomobject]@{};$script:guiActivePage='Custom';Sync-ModAsk
+        Assert-GuiTest ($null -ne $script:guiAsk -and $script:guiAskPanel.Width -gt 700) 'A question from an action was not shown over the editor.'
+        if($case[0] -eq 'List'){$script:guiAskList.SelectedIndex=$case[1];Assert-GuiTest ($script:guiAskHelp.Text -ceq 'Help b' -and $script:guiAskButtons[0].Enabled) 'The list did not react to a choice.'}
+        else{Submit-ModAsk '#checked';Assert-GuiTest ($null -ne $script:guiAsk) 'An empty checklist was accepted.';Submit-ModAsk '#all'}
+        Submit-ModAsk $case[2]
+        Assert-GuiTest ([IO.File]::ReadAllText($reply) -ceq $case[3]) ('The answer to a '+$case[0]+' question was wrong.')
+        [IO.File]::Delete($reply)
+    }
+    $script:guiJob=$null;Show-ModNotice 'Example message' 'Example'
+    Assert-GuiTest ($script:guiAsk.kind -eq 'Notice' -and $null -eq $script:guiAskFilter) 'A message blocked the launcher.'
+    Submit-ModAsk 'OK';Remove-ModAskFolder
+    Assert-GuiTest (!(Test-Path -LiteralPath $script:guiAskDir)) 'The question folder was left behind.'
+}finally{$form.Dispose();Remove-Item Env:\TAE_ROSTER_ASK,Env:\TAE_ROSTER_ASK_PID -ErrorAction SilentlyContinue}
 if($TestInline){
     # Synthetic, no-game fixture. The private module must mount and return
     # without opening a top-level Form, launching a child process, or exiting.
