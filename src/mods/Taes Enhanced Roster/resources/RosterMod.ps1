@@ -11,6 +11,8 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'ExperimentalReload.ps1')
 . (Join-Path $PSScriptRoot 'GameBackup.ps1')
 . (Join-Path $PSScriptRoot 'HolidayCore.ps1')
+. (Join-Path $PSScriptRoot 'CheatCore.ps1')
+. (Join-Path $PSScriptRoot 'CareerTools.ps1')
 function Hash([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpperInvariant() }
 function ChooseGame {
     if($InstallRoot){
@@ -190,25 +192,43 @@ function Remove-ModHolidayBoxers([string]$GameRoot,[string]$BackupDir){
     }
     Write-ModLog "Holiday Pack: $count saved boxer(s) removed."
 }
+# A career boxer that uses Santa's or The Grinch's look can go back to its own name and look.
+function Reset-ModHolidayCareers([string]$GameRoot){
+    foreach($entry in @(Get-ModSpecialCareers $GameRoot)){
+        try{
+            Show-Note "$($entry.name) in $($entry.slot) was imported from $($entry.own). The holiday look goes away with the pack."
+            $answer=Read-Choice "Bring back the name and look of $($entry.own)? (Y/N, Enter = Y)" @('Y','N') 'Y'
+            if($answer -eq 'Y'){Show-OK (Reset-ModSpecialCareer $GameRoot $entry)}else{Show-Note "$($entry.name) keeps the name."}
+        }catch{Write-ModWarning ('Career look: '+$_.Exception.Message)}
+    }
+}
 function Install-ModHolidayPack([string]$GameRoot,[string]$WorkDir,[string]$BackupDir,[string]$Path,[string]$Current,$Known){
     if($Current -ceq $Known.holidayPatchedSHA256){Show-OK 'The Holiday Pack is already in data.win.'}
     else{
-        $state=Get-ModPackState $Current 'Off' $Known
+        $state=Get-ModPackState $Current $Known
         if($state -eq 'NoRoster'){throw 'Enhanced Roster is not installed. Open the Roster tab, select Install / Update, then install the pack.'}
         if($state -eq 'OldRoster'){throw 'Your Enhanced Roster is an older version. Open the Roster tab, select Install / Update, then install the pack.'}
         if($state -eq 'BrokenPack'){throw 'This is the first Holiday Pack build, which stops the game. Select Remove Pack, then install the pack again.'}
-        if($state -ne 'Ready'){throw 'This game version is not supported by the Holiday Pack yet. Nothing was changed.'}
-        if(!(Save-ModOriginalBackup $GameRoot $Known.originalSHA256)){throw 'The original game backup is missing. In Steam use Verify integrity of game files, install the Enhanced Roster again, then install the pack.'}
-        Assert-ModPackDiskSpace $Path $Known.holidaySize
-        Show-Note 'Adding the Holiday Pack to data.win. This can take a minute.'
+        if($state -notin @('Ready','OldPack')){throw 'This game version is not supported by the Holiday Pack yet. Nothing was changed.'}
+        $clean=Save-ModOriginalBackup $GameRoot $Known.originalSHA256
+        if(!$clean){throw 'The original game backup is missing. In Steam use Verify integrity of game files, install the Enhanced Roster again, then install the pack.'}
+        $update=($state -eq 'OldPack');$need=[long]$Known.holidaySize;if($update){$need+=$Known.size}
+        Assert-ModPackDiskSpace $Path $need
+        if($update){Show-Note 'Updating the Holiday Pack in data.win. This can take a minute.'}
+        else{Show-Note 'Adding the Holiday Pack to data.win. This can take a minute.'}
         if(!('TaeHolidayPatch' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'HolidayPatch.cs')}
-        $tmp=Join-Path $WorkDir ('work-'+[Guid]::NewGuid().ToString('N')+'.win')
+        $tmp=Join-Path $WorkDir ('work-'+[Guid]::NewGuid().ToString('N')+'.win');$roster=$Path;$base=''
         try{
-            [TaeHolidayPatch]::Apply($Path,(Join-Path $PSScriptRoot 'HolidayPack.txt'),$tmp,$Known.patchedSHA256,$Known.holidayPatchedSHA256)
+            if($update){
+                # An older pack is never edited. The roster version is made again from the clean backup.
+                $base=Join-Path $WorkDir ('work-'+[Guid]::NewGuid().ToString('N')+'.win')
+                [IO.File]::Copy($clean,$base,$false);WritePatches $base @($Known.patches);$roster=$base
+            }
+            [TaeHolidayPatch]::Apply($roster,(Join-Path $PSScriptRoot 'HolidayPack.txt'),$tmp,$Known.patchedSHA256,$Known.holidayPatchedSHA256)
             Assert-CustomGameClosed $GameRoot
             ReplaceVerified $tmp $Path $Current $Known.holidayPatchedSHA256 $BackupDir
-        }finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force}}
-        Show-OK 'Holiday Pack added to data.win.'
+        }finally{foreach($file in @($tmp,$base)){if($file -and (Test-Path -LiteralPath $file)){Remove-Item -LiteralPath $file -Force}}}
+        if($update){Show-OK 'Holiday Pack updated.'}else{Show-OK 'Holiday Pack added to data.win.'}
     }
     try{Add-ModHolidayBoxers $GameRoot $BackupDir}
     catch{Write-ModWarning ('The looks are installed, but the boxers could not be added: '+$_.Exception.Message)}
@@ -216,9 +236,10 @@ function Install-ModHolidayPack([string]$GameRoot,[string]$WorkDir,[string]$Back
     Show-OK 'Holiday Pack ready. Find Santa Claus and The Grinch in Quick Play > Custom.'
 }
 function Remove-ModHolidayPack([string]$GameRoot,[string]$WorkDir,[string]$BackupDir,[string]$Path,[string]$Current,$Known){
-    if($Current -cne $Known.holidayPatchedSHA256 -and $Current -cne $Known.holidayBrokenSHA256){
+    if($Current -notin (@($Known.holidayPatchedSHA256,$Known.holidayBrokenSHA256)+@($Known.holidayPreviousSHA256))){
         # Steam already took the looks out. Clear what the pack left behind.
         if(Test-ModPackInGame $GameRoot){throw 'data.win was changed by something else. Nothing was removed.'}
+        Reset-ModHolidayCareers $GameRoot
         Set-ModPackSkin $GameRoot $false
         Remove-ModHolidayBoxers $GameRoot $BackupDir
         Show-OK 'Santa Claus and The Grinch removed. The holiday looks were already gone from data.win.'
@@ -236,6 +257,7 @@ function Remove-ModHolidayPack([string]$GameRoot,[string]$WorkDir,[string]$Backu
         Assert-CustomGameClosed $GameRoot
         ReplaceVerified $tmp $Path $Current $Known.patchedSHA256 $BackupDir
     }finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Force}}
+    Reset-ModHolidayCareers $GameRoot
     Set-ModPackSkin $GameRoot $false
     Remove-ModHolidayBoxers $GameRoot $BackupDir
     Show-OK 'Holiday Pack removed, with Santa Claus and The Grinch. Your roster, careers and other boxers were kept.'
@@ -291,7 +313,7 @@ try{
         if([IO.Path]::GetFileName($path) -ine 'data.win'){throw 'Please select Bruisers data.win.'}
         $gameRoot=Split-Path -Parent $path
         $known=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'known-build.json')))
-        if((Hash $path) -notin @($known.patchedSHA256,$known.holidayPatchedSHA256)){throw 'Hot reload experiment is limited to the exact inspected enhanced build. Use option 4 otherwise.'}
+        if((Get-ModBaseGameHash $path) -notin (@($known.patchedSHA256,$known.holidayPatchedSHA256)+@($known.holidayPreviousSHA256))){throw 'Hot reload experiment is limited to the exact inspected enhanced build. Use option 4 otherwise.'}
         $running=@(Get-BruisersProcesses $gameRoot)
         if($running.Count -ne 1){throw 'Start one Bruisers game instance before choosing option 7.'}
         $gamePid=[int]$running[0].Id
@@ -336,15 +358,21 @@ try{
         }
     }
     Show-Note 'Checking the current game build...'
-    $current=Hash $path
+    # Free Punches is turned off first. Installs and restores work on the plain
+    # game file; the launcher pauses ages again after an install.
+    try{
+        Repair-ModGameEdits $gameRoot
+        if($Mode -notin @('LoadBoxers','InstallKimbo')){Clear-ModPausedAges $gameRoot}
+    }catch{if($Mode -ne 'Restore'){throw};Write-ModWarning ('Cheat edits: '+$_.Exception.Message)}
+    $current=Get-ModBaseGameHash $path
     if($Mode -eq 'LoadBoxers'){
-        $enhanced=($current -in @($known.patchedSHA256,$known.holidayPatchedSHA256) -or ($state -and $state.patchedSHA256 -eq $current -and $state.originalSHA256 -ne $current))
+        $enhanced=($current -in (@($known.patchedSHA256,$known.holidayPatchedSHA256)+@($known.holidayPreviousSHA256)) -or ($state -and $state.patchedSHA256 -eq $current -and $state.originalSHA256 -ne $current))
         if(!$enhanced){Show-Note 'The Enhanced Roster game patch is not installed or needs updating.';exit 3}
         if(Start-BoxerFolderSetup $gameRoot $backupDir $LoadReceiptPath -SyncManaged){exit 0}
         exit 2
     }
     if($Mode -eq 'InstallKimbo'){
-        $enhanced=($current -in @($known.patchedSHA256,$known.holidayPatchedSHA256) -or ($state -and $state.patchedSHA256 -eq $current -and $state.originalSHA256 -ne $current))
+        $enhanced=($current -in (@($known.patchedSHA256,$known.holidayPatchedSHA256)+@($known.holidayPreviousSHA256)) -or ($state -and $state.patchedSHA256 -eq $current -and $state.originalSHA256 -ne $current))
         if(!$enhanced){throw 'Install the Enhanced Roster mod before adding the custom Kimbo slot.'}
         if(Install-KimboCustomSlot $gameRoot $backupDir){exit 0}
         exit 2
@@ -353,7 +381,7 @@ try{
     if($Mode -eq 'RemovePack'){Remove-ModHolidayPack $gameRoot $modRoot $backupDir $path $current $known;exit 0}
     if($Mode -eq 'Restore'){
         $binaryRestored=$false
-        $knownModHashes=@($known.patchedSHA256,$known.legacyPatchedSHA256,$known.previousPatchedSHA256,$known.previousNativePatchedSHA256,$known.previousEditorPatchedSHA256,$known.holidayPatchedSHA256,$known.holidayBrokenSHA256)
+        $knownModHashes=@($known.patchedSHA256,$known.legacyPatchedSHA256,$known.previousPatchedSHA256,$known.previousNativePatchedSHA256,$known.previousEditorPatchedSHA256,$known.holidayPatchedSHA256,$known.holidayBrokenSHA256)+@($known.holidayPreviousSHA256)
         $restoreHash=$null
         if($current -eq $known.originalSHA256){$binaryRestored=$true}
         elseif($knownModHashes -contains $current){$restoreHash=$known.originalSHA256}
@@ -379,7 +407,7 @@ try{
         $rosterRestored=$false
         if($binaryRestored){$rosterRestored=Restore-SavedRoster $backupDir}
         else{Show-Note 'Saved roster reset deferred until the original game data is verified.'}
-        if($binaryRestored){try{Set-ModPackSkin $gameRoot $false;if($current -in @($known.holidayPatchedSHA256,$known.holidayBrokenSHA256)){Remove-ModHolidayBoxers $gameRoot $backupDir}}catch{Write-ModWarning ('Holiday Pack cleanup: '+$_.Exception.Message);$rosterRestored=$false}}
+        if($binaryRestored){try{Reset-ModHolidayCareers $gameRoot;Set-ModPackSkin $gameRoot $false;if($current -in (@($known.holidayPatchedSHA256,$known.holidayBrokenSHA256)+@($known.holidayPreviousSHA256))){Remove-ModHolidayBoxers $gameRoot $backupDir}}catch{Write-ModWarning ('Holiday Pack cleanup: '+$_.Exception.Message);$rosterRestored=$false}}
         Show-Note 'Career saves and unrelated settings are preserved. Recovery backups retained.'
         if($binaryRestored -and $menuRestored -and $rosterRestored){
             Show-OK 'Default game roster restore complete. Launch Bruisers to confirm its defaults.'
@@ -394,7 +422,7 @@ try{
     # For older adaptive installations, rebuild from the verified clean original
     # rather than leaving the obsolete menu key behind.
     $isAdaptiveUpgrade=$false
-    if($state -and $current -eq $state.patchedSHA256 -and !$isPrevious -and !$isPreviousNative -and !$isPreviousEditor -and $current -ne $known.patchedSHA256 -and $current -ne $known.holidayPatchedSHA256 -and $current -ne $known.legacyPatchedSHA256){
+    if($state -and $current -eq $state.patchedSHA256 -and !$isPrevious -and !$isPreviousNative -and !$isPreviousEditor -and $current -ne $known.patchedSHA256 -and $current -ne $known.holidayPatchedSHA256 -and $current -notin @($known.holidayPreviousSHA256) -and $current -ne $known.legacyPatchedSHA256){
         if($state.version -eq $script:ModVersion){
             Save-SettingsBeforeInstall $backupDir $false
             Show-InstalledRoster $false
@@ -407,7 +435,7 @@ try{
         $isAdaptiveUpgrade=$true
     }
     $isLegacy=($current -eq $known.legacyPatchedSHA256)
-    $isKnownNew=($current -in @($known.patchedSHA256,$known.holidayPatchedSHA256))
+    $isKnownNew=($current -in (@($known.patchedSHA256,$known.holidayPatchedSHA256)+@($known.holidayPreviousSHA256)))
     $isOriginal=($current -eq $known.originalSHA256)
     $originalHash=$current
     $source=$path

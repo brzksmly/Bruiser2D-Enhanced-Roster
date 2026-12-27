@@ -14,6 +14,7 @@ Remove-Item Env:\TAE_ROSTER_GUI -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'CheatCore.ps1')
 . (Join-Path $PSScriptRoot 'GameBackup.ps1')
 . (Join-Path $PSScriptRoot 'HolidayCore.ps1')
+. (Join-Path $PSScriptRoot 'CareerTools.ps1')
 . (Join-Path $PSScriptRoot 'UpdateCore.ps1')
 . (Join-Path $PSScriptRoot 'MigrationCore.ps1')
 . (Join-Path $PSScriptRoot 'StarterBoxers.ps1')
@@ -44,7 +45,7 @@ $script:guiRoot=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
 Assert-ModFolderMigration $script:guiRoot
 Initialize-ModStarterBoxersForGame $script:guiRoot
 function Sync-ModGameFiles {
-    try{Invoke-ModExclusiveAction {Move-ModOldBackup $script:guiRoot;Sync-ModPackSkin $script:guiRoot}}
+    try{Invoke-ModExclusiveAction {Move-ModOldBackup $script:guiRoot;Repair-ModGameEdits $script:guiRoot;Sync-ModPackSkin $script:guiRoot}}
     catch{Write-ModLog ('Game file check: '+$_.Exception.Message) 'WARN'}
 }
 Sync-ModGameFiles
@@ -81,10 +82,14 @@ try{
         Place-ModWidget $form $logoBox 20 13 44 44 $tl
     }
 }catch{Trace-ModGuiStartup ('Logo not available: '+$_.Exception.Message)}
-$title=New-ModGuiLabel 'Bruiser Enhanced' 14 -Bold
-$title.Font=[System.Drawing.Font]::new('Segoe UI',14,[System.Drawing.FontStyle]::Bold)
+$title=New-ModGuiLabel 'Tae''s Enhanced Roster' 14 -Bold;$title.UseMnemonic=$false
+# The largest size that fits beside the tabs.
+foreach($size in @(14,13.5,13,12.5,12)){
+    $title.Font=[System.Drawing.Font]::new('Segoe UI',$size,[System.Drawing.FontStyle]::Bold)
+    if([System.Windows.Forms.TextRenderer]::MeasureText($title.Text,$title.Font).Width -le 201){break}
+}
 $title.AutoSize=$false
-Place-ModWidget $form $title 72 18 199 37 $tl
+Place-ModWidget $form $title 72 18 202 37 $tl
 $script:guiPages=@{}
 $script:guiNavButtons=@{}
 $script:guiActivePage=''
@@ -109,6 +114,7 @@ function Switch-ModDashboardPage([string]$Name){
     }
     if($null -ne $script:guiGameCard){$script:guiGameCard.Visible=($Name -ne 'Custom')}
     if($null -ne $script:guiSessionCard){$script:guiSessionCard.Visible=($Name -ne 'Custom')}
+    if($null -ne $script:guiAskPanel){Place-ModAsk}
     if($Name -eq 'Cheats' -and $null -ne $script:guiCheatSlots){Refresh-ModCheatPanel}
     if($Name -eq 'CustomPlus' -and $null -ne $script:guiPackStatus){Update-ModPackStatus}
     if($Name -eq 'Custom' -and $null -ne $script:guiCustomGrid -and $null -eq $script:guiJob){
@@ -206,7 +212,7 @@ function Add-ModOverviewRow($Page,[int]$Y,[int]$Height,[string]$Feature,[string]
     Place-ModWidget $row $detail 181 8 480 ($Height-16) $tl
 }
 Trace-ModGuiStartup 'Creating overview, roster, custom roster and game navigation pages'
-$overview=New-ModLauncherTab 'Overview' 'Bruiser Enhanced Roster' 'An unofficial roster expansion, original fighter creator and career toolkit.'
+$overview=New-ModLauncherTab 'Overview' 'Tae''s Enhanced Roster' 'An unofficial roster expansion, original fighter creator and career toolkit.'
 $intro=New-ModGuiLabel 'Start in Roster to install the enhancement, explore Custom Roster++, or use Create Boxer to create your own boxer. Jake Paul (Created) and Kimbo Slice (Created) are editable starter profiles. Tune stats and appearance, save and import them into Quick Play. Optional career tools and cheats are separate.' 10
 $intro.AutoSize=$false;$intro.UseMnemonic=$false
 Place-ModWidget $overview $intro 0 78 674 103 $tl
@@ -219,11 +225,11 @@ $descHeader=New-ModGuiLabel 'What You Can Do' 10 -Bold;$descHeader.AutoSize=$fal
 Place-ModWidget $overview $descHeader 181 234 480 22 $tl
 Add-ModOverviewRow $overview 260 92 'Enhanced Roster' '116 existing fighter name labels updated; 60 bundled default custom presets including Mike Tyson, Muhammad Ali, Canelo Alvarez and Kimbo Slice. Quick Play combat stats remain unchanged.'
 Add-ModOverviewRow $overview 358 102 'Career Mode' '89 ranked conversions (50 professional, 39 bare-knuckle) on standard ladders. Preview or shuffle 30 elite profiles, apply a compatible full roster export, or refresh an early amateur opponent. Eligible first-week pre-fight saves are supported.'
-Add-ModOverviewRow $overview 466 102 'Custom Roster++' 'Special fighters with looks the boxer editor can''t make. First up: Santa vs. The Grinch in the Holiday Pack. More custom boxers and public figures are on the way. Needs Enhanced Roster. Remove a pack at any time.'
+Add-ModOverviewRow $overview 466 102 'Custom Roster++' 'Special fighters with looks the boxer editor can''t make. First up: Santa vs. The Grinch in the Holiday Pack. Import Look to Career gives your career boxer the look of any boxer you created. More custom boxers and public figures are on the way.'
 Add-ModOverviewRow $overview 574 101 'Create Boxer' 'Create your own boxers from scratch, edit or duplicate profiles, and tune six skills (0-25), boxing IQ, physique, style, personality and gear. Save directly to CustomBoxers from either the GUI or Legacy CMD creator.'
 Add-ModOverviewRow $overview 681 88 'Folder Import' 'Makes Custom match your CustomBoxers folder: adds new profiles, applies approved edits and deletes boxers that are not in the folder. The built-in 60 stay. Update Folder leaves Bruisers closed; Update & Start restarts it.'
 Add-ModOverviewRow $overview 775 86 'Game & Tools' 'Start or safely restart Bruisers through Steam, request normal closure, repair exported roster names, access CustomBoxers and review session activity. Legacy CMD remains available as an optional fallback.'
-Add-ModOverviewRow $overview 867 82 'Cheats' 'Optional career cash and skill-point bonuses, plus experimental free punches. Close the game to apply or restore; recovery copies are kept.'
+Add-ModOverviewRow $overview 867 82 'Cheats' 'Optional career money, skill points, age pause, healing, career backup and a rematch of your last fight. Close the game to make changes; recovery copies are kept.'
 $overview.AutoScrollMinSize=[System.Drawing.Size]::new(0,959)
 
 $roster=New-ModLauncherTab 'Roster' 'Roster & Career Manager' 'Install the enhanced game roster and configure optional career opponents.'
@@ -310,6 +316,7 @@ $script:guiInlinePlaceholder.AutoSize=$false;$script:guiInlinePlaceholder.Dock='
 $script:guiInlinePlaceholder.TextAlign=[System.Drawing.ContentAlignment]::MiddleCenter
 $script:guiInlineHost.Controls.Add($script:guiInlinePlaceholder)
 
+. (Join-Path $PSScriptRoot 'CheatsTab.ps1')
 . (Join-Path $PSScriptRoot 'HolidayTab.ps1')
 $tools=New-ModLauncherTab 'Tools' 'Game & Tools' 'Control Bruisers, repair exports, or review the session activity.'
 Add-ModActionCard $tools '5' 'Start / Restart Bruisers' "Launch via Steam, or request a normal close before restarting.`nAttempts windowed startup when the game's settings allow." -Primary
@@ -319,7 +326,7 @@ $guideButton=New-ModGuiButton 'Open Release Guide';$guideButton.AutoSize=$false
 Place-ModWidget $tools $guideButton 0 322 674 42 $tl
 $guideButton.Add_Click({
     try{Start-Process -FilePath 'notepad.exe' -ArgumentList ('"'+(Join-Path $script:ModRoot 'README.txt')+'"') -ErrorAction Stop}
-    catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Open README.txt beside Enhanced Roster.bat.','Release Guide','OK','Information')}
+    catch{Show-ModNotice 'Open README.txt beside Enhanced Roster.bat.' 'Release Guide'}
 })
 $updateHeader=New-ModGuiLabel 'Launcher Updates' 11 -Bold;$updateHeader.AutoSize=$false
 Place-ModWidget $tools $updateHeader 0 377 674 28 $tl
@@ -342,13 +349,13 @@ $autoUpdate.Add_CheckedChanged({
     try{
         if($sender.Checked){if(Test-Path -LiteralPath $script:guiUpdateDisabledFlag -PathType Leaf){Remove-Item -LiteralPath $script:guiUpdateDisabledFlag -Force -ErrorAction Stop}}
         else{[IO.File]::WriteAllText($script:guiUpdateDisabledFlag,'Automatic update checking disabled.')}
-    }catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Could not save the update preference. Check folder permissions.','Launcher Updates','OK','Warning')}
+    }catch{Show-ModNotice 'Could not save the update preference. Check folder permissions.' 'Launcher Updates'}
 })
 $script:guiUpdateCheck.Add_Click({Start-ModUpdateCheck})
 $script:guiUpdateOpen.Add_Click({
     if($script:guiUpdateReleaseUrl -cmatch '^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+$'){
         try{Start-Process -FilePath $script:guiUpdateReleaseUrl -ErrorAction Stop}
-        catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Could not open the default browser. Open the repository Releases page manually.','Launcher Updates','OK','Warning')}
+        catch{Show-ModNotice 'Could not open the default browser. Open the repository Releases page manually.' 'Launcher Updates'}
     }
 })
 $autoInstall=New-Object System.Windows.Forms.CheckBox;$autoInstall.Text='Automatically install newer releases on startup when safe';$autoInstall.ForeColor=$script:ModGuiInk
@@ -359,141 +366,9 @@ $autoInstall.Add_CheckedChanged({
     try{
         if($sender.Checked){[IO.File]::WriteAllText($script:guiUpdateAutoFlag,'Automatic launcher updates enabled.')}
         elseif(Test-Path -LiteralPath $script:guiUpdateAutoFlag -PathType Leaf){Remove-Item -LiteralPath $script:guiUpdateAutoFlag -Force -ErrorAction Stop}
-    }catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Could not save automatic installation preference.','Launcher Updates','OK','Warning')}
+    }catch{Show-ModNotice 'Could not save automatic installation preference.' 'Launcher Updates'}
 })
 $tools.AutoScrollMinSize=[System.Drawing.Size]::new(0,590)
-# Cheats are isolated from roster edits and run in the existing background worker.
-$cheats=New-ModLauncherTab 'Cheats' 'Cheats' 'Optional single-player bonuses. Save and close Bruisers before making changes.'
-$slotLabel=New-ModGuiLabel 'Career Save' 11 -Bold;$slotLabel.AutoSize=$false
-Place-ModWidget $cheats $slotLabel 0 82 136 29 $tl
-$script:guiCheatSlots=New-Object System.Windows.Forms.ComboBox
-$script:guiCheatSlots.DropDownStyle='DropDownList'
-Set-ModGuiInputTheme $script:guiCheatSlots
-Place-ModWidget $cheats $script:guiCheatSlots 145 81 380 32 $tl
-$cheatRefresh=New-ModGuiButton 'Refresh';$cheatRefresh.AutoSize=$false
-Place-ModWidget $cheats $cheatRefresh 538 77 136 38 $tl
-[void]$script:guiActionButtons.Add($cheatRefresh)
-$script:guiCheatReadout=New-ModGuiLabel 'Select an existing career slot.' 10 -Muted
-$script:guiCheatReadout.AutoSize=$false
-Place-ModWidget $cheats $script:guiCheatReadout 0 123 674 44 $tl
-$script:guiCheatButtons=@{}
-function Add-ModCheatCard([int]$Y,[string]$Prefix,[string]$Title,[string]$Detail,[switch]$Experimental){
-    $card=New-Object System.Windows.Forms.Panel
-    $card.BackColor=$script:ModGuiSurface;$card.BorderStyle='FixedSingle'
-    Place-ModWidget $cheats $card 0 $Y 674 130 $tl
-    $titleLabel=New-ModGuiLabel $Title 12 -Bold;$titleLabel.AutoSize=$false
-    Place-ModWidget $card $titleLabel 12 7 460 26 $tl
-    if($Experimental){
-        $warning=New-ModGuiLabel 'Experimental' 10 -Bold;$warning.ForeColor=[System.Drawing.Color]::FromArgb(244,99,103)
-        Place-ModWidget $card $warning 528 9 130 24 $tl
-    }
-    $detailLabel=New-ModGuiLabel $Detail 9 -Muted;$detailLabel.AutoSize=$false;$detailLabel.UseMnemonic=$false
-    Place-ModWidget $card $detailLabel 12 37 649 43 $tl
-    $enable=New-ModGuiButton 'Enable' -Primary;$enable.AutoSize=$false;$enable.Tag=$Prefix+'On'
-    $disable=New-ModGuiButton 'Disable / Restore';$disable.AutoSize=$false;$disable.Tag=$Prefix+'Off'
-    Place-ModWidget $card $enable 12 85 144 36 $tl
-    Place-ModWidget $card $disable 165 85 192 36 $tl
-    foreach($b in @($enable,$disable)){
-        $script:guiCheatButtons[$b.Tag]=$b
-        [void]$script:guiActionButtons.Add($b)
-        $b.Add_Click({param($sender,$e);Start-ModCheatAction ([string]$sender.Tag)})
-    }
-    if(!$Experimental){
-        $keep=New-ModGuiButton 'Keep Current Progress';$keep.AutoSize=$false;$keep.Tag=$Prefix+'Keep'
-        Place-ModWidget $card $keep 366 85 294 36 $tl
-        $script:guiCheatButtons[$keep.Tag]=$keep;[void]$script:guiActionButtons.Add($keep)
-        $keep.Add_Click({param($sender,$e);Start-ModCheatAction ([string]$sender.Tag)})
-    }else{
-        $script:guiStaminaStatus=New-ModGuiLabel 'Checking patch...' 10 -Bold;$script:guiStaminaStatus.AutoSize=$false
-        Place-ModWidget $card $script:guiStaminaStatus 370 91 282 28 $tl
-    }
-}
-Add-ModCheatCard 171 'cash' 'Career Money - $100 Million' 'Raises the selected career balance to at least $100,000,000. Apply again after clearing the receipt. Disable restores the previous amount only if it has not changed.'
-Add-ModCheatCard 309 'skill' 'Career Training - 100 Skill Points' 'Raises available skill points to at least 100; spend them normally in Career. Restore only before the points change, or keep the current progress.'
-Add-ModCheatCard 447 'stamina' 'Free Punches / Stamina' 'Experimental: sets the player punch-stamina multiplier to zero on the inspected build. Movement, damage and long-term stamina may still drain. Disable before roster install, import or hot reload.' -Experimental
-$cheats.AutoScrollMinSize=[System.Drawing.Size]::new(0,590)
-function Set-ModCheatReadoutFailure([string]$Message){
-    $script:guiCheatReadout.Text='Cheats could not be refreshed. Check session activity and select Refresh.'
-    foreach($button in $script:guiCheatButtons.Values){$button.Enabled=$false}
-    if($script:guiStaminaStatus){$script:guiStaminaStatus.Text='Patch: Unavailable'}
-    Write-ModLog ('Cheats refresh stopped: '+$Message) 'WARN'
-}
-function Refresh-ModCheatPanel {
-    if($null -ne $script:guiJob -or $script:guiRefreshingCheats){return}
-    $old=[string]$script:guiCheatSlots.SelectedItem
-    $script:guiRefreshingCheats=$true
-    $script:guiCheatSlots.BeginUpdate()
-    try{
-        $script:guiCheatSlots.Items.Clear()
-        foreach($slot in @(Get-ModCareerCheatSlots)){[void]$script:guiCheatSlots.Items.Add($slot.Name)}
-        if($script:guiCheatSlots.Items.Contains($old)){$script:guiCheatSlots.SelectedItem=$old}
-        elseif($script:guiCheatSlots.Items.Count -gt 0){$script:guiCheatSlots.SelectedIndex=0}
-    }catch{
-        Set-ModCheatReadoutFailure $_.Exception.Message
-        return
-    }finally{
-        $script:guiCheatSlots.EndUpdate()
-        $script:guiRefreshingCheats=$false
-    }
-    Update-ModCheatReadout
-}
-function Update-ModCheatReadout {
-    if($script:guiRefreshingCheats){return}
-    try{
-        $slot=[string]$script:guiCheatSlots.SelectedItem
-        $script:guiCheatReadout.Text='No valid career slot found. Create a career in Bruisers first.'
-        $hasSlot=$false
-        if($slot){
-            try{
-                $file=@(Get-ModCareerCheatSlots | Where-Object {$_.Name -ceq $slot})
-                if($file.Count -eq 1){
-                    $raw=[IO.File]::ReadAllText($file[0].FullName)
-                    $cash=Get-ModCheatScalar $raw 'cash';$points=Get-ModCheatScalar $raw 'skillPoints'
-                    $script:guiCheatReadout.Text=('Current cash: $'+$cash.Value.ToString('N0')+'   |   Available skill points: '+$points.Value.ToString('N0'))
-                    $hasSlot=$true
-                }
-            }catch{$script:guiCheatReadout.Text='Career slot could not be validated.';Write-ModLog ('Career slot preview: '+$_.Exception.Message) 'WARN'}
-        }
-        $state=Get-ModStaminaPatchState (Join-Path $script:guiRoot 'data.win')
-        if($script:guiStaminaStatus){$script:guiStaminaStatus.Text='Patch: '+$state}
-        $dir=Get-ModCheatBackupDir $script:guiRoot
-        $canChange=($script:guiGameState -eq 'Closed' -and $null -eq $script:guiJob)
-        if(!$canChange){$script:guiCheatReadout.Text+='  |  Close Bruisers to change cheats.'}
-        foreach($prefix in @('cash','skill')){
-            $field=if($prefix -eq 'cash'){'cash'}else{'skillPoints'}
-            $receipt=$false
-            if($hasSlot){$receipt=Test-Path -LiteralPath (Get-ModCheatReceiptPath $dir $slot $field) -PathType Leaf}
-            $script:guiCheatButtons[$prefix+'On'].Enabled=($hasSlot -and !$receipt -and $canChange)
-            $script:guiCheatButtons[$prefix+'Off'].Enabled=($hasSlot -and $receipt -and $canChange)
-            $script:guiCheatButtons[$prefix+'Keep'].Enabled=($hasSlot -and $receipt -and $canChange)
-        }
-        $script:guiCheatButtons['staminaOn'].Enabled=($state -eq 'Off' -and $canChange)
-        $script:guiCheatButtons['staminaOff'].Enabled=($state -eq 'On' -and $canChange)
-    }catch{Set-ModCheatReadoutFailure $_.Exception.Message}
-}
-function Start-ModCheatAction([string]$Action){
-    if($null -ne $script:guiJob -or $script:guiMountingEditor){return}
-    try{
-        Assert-ModCheatClosed $script:guiRoot
-        $slot=[string]$script:guiCheatSlots.SelectedItem
-        if($Action -notlike 'stamina*' -and !$slot){throw 'Select a valid career save.'}
-        $message=if($Action -like '*Keep'){'Keep the current value and clear the restoration receipt? The save backup remains available.'}elseif($Action -like 'stamina*'){'Change game data for Free Punches (Experimental)? The game must remain closed. Disable before installing or syncing roster files.'}elseif($Action -like '*Off'){'Restore the previous value if it has not changed since enabling the cheat?'}else{'Apply this cheat to '+$slot+'? A recovery copy will be saved first.'}
-        if([System.Windows.Forms.MessageBox]::Show($form,$message,'Bruiser Enhanced - Cheats','YesNo','Question') -ne 'Yes'){return}
-        $script:guiJobKey='cheat';$script:guiJobLabel='Cheat: '+$Action
-        $script:guiActivityLabel.Text='Applying cheat. Keep Bruisers closed.'
-        $argsToPass=@('-GameRoot',$script:guiRoot,'-Action',$Action)
-        if($slot){$argsToPass+=@('-Slot',$slot)}
-        $script:guiJob=Start-ModHiddenScript (Join-Path $PSScriptRoot 'Cheats.ps1') $argsToPass
-        Set-ModDashboardBusy $true
-    }catch{
-        Write-ModLog ('Cheat request stopped: '+$_.Exception.Message) 'WARN'
-        [void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Cheats','OK','Warning')
-        if($null -eq $script:guiJob){Set-ModDashboardBusy $false}
-    }
-}
-$script:guiCheatSlots.Add_SelectedIndexChanged({if(!$script:guiRefreshingCheats){Update-ModCheatReadout}})
-$cheatRefresh.Add_Click({Refresh-ModCheatPanel})
-
 Switch-ModDashboardPage 'Overview'
 
 Trace-ModGuiStartup 'Creating game information and session activity'
@@ -536,6 +411,7 @@ $openLog=New-ModGuiButton 'Open Log';$openLog.AutoSize=$false
 $copyLog=New-ModGuiButton 'Copy Activity';$copyLog.AutoSize=$false
 Place-ModWidget $sessionCard $openLog 12 309 115 37 $bl
 Place-ModWidget $sessionCard $copyLog 135 309 132 37 $bl
+. (Join-Path $PSScriptRoot 'LauncherAsk.ps1')
 
 # Persistent action bar, visually separate from the settings content.
 $footer=New-Object System.Windows.Forms.Panel;$footer.BackColor=$script:ModGuiSurface
@@ -572,7 +448,7 @@ Place-ModWidget $footer $redditButton 887 13 139 39 $tr
 $script:guiToolTip.SetToolTip($redditButton,'Reach out to Tae on Reddit: u/Tashawn')
 $redditButton.Add_Click({
     try{Start-Process 'https://www.reddit.com/user/Tashawn/' -ErrorAction Stop}
-    catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Could not open the browser. Visit https://www.reddit.com/user/Tashawn/.','Contact on Reddit','OK','Information')}
+    catch{Show-ModNotice 'Could not open the browser. Visit https://www.reddit.com/user/Tashawn/.' 'Contact on Reddit'}
 })
 # Original compact X glyph drawn into a small bitmap; no remote image dependency.
 $xButton=New-ModGuiButton '@Tashawn';$xButton.AutoSize=$false
@@ -597,7 +473,7 @@ Place-ModWidget $footer $xButton 735 13 147 39 $tr
 $script:guiToolTip.SetToolTip($xButton,'Reach out to Tae on X: @Tashawn')
 $xButton.Add_Click({
     try{Start-Process 'https://x.com/Tashawn' -ErrorAction Stop}
-    catch{[void][System.Windows.Forms.MessageBox]::Show($form,'Could not open the browser. Visit https://x.com/Tashawn.','Contact on X','OK','Information')}
+    catch{Show-ModNotice 'Could not open the browser. Visit https://x.com/Tashawn.' 'Contact on X'}
 })
 $close=New-ModGuiButton 'Exit';$close.AutoSize=$false;$close.MinimumSize=[System.Drawing.Size]::new(80,36)
 Place-ModWidget $footer $close 1040 13 119 39 $tr
@@ -705,7 +581,7 @@ function Sync-ModUpdateCheck {
 }
 function Set-ModUpdateDeferred([string]$State,[string]$Message,[bool]$Automatic){
     Set-ModUpdateFooter $State $Message
-    if(!$Automatic){[void][System.Windows.Forms.MessageBox]::Show($form,$Message,'Launcher Updates','OK','Information')}
+    if(!$Automatic){Show-ModNotice $Message 'Launcher Updates'}
 }
 function Start-ModUpdateInstall([switch]$Automatic){
     if($script:guiInstallingUpdate -or !$script:guiUpdateVersion -or $null -ne $script:guiUpdateJob){return}
@@ -730,8 +606,7 @@ function Start-ModUpdateInstall([switch]$Automatic){
         if(Test-Path -LiteralPath (Join-Path $script:ModRoot 'update-transaction.json')){throw 'Recover the interrupted update first.'}
         [void](ConvertTo-ModUpdateVersion $version)
         if(!$Automatic){
-            $answer=[System.Windows.Forms.MessageBox]::Show($form,("Download and install v$version from the configured GitHub repository? The launcher will close, verify the download, back up its previous files and restart. The game must stay closed."),'Install Launcher Update','YesNo','Question')
-            if($answer -ne [System.Windows.Forms.DialogResult]::Yes){return}
+            if(!(Confirm-ModAsk "Download and install v$version from the configured GitHub repository? The launcher will close, verify the download, back up its previous files and restart. The game must stay closed." 'Install Launcher Update' 'Y')){return}
         }
         # Do not re-trigger the same automatic install on a failed restart.
         [IO.File]::WriteAllText($script:guiUpdateAttempt,$version)
@@ -758,7 +633,7 @@ function Start-ModUpdateInstall([switch]$Automatic){
         $script:guiUpdateInstall.Enabled=$true
         $script:guiUpdateOpen.Enabled=[bool]$script:guiUpdateReleaseUrl
         Set-ModUpdateFooter 'InstallFailed' 'Update could not start. No launcher files were replaced.'
-        if(!$Automatic){[void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Launcher Updates','OK','Warning')}
+        if(!$Automatic){Show-ModNotice ($_.Exception.Message) 'Launcher Updates'}
         Write-ModLog ('Update could not start: '+$_.Exception.Message) 'WARN'
     }
 }
@@ -804,7 +679,7 @@ function Open-ModCustomFolder {
     try{
         if(!(Test-Path -LiteralPath $p -PathType Container)){throw 'CustomBoxers was not found. Extract the full ZIP into your game folder.'}
         Invoke-Item -LiteralPath $p -ErrorAction Stop
-    }catch{[void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Open CustomBoxers','OK','Information')}
+    }catch{Show-ModNotice ($_.Exception.Message) 'Open CustomBoxers'}
 }
 function Sync-ModCustomSelection {
     if($null -eq $script:guiCustomGrid -or $null -eq $script:guiEditSelected){return}
@@ -850,11 +725,15 @@ function Set-ModDashboardBusy([bool]$Busy){
     foreach($button in $script:guiActionButtons){$button.Enabled=!$Busy}
     $script:guiProgress.Visible=$Busy
     $script:guiCustomGrid.Enabled=!$Busy
-    $script:guiCheatSlots.Enabled=!$Busy
+    if($Busy){
+        foreach($name in @($script:guiCheatButtons.Keys)){$script:guiCheatButtons[$name].Enabled=$false}
+        foreach($control in @($script:guiCheatRefresh,$script:guiLookApply,$script:guiLookUndo)){$control.Enabled=$false}
+        foreach($list in @($script:guiCheatSlots,$script:guiLookSlots,$script:guiLookBoxers)){Set-ModPickList $list $false}
+    }
     $script:guiInlineHost.Enabled=!$Busy
     $close.Enabled=!$Busy
     if(!$Busy){Sync-ModCustomSelection;Update-ModCheatReadout;Update-ModPackStatus}
-    if($Busy){$script:guiFooterTitle.Text='Action in progress';$script:guiFooterNote.Text='Follow the session activity and any open dialogs.'}
+    if($Busy){$script:guiFooterTitle.Text='Action in progress';$script:guiFooterNote.Text='Any question appears in this window.'}
 }
 function Test-ModDashboardEditorDirty {
     if($null -eq $script:guiInlineModule){return $false}
@@ -887,7 +766,7 @@ function Ensure-ModInlineCreator {
     try{
         $script:guiInlinePlaceholder.Text='Initializing the editor...'
         $script:guiInlinePlaceholder.Refresh()
-        $script:guiInlineState=[pscustomobject]@{savedRevision=0;lastName='';lastFile=''}
+        $script:guiInlineState=[pscustomobject]@{savedRevision=0;lastName='';lastFile='';ask={param($text,$title) Confirm-ModAsk $text $title};notice={param($text,$title) Show-ModNotice $text $title}}
         $script:guiInlineRevision=0
         $target=Join-Path $PSScriptRoot 'BoxerCreatorInline.psm1'
         foreach($file in @($target,(Join-Path $PSScriptRoot 'BoxerCreator.ps1'))){
@@ -928,23 +807,20 @@ function Open-ModNativeCreator([ValidateSet('New','Edit','Duplicate')][string]$M
         if($opened){$script:guiActivityLabel.Text='Editing a fighter in Create Boxer.'}
     }catch{
         Write-ModLog ('Inline creator action: '+$_.Exception.Message) 'WARN'
-        [void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Boxer Creator','OK','Warning')
+        Show-ModNotice ($_.Exception.Message) 'Boxer Creator'
     }
 }
 function Start-ModDashboardAction([string]$Key,[string]$Label){
     if($null -ne $script:guiJob -or $script:guiMountingEditor){return}
-    if($Key -in @('1','2','3','4','7','15','16') -and (Get-ModStaminaPatchState (Join-Path $script:guiRoot 'data.win')) -in @('On','Mixed')){
-        [void][System.Windows.Forms.MessageBox]::Show($form,'Disable Free Punches in Cheats before changing the roster or the Holiday Pack.','Cheat active','OK','Warning');return
-    }
     if($Key -eq '9'){Open-ModNativeCreator 'New';return}
     if($Key -in @('1','2','3','4','7','10','11','12','14','15','16') -and (Test-ModDashboardEditorDirty)){
-        [void][System.Windows.Forms.MessageBox]::Show($form,'Save and import your current boxer, or select New Boxer and discard unsaved edits before changing the roster.','Unsaved Boxer','OK','Information');return
+        Show-ModNotice 'Save and import your current boxer, or select New Boxer and discard unsaved edits before changing the roster.' 'Unsaved Boxer';return
     }
-    if(!$script:ModLogPath){[void][System.Windows.Forms.MessageBox]::Show($form,'A session log could not be created. Use the Legacy CMD Launcher or check folder permissions.','Launcher','OK','Warning');return}
+    if(!$script:ModLogPath){Show-ModNotice 'A session log could not be created. Use the Legacy CMD Launcher or check folder permissions.' 'Launcher';return}
     try{
         $script:guiJobKey=$Key
         $script:guiJobLabel=$Label
-        $script:guiActivityLabel.Text=$Label+' - working. Follow any action windows.'
+        $script:guiActivityLabel.Text=$Label+' - working. Any question appears here.'
         Write-ModLog ('GUI action: '+$Label)
         $argsToPass=@('-GuiAction',$Key,'-SelectedGameRoot',$script:guiRoot)
         $script:guiJob=Start-ModHiddenScript (Join-Path $PSScriptRoot 'Launcher.ps1') $argsToPass
@@ -955,7 +831,7 @@ function Start-ModDashboardAction([string]$Key,[string]$Label){
         $script:guiActivityLabel.Text='Action could not start. Review activity.'
         if($null -eq $script:guiJob){Set-ModDashboardBusy $false}
         Sync-ModDashboardLog
-        [void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Launcher action could not start','OK','Warning')
+        Show-ModNotice ($_.Exception.Message) 'Launcher action could not start'
     }
 }
 function Select-ModGameFolder {
@@ -965,7 +841,7 @@ function Select-ModGameFolder {
     try{
         if($dlg.ShowDialog($form) -eq 'OK' -and [IO.Path]::GetFileName($dlg.FileName) -ieq 'data.win'){
             $next=[IO.Path]::GetFullPath((Split-Path -Parent $dlg.FileName))
-            try{Assert-ModFolderMigration $next}catch{[void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Mod folder migration required','OK','Warning');return}
+            try{Assert-ModFolderMigration $next}catch{Show-ModNotice ($_.Exception.Message) 'Mod folder migration required';return}
             if($next -ine $script:guiRoot){
                 if(!(Confirm-ModDashboardEditorDiscard)){return}
                 Close-ModDashboardEditor
@@ -985,17 +861,18 @@ $cmd.Add_Click({
     if(!(Confirm-ModDashboardEditorDiscard)){return}
     Close-ModDashboardEditor
     try{Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList (Get-ModProcessArguments (Join-Path $PSScriptRoot 'Launcher.ps1')) -WindowStyle Normal -ErrorAction Stop;$form.Close()}
-    catch{[void][System.Windows.Forms.MessageBox]::Show($form,$_.Exception.Message,'Cannot Open Legacy CMD Launcher','OK','Warning')}
+    catch{Show-ModNotice ($_.Exception.Message) 'Cannot Open Legacy CMD Launcher'}
 })
 $folder.Add_Click({Open-ModCustomFolder})
-$openLog.Add_Click({if($script:ModLogPath){Open-ModSessionLog}else{[void][System.Windows.Forms.MessageBox]::Show($form,'No log is available.','Session log','OK','Information')}})
+$openLog.Add_Click({if($script:ModLogPath){Open-ModSessionLog}else{Show-ModNotice 'No log is available.' 'Session log'}})
 $copyLog.Add_Click({if($script:guiLogBox.Text){[System.Windows.Forms.Clipboard]::SetText($script:guiLogBox.Text)}})
 $close.Add_Click({$form.Close()})
 $form.Add_FormClosing({
     param($sender,$e)
+    if($null -ne $script:guiAsk -and $script:guiAsk.kind -ne 'Notice'){$e.Cancel=$true;return}
     if($null -ne $script:guiJob -or $script:guiMountingEditor){
         $e.Cancel=$true
-        [void][System.Windows.Forms.MessageBox]::Show($form,'Finish or cancel the current action using its dialog before closing the launcher.','Action in progress','OK','Information')
+        Show-ModNotice 'Finish or cancel the current action before closing the launcher.' 'Action in progress'
         return
     }
     if(!(Confirm-ModDashboardEditorDiscard)){$e.Cancel=$true}
@@ -1005,6 +882,8 @@ $timer.Add_Tick({
     try{
         if($script:guiMountingEditor -or $script:guiInstallingUpdate){return}
         Sync-ModDashboardLog
+        Sync-ModAsk
+        if($null -ne $script:guiAsk -and $script:guiAsk.kind -ne 'Notice' -and !$script:guiAsk.reply){return}
         Sync-ModUpdateCheck
         if($script:guiInstallingUpdate){return}
         if($script:guiActivePage -eq 'CustomPlus' -and $null -eq $script:guiJob){Update-ModPackStatus}
@@ -1024,7 +903,7 @@ $timer.Add_Tick({
                     else{$script:guiActivityLabel.Text='Action ended. Review activity for the result.'}
                 }catch{Write-ModLog ('Could not read process result: '+$_.Exception.Message) 'WARN';$script:guiActivityLabel.Text='Verify outcome in session activity.'}
                 finally{
-                    $script:guiJob=$null;$script:guiJobKey=''
+                    $script:guiJob=$null;$script:guiJobKey='';Sync-ModAsk
                     Set-ModDashboardBusy $false;Sync-ModDashboardLog;Sync-ModDashboardStatus
                     if($script:guiActivePage -eq 'Custom'){Refresh-ModCustomInventory;[void](Ensure-ModInlineCreator)}
             if($script:guiActivePage -eq 'Cheats'){Refresh-ModCheatPanel}
@@ -1032,6 +911,8 @@ $timer.Add_Tick({
             }
         }elseif(([DateTime]::UtcNow-$script:guiLastStatus).TotalSeconds -ge 4){
             $script:guiLastStatus=[DateTime]::UtcNow;Sync-ModDashboardStatus
+            Update-ModFightWatch $script:guiRoot
+            if($script:guiActivePage -eq 'Cheats'){Refresh-ModCheatPanel}
         }
     }catch{Write-ModLog ('GUI timer error: '+$_.Exception.Message) 'WARN';$script:guiProgress.Visible=$false;$script:guiActivityLabel.Text='Check session activity for the current action.'}
 })
@@ -1068,8 +949,10 @@ $form.Add_Shown({
     try{Sync-ModDashboardStatus;Sync-ModDashboardLog;$timer.Start()}
     catch{Trace-ModGuiStartup ('Post-show status error: '+$_.Exception.Message)}
     if(Get-Command Hide-ModGuiConsole -ErrorAction SilentlyContinue){Hide-ModGuiConsole}
+    $done=Join-Path $script:ModRoot 'update-result.txt'
+    if(Test-Path -LiteralPath $done -PathType Leaf){try{$message=[IO.File]::ReadAllText($done);Remove-Item -LiteralPath $done -Force;Show-ModNotice $message 'Launcher Updates'}catch{}}
     Start-ModUpdateCheck -Automatic
     try{Move-RetiredModLaunchers;Sync-ModDashboardLog}catch{Trace-ModGuiStartup ('Legacy shortcut cleanup skipped: '+$_.Exception.Message)}
 })
 Trace-ModGuiStartup 'Opening dashboard window'
-try{[void]$form.ShowDialog()}finally{$timer.Stop();$timer.Dispose();Close-ModUpdateWorker;Close-ModDashboardEditor;$xIcon.Dispose();if($null -ne $brandImage){$brandImage.Dispose()};$script:guiToolTip.Dispose();$form.Dispose();Trace-ModGuiStartup 'Dashboard closed'}
+try{[void]$form.ShowDialog()}finally{$timer.Stop();$timer.Dispose();Remove-ModAskFolder;Close-ModUpdateWorker;Close-ModDashboardEditor;$xIcon.Dispose();if($null -ne $brandImage){$brandImage.Dispose()};$script:guiToolTip.Dispose();$form.Dispose();Trace-ModGuiStartup 'Dashboard closed'}

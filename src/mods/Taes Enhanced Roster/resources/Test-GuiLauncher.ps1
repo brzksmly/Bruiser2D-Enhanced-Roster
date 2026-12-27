@@ -1,6 +1,6 @@
 ﻿# This synthetic fixture never accesses game files or changes a roster.
 # Run in Windows PowerShell 5.1 with -NoProfile -STA.
-param([switch]$ShowSample,[switch]$TestInline)
+param([switch]$TestInline)
 $ErrorActionPreference='Stop'
 function Assert-GuiTest([bool]$Condition,[string]$Message){if(!$Condition){throw $Message}}
 foreach($file in @(Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object {$_.Extension -in @('.ps1','.psm1')})){
@@ -24,13 +24,37 @@ Assert-GuiTest ($rows.Count -eq 2 -and $rows[0].key -eq '2' -and $rows[1].key -e
 Set-ModGuiPage 'Synthetic confirmation'
 $rows=@(Get-ModGuiChoiceRows @('Y','N'))
 Assert-GuiTest ($rows.Count -eq 2 -and $rows[0].key -eq 'Y' -and $rows[1].key -eq 'N') 'Confirmation mapping changed.'
-if($ShowSample){
-    Add-ModGuiNote 'This prompt does not modify any files. Choose Yes or No.'
-    $choice=Show-ModGuiChoice 'Synthetic confirmation?' @('Y','N') 'N'
-    Assert-GuiTest ($choice -in @('Y','N')) 'Invalid selection.'
-    Set-ModGuiPage 'Synthetic batch'
-    $answer=Show-ModGuiBatch @([pscustomobject]@{name='Example 1';file='a.json'},[pscustomobject]@{name='Example 2';file='b.json'}) 'Add' 2 $true
-    Assert-GuiTest ($answer -match '^(0|[12](,[12])?)$') 'Invalid batch selection.'
+# Questions go to the launcher as a file and come back as an answer; no window opens here.
+$askDir=Join-Path ([IO.Path]::GetTempPath()) ('TaeAskTest-'+[Guid]::NewGuid().ToString('N'));$oldAsk=$env:TAE_ROSTER_ASK;$oldPid=$env:TAE_ROSTER_ASK_PID
+$shell=$null
+try{
+    [void][IO.Directory]::CreateDirectory($askDir);$env:TAE_ROSTER_ASK=$askDir;$env:TAE_ROSTER_ASK_PID=[string]$PID
+    $seen=[hashtable]::Synchronized(@{asks=(New-Object Collections.ArrayList)})
+    $shell=[PowerShell]::Create().AddScript({
+        param($Dir,$Seen,$Answers)
+        foreach($answer in $Answers){
+            $file=$null
+            for($i=0;$i -lt 300 -and !$file;$i++){$file=[IO.Directory]::GetFiles($Dir,'ask-*.json') | Select-Object -First 1;Start-Sleep -Milliseconds 20}
+            $ask=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($file));[IO.File]::Delete($file);[void]$Seen.asks.Add($ask)
+            [IO.File]::WriteAllText($ask.reply,$answer)
+        }
+    }).AddArgument($askDir).AddArgument($seen).AddArgument(@('Y','2','1,2'))
+    $async=$shell.BeginInvoke()
+    Set-ModGuiPage 'Load CustomBoxers';Add-ModGuiNote 'Delete: Example "One"'
+    Assert-GuiTest ((Show-ModGuiChoice 'Delete these 1 boxer(s)? (Y/N, Enter = N)' @('Y','N') 'N') -ceq 'Y') 'A yes/no answer was lost.'
+    Add-ModGuiOption '1' 'First' 'Help one';Add-ModGuiOption '2' 'Second' 'Help two'
+    Assert-GuiTest ((Show-ModGuiChoice 'Choose 1 or 2 (Enter = 2)' @('1','2') '2') -ceq '2') 'A list answer was lost.'
+    Assert-GuiTest ((Show-ModGuiBatch @([pscustomobject]@{name='A';file='a.json'},[pscustomobject]@{name='B';file='b.json'}) 'Add' 2 $true) -ceq '1,2') 'A batch answer was lost.'
+    [void]$shell.EndInvoke($async);$asks=@($seen.asks)
+    Assert-GuiTest ($asks.Count -eq 3 -and $asks[0].kind -eq 'YesNo' -and $asks[0].default -eq 'N' -and $asks[0].prompt -ceq 'Delete these 1 boxer(s)?' -and $asks[0].notes -match 'Example "One"') 'The question was changed on the way.'
+    Assert-GuiTest ($asks[1].kind -eq 'List' -and @($asks[1].rows).Count -eq 2 -and $asks[1].rows[1].key -eq '2' -and $asks[1].rows[1].help -eq 'Help two' -and $asks[2].kind -eq 'Batch' -and $asks[2].max -eq 2) 'The choices were changed on the way.'
+    $env:TAE_ROSTER_ASK_PID='2147483646';$stopped=$false
+    try{[void](Show-ModGuiChoice 'Closed launcher?' @('Y','N') 'N')}catch{$stopped=$true}
+    Assert-GuiTest $stopped 'An action went on without its launcher.'
+}finally{
+    if($null -ne $shell){$shell.Dispose()}
+    $env:TAE_ROSTER_ASK=$oldAsk;$env:TAE_ROSTER_ASK_PID=$oldPid
+    if(Test-Path -LiteralPath $askDir){Remove-Item -LiteralPath $askDir -Recurse -Force}
 }
 if($TestInline){
     # Synthetic, no-game fixture. The private module must mount and return
@@ -54,4 +78,4 @@ if($TestInline){
     }
     Microsoft.PowerShell.Utility\Write-Host 'PASS: inline creator mounted and returned without a new editor window.' -ForegroundColor Green
 }
-Microsoft.PowerShell.Utility\Write-Host 'PASS: parses all scripts, quotes child arguments, maps original choices and tests optional visual dialogs.' -ForegroundColor Green
+Microsoft.PowerShell.Utility\Write-Host 'PASS: parses all scripts, quotes child arguments, maps original choices and passes questions to the launcher and back.' -ForegroundColor Green

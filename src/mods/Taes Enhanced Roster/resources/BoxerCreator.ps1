@@ -38,7 +38,7 @@ if($Inline){
     $form.Dock='Fill'
 }else{
     $form=New-Object System.Windows.Forms.Form
-    $form.Text='Bruiser Enhanced | Boxer Creator'
+    $form.Text='Tae''s Enhanced Roster | Boxer Creator'
     $form.StartPosition='CenterScreen'
     if($NativeDialog){$form.StartPosition='CenterParent';$form.ShowInTaskbar=$false}
     $form.ClientSize=[System.Drawing.Size]::new(1120,760)
@@ -220,10 +220,15 @@ function New-CreatorNumber([decimal]$Min,[decimal]$Max,[int]$Decimals){
 }
 function Show-CreatorError([string]$Text){
     Write-ModWarning ('Creator: '+$Text)
+    if($Inline){if($null -ne $InlineState -and $InlineState.PSObject.Properties['notice']){& $InlineState.notice $Text 'Boxer Creator'};return}
     [void][System.Windows.Forms.MessageBox]::Show($script:creatorOwner,$Text,'Boxer Creator',[System.Windows.Forms.MessageBoxButtons]::OK,[System.Windows.Forms.MessageBoxIcon]::Warning)
 }
 function Confirm-CreatorDiscard {
     if(!$script:dirty){return $true}
+    if($Inline){
+        if($null -eq $InlineState -or !$InlineState.PSObject.Properties['ask']){return $false}
+        return [bool](& $InlineState.ask 'Discard unsaved changes?' 'Boxer Creator')
+    }
     return ([System.Windows.Forms.MessageBox]::Show($script:creatorOwner,'Discard unsaved changes?','Boxer Creator',[System.Windows.Forms.MessageBoxButtons]::YesNo,[System.Windows.Forms.MessageBoxIcon]::Question) -eq [System.Windows.Forms.DialogResult]::Yes)
 }
 function Refresh-CreatorList {

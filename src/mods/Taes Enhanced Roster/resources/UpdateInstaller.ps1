@@ -12,7 +12,7 @@ Add-Type -AssemblyName System.Drawing
 . (Join-Path $PSScriptRoot 'ActionLock.ps1')
 . (Join-Path $PSScriptRoot 'GuiProcess.ps1')
 $form=New-Object System.Windows.Forms.Form
-$form.Text='Bruiser Enhanced | Launcher Update'
+$form.Text='Tae''s Enhanced Roster | Launcher Update'
 $form.Size=[System.Drawing.Size]::new(560,200)
 $form.StartPosition='CenterScreen';$form.FormBorderStyle='FixedDialog';$form.ControlBox=$false
 $form.BackColor=[System.Drawing.Color]::FromArgb(26,26,28);$form.ForeColor=[System.Drawing.Color]::White
@@ -104,13 +104,19 @@ try{
     if($owned -and $null -ne $mutex){$mutex.ReleaseMutex()}
     if($null -ne $mutex){$mutex.Dispose()}
 }
-if($successful){[void][System.Windows.Forms.MessageBox]::Show($resultMessage,'Bruiser Enhanced - Updated','OK','Information')}
-else{[void][System.Windows.Forms.MessageBox]::Show($resultMessage,'Bruiser Enhanced - Update stopped','OK','Warning')}
+# The result is shown inside the launcher when it opens again. A window only appears if it cannot open.
+$told=$false
+if($restart -and !(Test-Path -LiteralPath (Join-Path $root 'update-transaction.json')) -and (Test-Path -LiteralPath (Join-Path $root 'resources\LauncherAsk.ps1') -PathType Leaf)){
+    try{[IO.File]::WriteAllText((Join-Path $root 'update-result.txt'),$resultMessage);$told=$true}catch{}
+}
+if($told){}
+elseif($successful){[void][System.Windows.Forms.MessageBox]::Show($resultMessage,'Tae''s Enhanced Roster - Updated','OK','Information')}
+else{[void][System.Windows.Forms.MessageBox]::Show($resultMessage,'Tae''s Enhanced Roster - Update stopped','OK','Warning')}
 if($restart -and !(Test-Path -LiteralPath (Join-Path $root 'update-transaction.json'))){
     try{
         $bootstrap=Join-Path $root 'resources\GuiBootstrap.ps1'
         if(Test-Path -LiteralPath $bootstrap -PathType Leaf){
             Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList (Get-ModProcessArguments $bootstrap) -WorkingDirectory $root -WindowStyle Normal -ErrorAction Stop
         }
-    }catch{[void][System.Windows.Forms.MessageBox]::Show('Reopen Enhanced Roster.bat manually.','Bruiser Enhanced','OK','Information')}
+    }catch{[void][System.Windows.Forms.MessageBox]::Show('Reopen Enhanced Roster.bat manually.','Tae''s Enhanced Roster','OK','Information')}
 }

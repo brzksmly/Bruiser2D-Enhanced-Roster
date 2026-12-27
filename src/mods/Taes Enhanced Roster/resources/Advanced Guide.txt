@@ -1,4 +1,4 @@
-﻿BRUISER ENHANCED ROSTER v0.6.9 - ADVANCED GUIDE
+﻿TAE'S ENHANCED ROSTER v0.7.4 - ADVANCED GUIDE
 =======================
 PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
 - v0.6.3 supports eligible first-week pre-fight career saves and
@@ -6,38 +6,37 @@ PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
   existing profiles. The game is untouched until a normal import.
 - v0.6.2 repairs the GUI update-check result handoff and adds useful
   diagnostic logs. v0.6.1 added automatic folder migration and in-launcher
-  update installation. Install v0.6.9 manually if coming from an older
+  update installation. Install v0.7.4 manually if coming from an older
   unpatched version. Future startup installations can be opted into in
   Game & Tools. See README.txt for automatic install and recovery details.
 - Fixed the invalid path character when selecting a Career Save in Cheats.
 - Main launcher is now Enhanced Roster.bat. Known old copies are archived
   on startup; existing custom boxers, save backups, and settings are retained.
 ====================
-- Windows form icon uses the included Bruiser Enhanced emblem.
+- Windows form icon uses the included Tae's Enhanced Roster emblem.
 - The main window opens larger (up to 1320 x 860 client pixels, limited
   by the available screen), giving the inline boxer creator more room.
 - Cheats is the last tab. It is fully native to the existing dashboard.
-- Select a career slot and enable Career Money to raise cash to at least
-  $100,000,000, or Training to raise available skill points to at least 100.
-  These are one-time, repeatable bonuses, not live freezes. Existing higher
-  balances are never reduced by Enable. Disable restores the original field
-  only when the career ID and current value match the restoration receipt.
-  If you have played, spent or earned anything, select Keep Current Progress
-  to clear the receipt without changing your save, then reapply when wanted.
-- Free Punches / Stamina (Experimental): the actual inspected game build
-  has a player-vs-CPU punch-stamina multiplier. This patch changes its
-  three difficulty multipliers to zero. It does NOT guarantee unlimited
-  stamina: movement, body damage, and maximum stamina can still drain.
-  It requires the exact inspected original or enhanced data.win build.
-  Disable it before install/update, uninstall, folder sync or hot reload.
-- Close Bruisers before every cheat operation. Backups and restoration
-  receipts are in mods\Taes Enhanced Roster\backups\cheats. Each combat toggle
-  needs temporary space for a full data.win copy and keeps a full backup.
-  Career save edits change only the verified scalar token, with a backup and
-  atomic replacement. Steam Cloud synchronization can still affect saves.
-- Tested against original game bytes and save structure; Windows UI and
-  live combat still require testing in Bruisers. If the experimental patch
-  does not behave as expected, close the game and disable it.
+- Money and skill points: only that one number in the save changes. Each
+  change keeps one undo step in backups\cheats. Undo needs the same
+  career ID and the same current value. Undo steps made by v0.6 still
+  work.
+- Career Age changes a few bytes in data.win and turns them back exactly.
+  It needs the supported original, Enhanced Roster or Holiday Pack build.
+  Installs, restores and the Holiday Pack work on the unpaused file, and
+  the launcher pauses ages again after an install.
+- Rematch: while the launcher is open it keeps the last save from before
+  each fight. If it was closed, the game's own previous save is used when
+  that save is from just before the fight.
+- Import Look copies up to 17 look values. Santa and The Grinch also
+  rename the career boxer everywhere in that save. Recovery copies stay
+  in backups\cheats (the newest 40).
+- Close Bruisers before every change. Saves are checked and replaced in
+  one step. Steam Cloud synchronization can still affect saves.
+- A Holiday Pack from v0.6.9 to v0.7.1 keeps working. Select Update
+  Pack in Custom Roster++ to update it. The new version is made from the
+  clean backup, and the older pack is replaced only after it passes its
+  check.
 
 Open mods\Taes Enhanced Roster\Enhanced Roster.bat.
 This is the only top-level launcher in this release. The dashboard
@@ -81,7 +80,7 @@ Saving does not directly write a game roster; sync is explicit.
 Changing game folders or closing the launcher requests confirmation
 for unsaved editor changes. Legacy CMD option 9 now opens a fully text-based creator with new, edit, duplicate, preview and save actions.
 
-The title uses the original Bruiser Enhanced mod emblem (not the
+The title uses the original Tae's Enhanced Roster mod emblem (not the
 official game logo). Replace resources\BruiserLogo.png only with an
 authorized image if a different logo is desired.
 The updated launcher uses a neutral charcoal palette, white active
@@ -93,9 +92,9 @@ third-party branding or proprietary interface artwork is included.
 The dashboard has Overview, Roster, Custom Roster++, Create Boxer, Game & Tools, and Cheats navigation, a
 game folder picker, game status, and live session activity. The same
 validated roster, career, removal, hot reload and recovery operations
-are used in both modes. Confirmation dialogs, file selections and
-experimental batch checklists are visual in GUI mode. Choose each
-confirmation explicitly. The launcher stays open while a separate
+are used in both modes. In GUI mode, questions and checklists appear
+inside the launcher window; only file selection opens a Windows picker.
+Choose each confirmation explicitly. The launcher stays open while a separate
 PowerShell worker performs the action; finish/cancel roster operations
 before exiting. The inline creator asks before discarding unsaved edits when exiting. Do not run conflicting roster actions. Review session activity for the actual
 outcome, including cancellations, warnings and child exit codes.
@@ -109,7 +108,7 @@ Unofficial Windows / Steam fan mod
 
 INSTALL
 Before upgrading, close Bruisers and all launchers, keep separate backups
-of your old mod and saves, and extract the complete v0.6.9 ZIP. Startup
+of your old mod and saves, and extract the complete v0.7.4 ZIP. Startup
 migrates missing player data, checks recovery record conflicts, and
 archives the complete older folder under Taes Enhanced Roster Recovery.
 Do not manually delete old folders or recovery archives. See README.txt
