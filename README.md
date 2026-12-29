@@ -1,6 +1,6 @@
-# Tae's Enhanced Roster
+# Tae's Enhanced Bruiser2D
 
-**v0.7.5 · Bruisers 2D Boxing · Windows / Steam**
+**v0.8.0 · Bruisers 2D Boxing · Windows / Steam**
 
 An unofficial fan-made enhancement by Tae. Create a personalized boxing roster, add custom fighters, and manage optional career improvements through one integrated launcher.
 
@@ -13,8 +13,9 @@ An unofficial fan-made enhancement by Tae. Create a personalized boxing roster, 
 - Two editable starter profiles: Jake Paul (Created) and Kimbo Slice (Created). On first eligible startup, missing profiles are copied into CustomBoxers without overwriting existing fighters. Use Update Folder / Update & Start to import them; deleted starters are not recreated.
 - Enhanced Career Roster with 89 ranked opponent conversions and optional elite profiles, including eligible first-week saves before the first fight.
 - Import Look to Career in Custom Roster++: give your career boxer the look of any boxer you created.
-- Optional single-player cheats: career money, skill points, age pause for you and/or other fighters, healing, career backup and a rematch of your last fight.
+- Optional single-player cheats: career money, skill points, maximum skill limits, calming the mob, age pause for you and/or other fighters, healing, career backup and a rematch of your last fight.
 - Experimental hot reload for eligible new or removed folder boxers (follow the exact in-game pause procedure).
+- One Play / Exit Game button, borderless fullscreen or windowed start, and a desktop shortcut.
 - Original backups, guarded restoration, session logs and a unified launcher.
 - Verified GitHub updates, opt-in automatic installation, and one-time automatic legacy-folder migration.
 
@@ -24,7 +25,7 @@ Download the named **Bruiser_Enhanced_Roster_vX.Y.Z.zip** release asset from thi
 
 1. Close Bruisers and the launcher.
 2. In Steam, select **Bruisers 2D Boxing → Manage → Browse local files**.
-3. If using v0.6.2, use Check for Updates once v0.7.5 is published. Manually install v0.7.5 if using v0.6.0 or earlier, or if your original v0.6.1 launcher shows Check Failed. A repaired v0.6.1 launcher can offer the new version directly. Back up both mod folders and important saves separately; leave the old `mods\TaeRosterMod` where it is. The new launcher will migrate missing data and archive the complete original folder after verification.
+3. If using v0.6.2, use Check for Updates once v0.8.0 is published. Manually install v0.8.0 if using v0.6.0 or earlier, or if your original v0.6.1 launcher shows Check Failed. A repaired v0.6.1 launcher can offer the new version directly. Back up both mod folders and important saves separately; leave the old `mods\TaeRosterMod` where it is. The new launcher will migrate missing data and archive the complete original folder after verification.
 4. Extract the player ZIP into the game installation beside `data.win`.
 5. Open `mods\Taes Enhanced Roster\Enhanced Roster.bat`.
 6. Choose **Roster → Enhanced Roster → Install / Update**. Follow the prompts. For your own boxers, use **Create Boxer**; saving a profile does not automatically change the active roster.
@@ -46,8 +47,8 @@ The legacy-folder migration copies and verifies missing data before archiving th
 To verify an asset before installing in Windows PowerShell:
 
 ```powershell
-(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v0.7.5.zip" -Algorithm SHA256).Hash
-Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v0.7.5.zip.sha256"
+(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v0.8.0.zip" -Algorithm SHA256).Hash
+Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v0.8.0.zip.sha256"
 ```
 
 Compare the 64-character SHA-256 value (case does not matter), using the actual downloaded version's filename. The checksum detects unexpected changes or download corruption; it is not an independent signature. Only download releases from Tae's verified, owner-controlled repository.
@@ -101,6 +102,6 @@ See [Publishing and maintenance](PUBLISHING.md) for the first GitHub upload and 
 
 Windows PowerShell 5.1 is required, and game-data patches check the supported game build. Offline package/data checks and synthetic Windows tests do not prove live game compatibility. The new v0.6.3 career and starter workflows should be verified with the included Windows test runner and a backed-up game installation before publishing. Hot Reload remains experimental. Keep independent copies of important saves, and use normal folder imports when reliability matters.
 
-Created by **Tae** · [X @Tashawn](https://x.com/Tashawn) · [Reddit u/Tashawn](https://www.reddit.com/user/Tashawn/)
+Created by **Tae** · [X @Tashawn](https://x.com/Tashawn)
 
 This is an unofficial fan-made modification; it is not affiliated with, endorsed by, or sponsored by the Bruisers development team. The source and player ZIP do not include game binaries, live user saves, or personal mod backups. You must own your own copy of the game. Fighter presets are fan-made interpretations; third-party names and marks remain the property of their owners. No open-source license is asserted by this package; the maintainer should decide licensing and confirm rights to any bundled assets before making the repository public.

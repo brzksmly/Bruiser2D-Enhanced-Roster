@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][string]$GameRoot,[Parameter(Mandatory=$true)][ValidateSet('cashAdd','cashLose','cashUndo','skillAdd','skillLose','skillUndo','ageMineOn','ageMineOff','ageOthersOn','ageOthersOff','heal','backup','restore','rematch','look','lookUndo')][string]$Action,[string]$Slot='',[double]$Amount=0,[string]$Boxer='')
+﻿param([Parameter(Mandatory=$true)][string]$GameRoot,[Parameter(Mandatory=$true)][ValidateSet('cashAdd','cashLose','cashUndo','skillAdd','skillLose','skillUndo','potentialUnlock','potentialUndo','mobCalm','mobUndo','ageMineOn','ageMineOff','ageOthersOn','ageOthersOff','heal','backup','restore','rematch','rematchUndo','look','lookUndo')][string]$Action,[string]$Slot='',[double]$Amount=0,[string]$Boxer='')
 $ErrorActionPreference='Stop'
 Remove-Item Env:\TAE_ROSTER_GUI -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'SetupUI.ps1')
@@ -28,14 +28,19 @@ try{
         'skillAdd'{Set-ModCareerValue $GameRoot $Slot 'skillPoints' 'Add' $Amount}
         'skillLose'{Set-ModCareerValue $GameRoot $Slot 'skillPoints' 'Lose'}
         'skillUndo'{Set-ModCareerValue $GameRoot $Slot 'skillPoints' 'Undo'}
+        'potentialUnlock'{Set-ModPotential $GameRoot $Slot 'Unlock'}
+        'potentialUndo'{Set-ModPotential $GameRoot $Slot 'Undo'}
         'ageMineOn'{Set-ModAgePause 'ageMine' $true}
         'ageMineOff'{Set-ModAgePause 'ageMine' $false}
         'ageOthersOn'{Set-ModAgePause 'ageOthers' $true}
         'ageOthersOff'{Set-ModAgePause 'ageOthers' $false}
         'heal'{Invoke-ModCareerHeal $GameRoot $Slot}
+        'mobCalm'{Set-ModMob $GameRoot $Slot 'Calm'}
+        'mobUndo'{Set-ModMob $GameRoot $Slot 'Undo'}
         'backup'{Save-ModCareerBackup $GameRoot $Slot}
         'restore'{Restore-ModCareerBackup $GameRoot $Slot}
         'rematch'{Invoke-ModRematch $GameRoot $Slot}
+        'rematchUndo'{Undo-ModRematch $GameRoot $Slot}
         'look'{
             $rows=@(Get-CreatorInventory (Join-Path $GameRoot 'mods\Taes Enhanced Roster\CustomBoxers') | Where-Object {[string]$_.row.nameID -ceq $Boxer})
             if($rows.Count -ne 1){throw 'That boxer is no longer in CustomBoxers. Pick another one.'}

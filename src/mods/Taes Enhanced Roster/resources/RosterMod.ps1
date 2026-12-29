@@ -108,7 +108,7 @@ function AddMenuTranslation([string]$GameRoot,[string]$BackupDir,$State,[string]
             $changed=0
             for($i=0;$i -lt $cells.Count;$i++){
                 if($i -eq $keyIndex -or $header[$i] -match '^(?:comments?|notes?|context|description|id|type|speaker)$' -or [string]::IsNullOrWhiteSpace($cells[$i])){continue}
-                if($cells[$i] -match '(?:Roster Mod|Enhanced Roster) (?:Enabled )?v\d+\.\d+'){throw 'Untracked mod version text. Verify game files before updating the menu label.'}
+                if($cells[$i] -match '(?:Roster Mod|Enhanced Roster|Enhanced Bruiser2D) (?:Enabled )?v\d+\.\d+'){throw 'Untracked mod version text. Verify game files before updating the menu label.'}
                 $cells[$i]+=$marker
                 $changed++
             }

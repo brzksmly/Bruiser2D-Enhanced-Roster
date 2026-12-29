@@ -34,3 +34,5 @@
 # The one-time Cheats confirmation is local
 **/cheats-enabled.flag
 **/update-result.txt
+**/whats-new-seen.txt
+**/start-borderless.flag

@@ -1,5 +1,5 @@
 @echo off
-title Tae's Enhanced Roster GUI Troubleshooter
+title Tae's Enhanced Bruiser2D GUI Troubleshooter
 powershell.exe -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0GuiBootstrap.ps1" -KeepConsole
 set "GUI_EXIT=%ERRORLEVEL%"
 echo.

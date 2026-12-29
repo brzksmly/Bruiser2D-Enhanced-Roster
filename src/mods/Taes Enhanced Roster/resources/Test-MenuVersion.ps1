@@ -22,10 +22,10 @@ try{
         [IO.File]::WriteAllText($state,(ConvertTo-Json ([pscustomobject]@{version='0.6.9';originalSHA256='A'*64;patchedSHA256='B'*64;localeRelativePath='loc\loc_terms.tsv';localeOriginalSHA256='C'*64;localePatchedSHA256=$hash})))
     }
     function Get-State{return (ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($state)))}
-    foreach($case in @(@(' | Taes Enhanced Roster Enabled v0.6.9',$false),@(' | Taes Enhanced Roster Enabled v0.6.9',$true),@(" | Tae's Roster Mod Enabled v0.6",$false))){
+    foreach($case in @(@(' | Taes Enhanced Roster Enabled v0.6.9',$false),@(' | Taes Enhanced Roster Enabled v0.6.9',$true),@(" | Tae's Roster Mod Enabled v0.6",$false),@(" | Tae's Enhanced Bruiser2D Enabled v0.8.0",$false))){
         Set-Loc $case[0] $case[1] $true
         Sync-ModMenuVersion $root
-        $want=$rows -f ($case[0] -replace 'v0\.6(\.9)?$','v0.10.12')
+        $want=$rows -f " | Tae's Enhanced Bruiser2D Enabled v0.10.12"
         $codec=[Text.UTF8Encoding]::new($case[1]);$expected=[Convert]::ToBase64String([byte[]](@($codec.GetPreamble())+@($codec.GetBytes($want))))
         Assert-Test ([Convert]::ToBase64String([IO.File]::ReadAllBytes($loc)) -ceq $expected) 'Something other than the menu version changed, or it did not change.'
         $now=Get-State
@@ -37,7 +37,7 @@ try{
     Set-Loc '' $false $false;$plain=Get-ModMenuFileHash $loc;Sync-ModMenuVersion $root
     Assert-Test ((Get-ModMenuFileHash $loc) -ceq $plain) 'A game without the roster was changed.'
     Set-Loc ' | Taes Enhanced Roster Enabled v0.6.9' $false $false;Sync-ModMenuVersion $root
-    Assert-Test ([IO.File]::ReadAllText($loc).Contains('ver. 0.8 | Taes Enhanced Roster Enabled v0.10.12') -and (Get-State).localePatchedSHA256 -ceq ('0'*64)) 'An unknown file was handled wrongly.'
+    Assert-Test ([IO.File]::ReadAllText($loc).Contains('ver. 0.8 | Tae''s Enhanced Bruiser2D Enabled v0.10.12') -and (Get-State).localePatchedSHA256 -ceq ('0'*64)) 'An unknown file was handled wrongly.'
     # A running game, or a bad version file, changes nothing.
     Set-Loc ' | Taes Enhanced Roster Enabled v0.6.9' $false $true;$same=Get-ModMenuFileHash $loc
     $script:running=@(1);Sync-ModMenuVersion $root;$script:running=@()

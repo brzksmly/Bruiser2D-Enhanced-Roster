@@ -73,7 +73,7 @@ function Get-BruisersProcesses([string]$GameRoot){
     }
 }
 # The game's main menu shows the mod version from a line in its text file. Installing the roster adds
-# that line; this keeps its number equal to the launcher's. It only edits this mod's own version text,
+# that line; this keeps its name and number equal to the launcher's. It only edits this mod's own text,
 # and never stops the launcher or the game.
 function Sync-ModMenuVersion([string]$GameRoot){
     $temp=$null
@@ -82,7 +82,7 @@ function Sync-ModMenuVersion([string]$GameRoot){
         $versionPath=Join-Path $mod 'resources\mod-version.txt'
         if(!(Test-Path -LiteralPath $versionPath -PathType Leaf)){return}
         $version=[IO.File]::ReadAllText($versionPath).Trim()
-        if($version -notmatch '^\d+\.\d+\.\d+$'){return}
+        if($version -notmatch '^\d+\.\d+\.\d+$' -or !$script:ModName){return}
         foreach($relative in @('loc\loc_terms.tsv','datafiles\loc\loc_terms.tsv')){
             $target=Join-Path $GameRoot $relative
             if(!(Test-Path -LiteralPath $target -PathType Leaf)){continue}
@@ -91,9 +91,9 @@ function Sync-ModMenuVersion([string]$GameRoot){
             $codec=[Text.UTF8Encoding]::new($bom,$true)
             $skip=0;if($bom){$skip=3}
             $old=$codec.GetString($bytes,$skip,$bytes.Length-$skip)
-            $script:menuVersionMark='${1}'+$version
+            $script:menuVersionMark=' | '+$script:ModName+' Enabled v'+$version
             $new=[regex]::Replace($old,'(?m)^(?:[^\t\r\n]*\t)*?UI_Menu_Version\t[^\r\n]*',{
-                param($row) [regex]::Replace($row.Value,"( \| (?:Tae's Roster Mod|Taes Enhanced Roster) Enabled v)\d+\.\d+(?:\.\d+)?",$script:menuVersionMark)})
+                param($row) [regex]::Replace($row.Value," \| (?:Tae's Roster Mod|Taes Enhanced Roster|Tae's Enhanced Bruiser2D) Enabled v\d+\.\d+(?:\.\d+)?",$script:menuVersionMark)})
             if($new -ceq $old){continue}
             if(@(Get-BruisersProcesses $GameRoot).Count -gt 0){return}
             $before=Get-ModMenuFileHash $target

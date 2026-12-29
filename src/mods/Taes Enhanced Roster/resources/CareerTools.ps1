@@ -14,7 +14,7 @@ function Get-ModCheatBackupDir([string]$Root){
     return (Join-Path ([IO.Path]::GetFullPath($Root)) 'mods\Taes Enhanced Roster\backups\cheats')
 }
 function Get-ModCareerFile([string]$Root,[string]$Slot,[string]$Kind){
-    if($Slot -notmatch '^slot_[0-9]+\.json$' -or $Kind -notmatch '^(cash|skillPoints|look)\.receipt$|^(name|career|career-meta|career-info|rematch|rematch-info)$'){throw 'Invalid career file selection.'}
+    if($Slot -notmatch '^slot_[0-9]+\.json$' -or $Kind -notmatch '^(cash|skillPoints|look|potential|mob)\.receipt$|^(name|career|career-meta|career-info|rematch|rematch-info)$'){throw 'Invalid career file selection.'}
     return (Join-Path (Get-ModCheatBackupDir $Root) ($Slot+'.'+$Kind+'.json'))
 }
 # --- Reading. Finds the members of one JSON object, or the items of one array, by position.
@@ -81,7 +81,14 @@ function Get-ModCareerInfo([string]$Raw){
     $fights=0;foreach($key in @('wins','losses','draws','winsAmateur','lossesAmateur','drawsAmateur','winsBareknuckle','lossesBareknuckle','drawsBareknuckle')){$fights+=$num[$key]}
     $opponent='';$o=[regex]::Match($Raw,'"fighterOpponent"\s*:\s*(?=\{)')
     if($o.Success){$parts=Get-ModSaveObject $Raw 'fighterOpponent';if($parts.ContainsKey('nameID')){$opponent=Read-ModJsonString $parts.nameID.text}}
+    # The game's own list of fights. It also has the draws that the record can miss.
+    $log=$fights;$lastFight='';$list=Get-ModSaveList $Raw 'fightLog'
+    if($null -ne $list){
+        $log=$list.Count
+        if($log -gt 0){$n=[regex]::Match($list[$log-1].text,'"name"\s*:\s*(?<value>"(?:\\.|[^"\\])*")');if($n.Success){$lastFight=Read-ModJsonString $n.Groups['value'].Value}}
+    }
     return [pscustomobject]@{
+        log=$log;lastFight=$lastFight
         careerID=$id[0].Groups['id'].Value;name=(Read-ModJsonString $p.nameID.text)
         level=$level;age=$num.age;record=('{0:0}-{1:0}-{2:0}' -f $num[$set[0]],$num[$set[1]],$num[$set[2]])
         cash=$num.cash;skillPoints=$num.skillPoints;heartDamage=$num.heartDamage;scarTissue=$num.scarTissue;fights=$fights;opponent=$opponent
@@ -151,7 +158,7 @@ function Set-ModCareerValue([string]$Root,[string]$Slot,[ValidateSet('cash','ski
         if($next -notmatch '^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$'){throw 'There is no change to undo.'}
     }else{
         if($How -eq 'Add'){
-            if(($Field -eq 'cash' -and $Amount -notin @(10000,50000,100000,500000,1000000)) -or ($Field -eq 'skillPoints' -and $Amount -notin @(5,10,25,50))){throw 'Unsupported amount.'}
+            if(($Field -eq 'cash' -and $Amount -notin @(1000,5000,10000,25000,50000)) -or ($Field -eq 'skillPoints' -and $Amount -notin @(1,2,3,5,10))){throw 'Unsupported amount.'}
             $target=[Math]::Max(0,$value)+$Amount
             if($target -gt $limit){throw 'That is the most this option can add.'}
         }else{$target=0}
@@ -176,6 +183,117 @@ function Invoke-ModCareerHeal([string]$Root,[string]$Slot){
     if($after.heartDamage -ne 0 -or $after.scarTissue -ne 0){throw 'The new values did not pass their check. Nothing was changed.'}
     Save-ModCareer $career $text 'heal'
     return "$($career.info.name) is healed. Heart damage and scar tissue are 0."
+}
+# --- Attribute Potential. In Destiny Mode the game gives each skill its own limit from 15 to 24. A career
+# without Destiny Mode has 24 everywhere. The order is the game's own.
+$script:ModSkillNames=@('Speed','Power','Agility','Stamina','Heart','Grit')
+$script:ModSkillTop=24
+function Get-ModSaveList([string]$Raw,[string]$Field){
+    $m=[regex]::Matches($Raw,'"'+$Field+'"\s*:\s*(?=\[)')
+    if($m.Count -ne 1){return $null}
+    return ,(Get-ModJsonParts $Raw ($m[0].Index+$m[0].Length))
+}
+# Null when the save has no readable limits, so the rest of the page keeps working.
+function Get-ModPotential([string]$Raw){
+    try{
+        $caps=Get-ModSaveList $Raw 'skillCap';$seen=Get-ModSaveList $Raw 'skillCapRevealed'
+        $skill=Get-ModJsonParts $Raw (Get-ModSaveObject $Raw 'fighterPlayer').skill.index
+        if($null -eq $caps -or $null -eq $seen -or $caps.Count -ne 6 -or $seen.Count -ne 6 -or $skill.Count -ne 6){return $null}
+        $rows=@();for($i=0;$i -lt 6;$i++){
+            if($seen[$i].text -cnotmatch '^(?:true|false|[01](?:\.0+)?)$'){return $null}
+            $rows+=[pscustomobject]@{name=$script:ModSkillNames[$i];cap=(ConvertTo-ModNumber $caps[$i].text);known=($seen[$i].text -cmatch '^(?:true|1)');skill=(ConvertTo-ModNumber $skill[$i].text);capPart=$caps[$i];seenPart=$seen[$i]}
+        }
+        return [pscustomobject]@{rows=$rows;open=(@($rows | Where-Object {$_.cap -lt $script:ModSkillTop}).Count -eq 0)}
+    }catch{return $null}
+}
+# Undo is refused once a skill has passed its old limit, because the game would cut that skill back.
+function Get-ModPotentialUndo([string]$Root,[string]$Slot,$Info,$Potential){
+    $none=[pscustomobject]@{can=$false;past='';fields=@()}
+    if($null -eq $Info -or $null -eq $Potential){return $none}
+    $r=Read-ModCareerRecord (Get-ModCareerFile $Root $Slot 'potential.receipt')
+    if($null -eq $r -or [string]$r.careerID -cne $Info.careerID -or @($r.fields).Count -ne 6){return $none}
+    try{
+        $past=@();for($i=0;$i -lt 6;$i++){
+            $f=@($r.fields)[$i];$row=$Potential.rows[$i];$old=ConvertTo-ModNumber ([string]$f.cap)
+            if([string]$f.seen -cnotmatch '^(?:true|false|[01](?:\.0+)?)$' -or $row.cap -ne [Math]::Max($old,$script:ModSkillTop)){return $none}
+            if($row.skill -gt $old){$past+=$row.name}
+        }
+        return [pscustomobject]@{can=($past.Count -eq 0);past=($past -join ', ');fields=@($r.fields)}
+    }catch{return $none}
+}
+function Set-ModPotential([string]$Root,[string]$Slot,[ValidateSet('Unlock','Undo')][string]$How){
+    $career=Open-ModCareer $Root $Slot;$now=Get-ModPotential $career.raw;$changes=@();$log=@()
+    if($null -eq $now){throw 'The skill limits could not be read in this career. Nothing was changed.'}
+    if($How -eq 'Undo'){
+        $undo=Get-ModPotentialUndo $Root $Slot $career.info $now
+        if($undo.past){throw ('Already trained past the old limit: '+$undo.past+'. Going back would lower it, so nothing was changed.')}
+        if(!$undo.can){throw 'There is no change to undo, or the limits changed since then.'}
+    }elseif($now.open){return 'Every skill can already reach 24. Nothing was changed.'}
+    for($i=0;$i -lt 6;$i++){
+        $row=$now.rows[$i]
+        if($How -eq 'Undo'){$cap=[string]$undo.fields[$i].cap;$seen=[string]$undo.fields[$i].seen}
+        else{
+            $cap=$row.capPart.text;if($row.cap -lt $script:ModSkillTop){$cap='24.0'}
+            # Shown as known, so the trainer does not report 24 as a limit he found.
+            $seen='true';if($row.seenPart.text -cmatch '^[01]'){$seen='1.0'}
+            $log+=[ordered]@{cap=$row.capPart.text;seen=$row.seenPart.text}
+        }
+        $changes+=[pscustomobject]@{index=$row.capPart.index;length=$row.capPart.length;new=$cap}
+        $changes+=[pscustomobject]@{index=$row.seenPart.index;length=$row.seenPart.length;new=$seen}
+    }
+    $text=Set-ModJsonText $career.raw $changes;$after=Get-ModPotential $text
+    if($null -eq $after -or ($How -eq 'Unlock' -and !$after.open)){throw 'The new limits did not pass their check. Nothing was changed.'}
+    for($i=0;$i -lt 6;$i++){if($after.rows[$i].skill -ne $now.rows[$i].skill){throw 'The new limits did not pass their check. Nothing was changed.'}}
+    Save-ModCareer $career $text 'potential'
+    $path=Get-ModCareerFile $Root $Slot 'potential.receipt'
+    if($How -eq 'Undo'){Remove-Item -LiteralPath $path -Force;return "$($career.info.name)'s old skill limits are back."}
+    Write-ModCareerRecord $path ([ordered]@{careerID=$career.info.careerID;fields=@($log)})
+    return "$($career.info.name) can now train every skill up to 24."
+}
+# --- Calm the Mob. The game keeps one number from -5 to 5. Below 0 the mob can take cash, and -5 starts the
+# shootout. After its last-chance warning any drop goes straight to -5, so that warning is cleared too.
+$script:ModMobTop=5
+function Test-ModSaveTrue($Part){return ($null -ne $Part -and [string]$Part.text -cmatch '^(?:true|1(?:\.0+)?)$')}
+# Null when the save cannot be read this way, so the rest of the page keeps working.
+function Get-ModMob([string]$Raw){
+    try{
+        $mob=Get-ModSaveObject $Raw 'mobStats';$hit=Get-ModSaveObject $Raw 'cutsceneMobTimeToKill';$bed=Get-ModSaveObject $Raw 'cutsceneMobHospital'
+        $met=[regex]::Matches($Raw,'"darkWebUsed"\s*:\s*(?<v>true|false|[01](?:\.0+)?)(?=\s*[,}])')
+        if($met.Count -ne 1 -or !$mob.ContainsKey('friendliness')){return $null}
+        $mood=ConvertTo-ModNumber $mob.friendliness.text
+        $why='';if((Test-ModSaveTrue $hit.completed) -or (Test-ModSaveTrue $bed.completed)){$why='Over'}
+        elseif($met[0].Groups['v'].Value -cnotmatch '^(?:true|1)'){$why='NotMet'}
+        elseif((Test-ModSaveTrue $hit.activated) -or $mood -le -5){$why='Coming'}
+        $chance=$null;if($mob.ContainsKey('lastChance')){$chance=$mob.lastChance}
+        return [pscustomobject]@{mood=$mood;part=$mob.friendliness;chance=$chance;last=(Test-ModSaveTrue $chance);why=$why}
+    }catch{return $null}
+}
+function Test-ModUndoMob([string]$Root,[string]$Slot,$Info,$Mob){
+    if($null -eq $Info -or $null -eq $Mob -or $Mob.why){return $false}
+    $r=Read-ModCareerRecord (Get-ModCareerFile $Root $Slot 'mob.receipt')
+    if($null -eq $r -or [string]$r.careerID -cne $Info.careerID){return $false}
+    return ($Mob.mood -eq $script:ModMobTop -and !$Mob.last -and [string]$r.mood -cmatch '^-?[0-5](?:\.[0-9]+)?$' -and [string]$r.chance -cmatch '^(?:|true|false|[01](?:\.0+)?)$')
+}
+function Set-ModMob([string]$Root,[string]$Slot,[ValidateSet('Calm','Undo')][string]$How){
+    $career=Open-ModCareer $Root $Slot;$now=Get-ModMob $career.raw;$path=Get-ModCareerFile $Root $Slot 'mob.receipt'
+    if($null -eq $now){throw 'The mob''s mood could not be read in this career. Nothing was changed.'}
+    if($How -eq 'Undo'){
+        if(!(Test-ModUndoMob $Root $Slot $career.info $now)){throw 'There is no change to undo, or the mob''s mood changed since then.'}
+        $r=Read-ModCareerRecord $path;$mood=[string]$r.mood;$chance=[string]$r.chance
+    }else{
+        if($now.why){throw 'The mob cannot be calmed at this point of the story. Nothing was changed.'}
+        if($now.mood -ge $script:ModMobTop -and !$now.last){return 'The mob is already as friendly as it gets. Nothing was changed.'}
+        $mood='5.0';$chance='';if($null -ne $now.chance){$chance='false';if($now.chance.text -cmatch '^[01]'){$chance='0.0'}}
+    }
+    $changes=@([pscustomobject]@{index=$now.part.index;length=$now.part.length;new=$mood})
+    if($null -ne $now.chance -and $chance){$changes+=[pscustomobject]@{index=$now.chance.index;length=$now.chance.length;new=$chance}}
+    $text=Set-ModJsonText $career.raw $changes;$after=Get-ModMob $text
+    if($null -eq $after -or $after.mood -ne (ConvertTo-ModNumber $mood) -or ($How -eq 'Calm' -and $after.last)){throw 'The new value did not pass its check. Nothing was changed.'}
+    Save-ModCareer $career $text 'mob'
+    if($How -eq 'Undo'){Remove-Item -LiteralPath $path -Force;return 'The mob feels the way it did before.'}
+    $old='';if($null -ne $now.chance){$old=$now.chance.text}
+    Write-ModCareerRecord $path ([ordered]@{careerID=$career.info.careerID;mood=$now.part.text;chance=$old})
+    return "The mob is on good terms with $($career.info.name)."
 }
 # --- Career Backup
 function Get-ModCareerMeta([string]$Slot){return (Join-Path (Get-ModSaveFolder) ($Slot -replace '^slot_','slot_md_'))}
@@ -224,7 +342,8 @@ function Restore-ModCareerBackup([string]$Root,[string]$Slot){
 }
 # --- Rematch Last Fight. While the launcher is open it remembers the last save from before each fight.
 $script:ModFightWatch=@{}
-function Save-ModFightCopy([string]$Root,[string]$Slot,[string]$Raw,$Info){
+# Info is the career before the fight, After the career that has it.
+function Save-ModFightCopy([string]$Root,[string]$Slot,[string]$Raw,$Info,$After){
     $dir=Get-ModCheatBackupDir $Root;[void][IO.Directory]::CreateDirectory($dir)
     $path=Get-ModCareerFile $Root $Slot 'rematch';$temp=$path+'.tmp-'+[Guid]::NewGuid().ToString('N')
     try{
@@ -234,8 +353,13 @@ function Save-ModFightCopy([string]$Root,[string]$Slot,[string]$Raw,$Info){
         if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path -Force}
         [IO.File]::Move($temp,$path)
     }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
-    Write-ModCareerRecord (Get-ModCareerFile $Root $Slot 'rematch-info') ([ordered]@{careerID=$Info.careerID;opponent=$Info.opponent;fights=$Info.fights;hash=$hash})
+    Write-ModCareerRecord (Get-ModCareerFile $Root $Slot 'rematch-info') ([ordered]@{careerID=$Info.careerID;opponent=$(if($After.lastFight){$After.lastFight}else{$Info.opponent});fights=$Info.fights;after=$After.log;age=$Info.age;record=$Info.record;cash=$Info.cash;hash=$hash})
     Write-ModLog ('Rematch ready in '+$Slot+'.')
+}
+# The copy must be from right before the newest fight, never from an earlier one.
+function Test-ModFightCopy($Kept,$Info){
+    if($null -eq $Kept -or $null -eq $Info -or $null -eq $Kept.after -or [string]$Kept.careerID -cne $Info.careerID){return $false}
+    return ([double]$Kept.after -eq $Info.log)
 }
 function Update-ModFightWatch([string]$Root){
     foreach($file in @(Get-ModCareerCheatSlots)){
@@ -245,16 +369,17 @@ function Update-ModFightWatch([string]$Root){
         try{
             $raw=[IO.File]::ReadAllText($file.FullName);$info=Get-ModCareerInfo $raw
             $kept=Read-ModCareerRecord (Get-ModCareerFile $Root $file.Name 'rematch-info')
-            $have=($null -ne $kept -and [string]$kept.careerID -ceq $info.careerID -and [double]$kept.fights -ge ($info.fights-1) -and [double]$kept.fights -lt $info.fights)
+            $have=Test-ModFightCopy $kept $info
             if($null -ne $last -and $last.info.careerID -ceq $info.careerID){
-                if($info.fights -gt $last.info.fights){Save-ModFightCopy $Root $file.Name $last.raw $last.info}
+                # Exactly one new fight. A restored save can jump by more, and that is not a fight.
+                if($info.log -eq ($last.info.log+1)){Save-ModFightCopy $Root $file.Name $last.raw $last.info $info}
             }elseif(!$have){
                 # First look at this career: the game's own previous save may be from just before the fight.
                 $old=[IO.Path]::ChangeExtension($file.FullName,'.backup')
                 if(Test-Path -LiteralPath $old -PathType Leaf){
                     try{
                         $oldRaw=[IO.File]::ReadAllText($old);$oldInfo=Get-ModCareerInfo $oldRaw
-                        if($oldInfo.careerID -ceq $info.careerID -and $oldInfo.fights -eq ($info.fights-1)){Save-ModFightCopy $Root $file.Name $oldRaw $oldInfo}
+                        if($oldInfo.careerID -ceq $info.careerID -and $oldInfo.log -eq ($info.log-1)){Save-ModFightCopy $Root $file.Name $oldRaw $oldInfo $info}
                     }catch{}
                 }
             }
@@ -262,14 +387,35 @@ function Update-ModFightWatch([string]$Root){
         }catch{
             # Empty or half-written save: look again when it changes.
             if($null -ne $last){$last.key=$key}
-            else{$script:ModFightWatch[$file.Name]=[pscustomobject]@{key=$key;raw='';info=[pscustomobject]@{careerID='';fights=0}}}
+            else{$script:ModFightWatch[$file.Name]=[pscustomobject]@{key=$key;raw='';info=[pscustomobject]@{careerID='';fights=0;log=0}}}
         }
+    }
+}
+# After the launcher closes, FightWatch.ps1 keeps this going without a window while Bruisers runs. It waits a few
+# minutes for the game, and stops when the game closes or a launcher is open again.
+function Test-ModLauncherOpen {
+    $mutex=$null
+    try{return [Threading.Mutex]::TryOpenExisting('Local\BruiserEnhancedRosterDashboard',[ref]$mutex)}
+    catch{return $false}finally{if($null -ne $mutex){$mutex.Dispose()}}
+}
+function Watch-ModFights([string]$Root,[int]$Pause=4000){
+    $start=[DateTime]::UtcNow;$seen=$start;$played=$false
+    while($true){
+        $now=[DateTime]::UtcNow
+        # The launcher that started this may need a moment to finish closing.
+        if(($now-$start).TotalSeconds -gt 20 -and (Test-ModLauncherOpen)){return 'Launcher open'}
+        $running=$true;try{$running=(@(Get-BruisersProcesses $Root).Count -gt 0)}catch{}
+        if($running){$seen=$now;$played=$true}
+        Update-ModFightWatch $Root
+        $limit=300;if($played){$limit=30}
+        if(($now-$seen).TotalSeconds -gt $limit){return 'Game closed'}
+        Start-Sleep -Milliseconds $Pause
     }
 }
 function Get-ModRematch([string]$Root,[string]$Slot,$Info){
     if($null -eq $Info){return $null}
     $kept=Read-ModCareerRecord (Get-ModCareerFile $Root $Slot 'rematch-info')
-    if($null -eq $kept -or [string]$kept.careerID -cne $Info.careerID -or [double]$kept.fights -ge $Info.fights){return $null}
+    if(!(Test-ModFightCopy $kept $Info)){return $null}
     if(!(Test-Path -LiteralPath (Get-ModCareerFile $Root $Slot 'rematch') -PathType Leaf)){return $null}
     return $kept
 }
@@ -277,8 +423,43 @@ function Invoke-ModRematch([string]$Root,[string]$Slot){
     $career=Open-ModCareer $Root $Slot
     $kept=Get-ModRematch $Root $Slot $career.info
     if($null -eq $kept){throw 'There is no saved fight to go back to.'}
-    Restore-ModCareerCopy $Root $Slot (Get-ModCareerFile $Root $Slot 'rematch') ([string]$kept.hash) 'before-rematch'
+    $path=Get-ModCareerFile $Root $Slot 'rematch'
+    $copy=Get-ModCareerInfo ([IO.File]::ReadAllText($path))
+    if($copy.careerID -cne $career.info.careerID -or $copy.log -ne ($career.info.log-1)){throw 'The saved copy is not from just before your last fight. Nothing was changed.'}
+    Clear-ModRematchUndo $Root $Slot
+    Restore-ModCareerCopy $Root $Slot $path ([string]$kept.hash) 'before-rematch'
     return "Your career is back to just before the fight with $($kept.opponent)."
+}
+# Undo Rematch: the recovery copy made right before the newest rematch.
+function Get-ModRematchUndoFiles([string]$Root,[string]$Slot){
+    $dir=Get-ModCheatBackupDir $Root
+    if($Slot -notmatch '^slot_[0-9]+\.json$' -or !(Test-Path -LiteralPath $dir -PathType Container)){return}
+    Get-ChildItem -LiteralPath $dir -File -Filter ($Slot+'.before-rematch.*.bak') | Sort-Object LastWriteTimeUtc -Descending
+}
+function Clear-ModRematchUndo([string]$Root,[string]$Slot){
+    # The copies stay, under a name that is no longer offered.
+    foreach($file in @(Get-ModRematchUndoFiles $Root $Slot)){[IO.File]::Move($file.FullName,$file.FullName.Replace('.before-rematch.','.old-rematch.'))}
+}
+$script:ModUndoViews=@{}
+function Get-ModRematchUndo([string]$Root,[string]$Slot,$Info){
+    if($null -eq $Info){return $null}
+    $file=@(Get-ModRematchUndoFiles $Root $Slot) | Select-Object -First 1
+    if($null -eq $file){return $null}
+    $view=$script:ModUndoViews[$file.FullName]
+    if($null -eq $view){
+        $copy=$null;try{$copy=Get-ModCareerInfo ([IO.File]::ReadAllText($file.FullName))}catch{}
+        $view=[pscustomobject]@{path=$file.FullName;info=$copy};$script:ModUndoViews[$file.FullName]=$view
+    }
+    if($null -eq $view.info -or $view.info.careerID -cne $Info.careerID){return $null}
+    return $view
+}
+function Undo-ModRematch([string]$Root,[string]$Slot){
+    $career=Open-ModCareer $Root $Slot
+    $undo=Get-ModRematchUndo $Root $Slot $career.info
+    if($null -eq $undo){throw 'There is no rematch to undo.'}
+    Restore-ModCareerCopy $Root $Slot $undo.path (Get-ModCheatFileHash $undo.path) 'rematch-undo'
+    Clear-ModRematchUndo $Root $Slot
+    return "The rematch is undone. $($undo.info.name) is back at age $($undo.info.age), $($undo.info.record)."
 }
 # --- Import Look to Career
 function Test-ModSpecialName([string]$Name){return ($Name -cmatch $script:ModCareerSpecial)}
