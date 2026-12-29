@@ -80,6 +80,7 @@ class ReleaseBuildTests(unittest.TestCase):
             btn_x, btn_y, btn_w, btn_h = bounds("script:guiFooterUpdate")
             title_x, _, title_w, _ = bounds("script:guiFooterTitle")
             social_x, _, _, _ = bounds("xButton")
+            self.assertIn("https://www.paypal.com/donate/?hosted_button_id=PP5MB3JT6SMF4", script)
             self.assertLessEqual(title_x+title_w, min(version_x, btn_x))
             self.assertLessEqual(version_y+version_h, btn_y)
             self.assertLessEqual(btn_y+btn_h, 65)
@@ -100,13 +101,13 @@ class ReleaseBuildTests(unittest.TestCase):
     def test_navigation_fits_smallest_window(self):
         script = (SRC / PREFIX / "resources/GuiLauncher.ps1").read_text(encoding="utf-8-sig")
         nav = [(label, int(x), int(w)) for label, x, w in re.findall(r"label='([^']+)';x=(\d+);w=(\d+)\}", script)]
-        self.assertEqual([n[0] for n in nav], ["Overview", "Roster", "Custom Roster++", "Create Boxer", "Game & Tools", "Cheats"])
+        self.assertEqual([n[0] for n in nav], ["Overview", "Roster", "Custom Roster++", "Create Boxer", "Game & Updates", "Cheats"])
         for a, b in zip(nav, nav[1:]):
             self.assertLessEqual(a[1]+a[2], b[1])
         cmd = int(re.search(r"Place-ModWidget \$form \$cmd (\d+) ", script).group(1))
         self.assertLessEqual(nav[-1][1]+nav[-1][2], cmd-(1180-1084))
         rows = [(int(y), int(h), n) for y, h, n in re.findall(r"Add-ModOverviewRow \$overview (\d+) (\d+) '([^']+)'", script)]
-        self.assertEqual([r[2] for r in rows], ["Enhanced Roster", "Career Mode", "Custom Roster++", "Create Boxer", "Folder Import", "Game & Tools", "Cheats"])
+        self.assertEqual([r[2] for r in rows], ["Enhanced Roster", "Career Mode", "Custom Roster++", "Create Boxer", "Folder Import", "Game & Updates", "Cheats"])
         for a, b in zip(rows, rows[1:]):
             self.assertEqual(a[0]+a[1]+6, b[0])
 
