@@ -1,7 +1,7 @@
-﻿TAE'S ENHANCED ROSTER | v0.7.5
+﻿TAE'S ENHANCED BRUISER2D | v0.8.0
 Release candidate - unofficial Windows / Steam mod by Tae
 
-Create the boxing roster you want to play. Tae's Enhanced Roster combines
+Create the boxing roster you want to play. Tae's Enhanced Bruiser2D combines
 boxer name updates, a curated collection of real-world fighters, a
 full custom boxer creator, optional career opponents and game tools in
 one desktop launcher. Build your own original fighters, recreate your
@@ -9,12 +9,12 @@ favorites, and bring them into Quick Play without editing JSON by hand.
 
 UPGRADING FROM AN OLDER VERSION
 -------------------------------
-If you are running v0.6.2, select Check for Updates. Once v0.7.5 is
+If you are running v0.6.2, select Check for Updates. Once v0.8.0 is
 published, the launcher can offer the verified update. If you installed
 v0.6.0 or earlier, or v0.6.1 with the original update-check bug, install
-v0.7.5 manually once. Repaired v0.6.1 builds can also offer updates.
+v0.8.0 manually once. Repaired v0.6.1 builds can also offer updates.
 Close Bruisers and ALL mod launchers. Back up your existing mod folders
-and important saves separately. Extract the entire v0.7.5 player ZIP
+and important saves separately. Extract the entire v0.8.0 player ZIP
 beside data.win, allowing the supplied launcher files to replace the old
 ones in mods\Taes Enhanced Roster. There is NO need to delete or rename
 mods\TaeRosterMod yourself.
@@ -197,7 +197,7 @@ LAUNCHER UPDATES
   PowerShell syntax. Previous launcher files are backed up before the
   new ones are installed. The launcher then restarts.
   GitHub-configured builds check the latest stable release on startup;
-  change Check on startup in Game & Tools to opt out. If GitHub is
+  change Check on startup in Game & Updates to opt out. If GitHub is
   unreachable or a release is incomplete, the footer reports that
   instead of claiming Up to Date. v0.6.2 fixes GUI result delivery
   after a successful GitHub check and logs detailed background errors.
@@ -214,13 +214,27 @@ LAUNCHER UPDATES
   SHA-256 verifies matching bytes, not an independent publisher signature:
   only configure a repository you trust.
 
+STARTING THE GAME
+-----------------
+  Press Play. While Bruisers runs, the same button says Exit Game; save
+  first. Restart is on Game & Updates, with a checkbox for borderless
+  fullscreen or windowed. Create Desktop Shortcut on that page lets you
+  open the mod without looking for its folder. Close the launcher with
+  the X at the top.
+
 CHEATS - OPTIONAL, SINGLE-PLAYER
   Cheats can make Career too easy and less rewarding. Use them at your
   own risk. The first time, hold Hold 5s to Enable for five seconds.
   You only do this once. Close Bruisers before making changes.
-  - Career Money: add $10K, $50K, $100K, $500K or $1M, or lose it all.
-  - Career Training: add 5, 10, 25 or 50 skill points, or clear the
-    unspent ones. Trained skills are kept.
+  - Career Money: add $1K, $5K, $10K, $25K or $50K, as often as
+    you like, or lose it all.
+  - Career Training: add 1, 2, 3, 5 or 10 skill points, as often as
+    you like, or clear the unspent ones. Trained skills are kept.
+  - Attribute Potential: a career can have a hidden limit on how high
+    each skill goes, from 15 to 24. Unlock Maximum raises all six limits
+    to 24. It adds no skill, so you still train or spend points.
+    Limits your trainer has not told you yet show as "?". Undo works
+    until a skill passes its old limit.
   - Undo Last Change: goes back one step. Available only while there is
     a change to undo and you have not earned or spent anything since.
   - Career Age: pause your age, the other fighters' ages, or both. This
@@ -229,11 +243,19 @@ CHEATS - OPTIONAL, SINGLE-PLAYER
     because the game only lets you turn pro at 17. Paused opponents
     rarely retire, so fewer new fighters join.
   - Heal My Boxer: clears heart damage and scar tissue.
+  - Calm the Mob: puts you on good terms with the mob and clears a last
+    warning, with Undo. It does not lock their mood. It is off when the
+    career has not dealt with the mob or that story is over.
   - Career Backup: keeps a copy of the selected career. Restore brings
     it back and replaces the current progress.
   - Rematch Last Fight: takes your career back to just before your last
-    fight. Keep this launcher open while you play so it can save that
-    moment. Everything after it is undone, including the result.
+    fight. Start Bruisers with Play in this launcher. It saves the moment
+    before every fight, and each new fight replaces the last one. You can
+    close the launcher after the game starts: a small helper without a
+    window keeps saving, and stops when the game closes. If your last
+    fight was missed, Rematch is not available.
+    Everything after that moment is undone, including the result. Undo
+    brings back the career you had before the rematch.
   A recovery copy is kept before every career change, in
   mods\Taes Enhanced Roster\backups\cheats.
   Free Punches / Stamina was removed in v0.7.0. If it was on, the
@@ -334,7 +356,6 @@ CREDITS / SUPPORT
 -----------------
 Created by Tae
 X:       https://x.com/Tashawn
-Reddit:  https://www.reddit.com/user/Tashawn/
 
 Unofficial fan-made modification. Not affiliated with, endorsed by, or
 sponsored by the Bruisers development team. No original game binary,

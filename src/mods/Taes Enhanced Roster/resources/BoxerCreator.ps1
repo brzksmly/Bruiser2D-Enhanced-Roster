@@ -38,7 +38,7 @@ if($Inline){
     $form.Dock='Fill'
 }else{
     $form=New-Object System.Windows.Forms.Form
-    $form.Text='Tae''s Enhanced Roster | Boxer Creator'
+    $form.Text='Tae''s Enhanced Bruiser2D | Boxer Creator'
     $form.StartPosition='CenterScreen'
     if($NativeDialog){$form.StartPosition='CenterParent';$form.ShowInTaskbar=$false}
     $form.ClientSize=[System.Drawing.Size]::new(1120,760)

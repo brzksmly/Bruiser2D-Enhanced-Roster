@@ -79,7 +79,7 @@ function Open-ModAsk($Ask){
         'YesNo'{,@('Yes','Y');,@('No','N')}
         'List'{,@('Continue','#pick')}
         'Batch'{,@(([string]$Ask.action+' Selected'),'#checked');if($Ask.all){,@('Select All','#all')};,@('Cancel','0')}
-        default{,@('OK','OK')}
+        default{if($Ask.news){,@('Dismiss','#news')}else{,@('OK','OK')}}
     })
     for($i=0;$i -lt 3;$i++){
         $button=$script:guiAskButtons[$i];$button.Visible=($i -lt $names.Count);$button.Text='';$button.Enabled=$true
@@ -88,7 +88,7 @@ function Open-ModAsk($Ask){
     if($Ask.kind -eq 'List'){foreach($row in @($Ask.rows)){[void]$script:guiAskList.Items.Add([string]$row.label)};$script:guiAskButtons[0].Enabled=$false;Set-ModGuiButtonTheme $script:guiAskButtons[0] $false}
     if($Ask.kind -eq 'Batch'){foreach($row in @($Ask.rows)){[void]$script:guiAskChecks.Items.Add([string]$row.label)}}
     $script:guiAskPanel.Visible=$true;Place-ModAsk
-    $script:guiAskNotes.SelectionStart=$script:guiAskNotes.TextLength;$script:guiAskNotes.ScrollToCaret()
+    $script:guiAskNotes.SelectionStart=$script:guiAskNotes.TextLength;if($Ask.news){$script:guiAskNotes.SelectionStart=0};$script:guiAskNotes.SelectionLength=0;$script:guiAskNotes.ScrollToCaret()
     if($Ask.kind -ne 'Notice'){
         # Enter picks the safe answer unless the question says otherwise.
         $first=$script:guiAskButtons[0]
@@ -107,6 +107,7 @@ function Close-ModAsk {
 function Submit-ModAsk([string]$Answer){
     $ask=$script:guiAsk
     if($null -eq $ask){return}
+    if($Answer -eq '#news'){try{[IO.File]::WriteAllText($script:guiNewsSeen,$script:ModVersion)}catch{Write-ModLog ('Version changes: '+$_.Exception.Message) 'WARN'}}
     if($Answer -eq '#all'){for($i=0;$i -lt $script:guiAskChecks.Items.Count;$i++){$script:guiAskChecks.SetItemChecked($i,$true)};return}
     if($Answer -eq '#pick'){
         if($script:guiAskList.SelectedIndex -lt 0){return}

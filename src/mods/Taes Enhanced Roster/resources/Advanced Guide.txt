@@ -1,4 +1,4 @@
-﻿TAE'S ENHANCED ROSTER v0.7.5 - ADVANCED GUIDE
+﻿TAE'S ENHANCED BRUISER2D v0.8.0 - ADVANCED GUIDE
 =======================
 PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
 - v0.6.3 supports eligible first-week pre-fight career saves and
@@ -6,14 +6,14 @@ PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
   existing profiles. The game is untouched until a normal import.
 - v0.6.2 repairs the GUI update-check result handoff and adds useful
   diagnostic logs. v0.6.1 added automatic folder migration and in-launcher
-  update installation. Install v0.7.5 manually if coming from an older
+  update installation. Install v0.8.0 manually if coming from an older
   unpatched version. Future startup installations can be opted into in
-  Game & Tools. See README.txt for automatic install and recovery details.
+  Game & Updates. See README.txt for automatic install and recovery details.
 - Fixed the invalid path character when selecting a Career Save in Cheats.
 - Main launcher is now Enhanced Roster.bat. Known old copies are archived
   on startup; existing custom boxers, save backups, and settings are retained.
 ====================
-- Windows form icon uses the included Tae's Enhanced Roster emblem.
+- Windows form icon uses the included Tae's Enhanced Bruiser2D emblem.
 - The main window opens larger (up to 1320 x 860 client pixels, limited
   by the available screen), giving the inline boxer creator more room.
 - Cheats is the last tab. It is fully native to the existing dashboard.
@@ -21,13 +21,23 @@ PREVIOUS HOTFIXES AND CURRENT FEATURE NOTES
   change keeps one undo step in backups\cheats. Undo needs the same
   career ID and the same current value. Undo steps made by v0.6 still
   work.
+- Attribute Potential: Destiny Mode careers give each skill a limit from
+  15 to 24. Unlock Maximum sets skillCap to 24 and skillCapRevealed to
+  true for all six. Skills, points and training progress are unchanged.
+  Undo is refused once a skill is past its old limit, because the game
+  would cut that skill back to it. Careers without Destiny Mode already
+  have 24 everywhere.
 - Career Age changes a few bytes in data.win and turns them back exactly.
   It needs the supported original, Enhanced Roster or Holiday Pack build.
   Installs, restores and the Holiday Pack work on the unpaused file, and
   the launcher pauses ages again after an install.
-- Rematch: while the launcher is open it keeps the last save from before
-  each fight. If it was closed, the game's own previous save is used when
-  that save is from just before the fight.
+- Rematch: the launcher keeps the last save from before each fight. When
+  it closes, resources\FightWatch.ps1 does the same without a window
+  until the game closes, or for five minutes if no game starts. If
+  neither was running, the game's own previous save is used when
+  that save is from just before the fight. Fights are counted from the game's own fight
+  list, and only a copy from right before the newest one is offered.
+  Undo uses the before-rematch copy in backups\cheats.
 - Import Look copies up to 17 look values. Santa and The Grinch also
   rename the career boxer everywhere in that save. Recovery copies stay
   in backups\cheats (the newest 40).
@@ -52,10 +62,9 @@ or unfamiliar files, the current GUI launcher, and all custom
 fighter profiles, logs, and original backups are left in place.
 The Game Status card displays the active CustomBoxers path with an
 Open Folder button. Hover over a truncated path to see it in full.
-The bottom bar includes X (@Tashawn) and Reddit (u/Tashawn) contact
-buttons; each opens the specified profile in your default browser.
+The bottom bar includes X (@Tashawn) and optional donation
+buttons; each opens a page in your default browser.
 https://x.com/Tashawn
-https://www.reddit.com/user/Tashawn/
 Unofficial fan-made mod by Tae; not affiliated with, endorsed by, or
 sponsored by the Bruisers development team.
 
@@ -80,7 +89,7 @@ Saving does not directly write a game roster; sync is explicit.
 Changing game folders or closing the launcher requests confirmation
 for unsaved editor changes. Legacy CMD option 9 now opens a fully text-based creator with new, edit, duplicate, preview and save actions.
 
-The title uses the original Tae's Enhanced Roster mod emblem (not the
+The title uses the original Tae's Enhanced Bruiser2D emblem (not the
 official game logo). Replace resources\BruiserLogo.png only with an
 authorized image if a different logo is desired.
 The updated launcher uses a neutral charcoal palette, white active
@@ -89,7 +98,7 @@ game status and activity panel, and a fixed play/restart action bar.
 The inline editor and confirmation windows share the same theme. No
 third-party branding or proprietary interface artwork is included.
 
-The dashboard has Overview, Roster, Custom Roster++, Create Boxer, Game & Tools, and Cheats navigation, a
+The dashboard has Overview, Roster, Custom Roster++, Create Boxer, Game & Updates, and Cheats navigation, a
 game folder picker, game status, and live session activity. The same
 validated roster, career, removal, hot reload and recovery operations
 are used in both modes. In GUI mode, questions and checklists appear
@@ -103,12 +112,12 @@ is used. Existing fighter profiles and backups are not overwritten
 by this archive.
 
 BRUISERS 2D BOXING ENHANCED
-TAE'S ROSTER MOD v0.6.0
+TAE'S ENHANCED BRUISER2D
 Unofficial Windows / Steam fan mod
 
 INSTALL
 Before upgrading, close Bruisers and all launchers, keep separate backups
-of your old mod and saves, and extract the complete v0.7.5 ZIP. Startup
+of your old mod and saves, and extract the complete v0.8.0 ZIP. Startup
 migrates missing player data, checks recovery record conflicts, and
 archives the complete older folder under Taes Enhanced Roster Recovery.
 Do not manually delete old folders or recovery archives. See README.txt
@@ -151,7 +160,7 @@ CustomBoxers (yellow):
   7  Hot Reload (Experimental) - No Restart
   9  Create / Edit / Duplicate Custom Boxers (console)
 Game Controls (cyan):
-  5  Start / Restart Bruisers (windowed mode when settings allow)
+  5  Start / Restart Bruisers (borderless or windowed, as chosen)
   6  Close Bruisers
 Options 5 and 6 work even before the roster mod is installed. Option 4
 asks new users to perform the regular installation first if needed.
@@ -167,7 +176,7 @@ fullscreen and fullscreenBorderless in the active game-created
 settings file. It backs up the settings and preserves other fields.
 First launch without settings or an unsupported/blocked setting
 falls back to the normal display mode. The launcher logs whether
-the saved windowed flags remain off after startup; Steam Cloud or
+the saved display choice is unchanged after startup; Steam Cloud or
 the game itself can override them. No live display check is claimed.
 If Steam is updating/signing in, the launch may take longer than
 the 45-second confirmation window. A pending launch is not retried
@@ -186,7 +195,7 @@ WHAT THE GAME ROSTER INSTALLS
 - 60 real-boxer default Edit Roster presets on the verified build.
 - Quick Play combat stats unchanged.
 - My Roster default for new careers on the verified build.
-- "Taes Enhanced Roster Enabled" and the mod version beside the
+- "Tae's Enhanced Bruiser2D Enabled" and the mod version beside the
   developer version on the game's main menu, when the game's text file
   supports it. The launcher keeps the number current when it opens and
   before it starts the game.

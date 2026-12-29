@@ -82,14 +82,8 @@ try{
         Place-ModWidget $form $logoBox 20 13 44 44 $tl
     }
 }catch{Trace-ModGuiStartup ('Logo not available: '+$_.Exception.Message)}
-$title=New-ModGuiLabel 'Tae''s Enhanced Roster' 14 -Bold;$title.UseMnemonic=$false
-# The largest size that fits beside the tabs.
-foreach($size in @(14,13.5,13,12.5,12)){
-    $title.Font=[System.Drawing.Font]::new('Segoe UI',$size,[System.Drawing.FontStyle]::Bold)
-    if([System.Windows.Forms.TextRenderer]::MeasureText($title.Text,$title.Font).Width -le 201){break}
-}
-$title.AutoSize=$false
-Place-ModWidget $form $title 72 18 202 37 $tl
+$title=New-ModGuiLabel "Tae's Enhanced`nBruiser2D" 12 -Bold;$title.UseMnemonic=$false;$title.AutoSize=$false
+Place-ModWidget $form $title 72 13 180 48 $tl
 $script:guiPages=@{}
 $script:guiNavButtons=@{}
 $script:guiActivePage=''
@@ -123,12 +117,12 @@ function Switch-ModDashboardPage([string]$Name){
     }
 }
 $navEntries=@(
-    [pscustomobject]@{name='Overview';label='Overview';x=275;w=86},
-    [pscustomobject]@{name='Roster';label='Roster';x=363;w=78},
-    [pscustomobject]@{name='CustomPlus';label='Custom Roster++';x=443;w=136},
-    [pscustomobject]@{name='Custom';label='Create Boxer';x=581;w=108},
-    [pscustomobject]@{name='Tools';label='Game & Tools';x=691;w=112},
-    [pscustomobject]@{name='Cheats';label='Cheats';x=805;w=78}
+    [pscustomobject]@{name='Overview';label='Overview';x=255;w=86},
+    [pscustomobject]@{name='Roster';label='Roster';x=343;w=78},
+    [pscustomobject]@{name='CustomPlus';label='Custom Roster++';x=423;w=136},
+    [pscustomobject]@{name='Custom';label='Create Boxer';x=561;w=108},
+    [pscustomobject]@{name='Tools';label='Game & Updates';x=671;w=136},
+    [pscustomobject]@{name='Cheats';label='Cheats';x=809;w=78}
 )
 foreach($entry in $navEntries){
     $button=New-ModGuiButton $entry.label
@@ -212,7 +206,7 @@ function Add-ModOverviewRow($Page,[int]$Y,[int]$Height,[string]$Feature,[string]
     Place-ModWidget $row $detail 181 8 480 ($Height-16) $tl
 }
 Trace-ModGuiStartup 'Creating overview, roster, custom roster and game navigation pages'
-$overview=New-ModLauncherTab 'Overview' 'Tae''s Enhanced Roster' 'An unofficial roster expansion, original fighter creator and career toolkit.'
+$overview=New-ModLauncherTab 'Overview' 'Tae''s Enhanced Bruiser2D' 'Rosters, a boxer creator, custom looks, career tools and cheats for Bruisers 2D Boxing.'
 $intro=New-ModGuiLabel 'Start in Roster to install the enhancement, explore Custom Roster++, or use Create Boxer to create your own boxer. Jake Paul (Created) and Kimbo Slice (Created) are editable starter profiles. Tune stats and appearance, save and import them into Quick Play. Optional career tools and cheats are separate.' 10
 $intro.AutoSize=$false;$intro.UseMnemonic=$false
 Place-ModWidget $overview $intro 0 78 674 103 $tl
@@ -228,8 +222,8 @@ Add-ModOverviewRow $overview 358 102 'Career Mode' '89 ranked conversions (50 pr
 Add-ModOverviewRow $overview 466 102 'Custom Roster++' 'Special fighters with looks the boxer editor can''t make. First up: Santa vs. The Grinch in the Holiday Pack. Import Look to Career gives your career boxer the look of any boxer you created. More custom boxers and public figures are on the way.'
 Add-ModOverviewRow $overview 574 101 'Create Boxer' 'Create your own boxers from scratch, edit or duplicate profiles, and tune six skills (0-25), boxing IQ, physique, style, personality and gear. Save directly to CustomBoxers from either the GUI or Legacy CMD creator.'
 Add-ModOverviewRow $overview 681 88 'Folder Import' 'Makes Custom match your CustomBoxers folder: adds new profiles, applies approved edits and deletes boxers that are not in the folder. The built-in 60 stay. Update Folder leaves Bruisers closed; Update & Start restarts it.'
-Add-ModOverviewRow $overview 775 86 'Game & Tools' 'Start or safely restart Bruisers through Steam, request normal closure, repair exported roster names, access CustomBoxers and review session activity. Legacy CMD remains available as an optional fallback.'
-Add-ModOverviewRow $overview 867 82 'Cheats' 'Optional career money, skill points, age pause, healing, career backup and a rematch of your last fight. Close the game to make changes; recovery copies are kept.'
+Add-ModOverviewRow $overview 775 86 'Game & Updates' 'Start or safely restart Bruisers through Steam, request normal closure, repair exported roster names, access CustomBoxers and review session activity. Legacy CMD remains available as an optional fallback.'
+Add-ModOverviewRow $overview 867 82 'Cheats' 'Optional career money, skill points, skill limits, age pause, healing, career backup and a rematch of your last fight. Close the game to make changes; recovery copies are kept.'
 $overview.AutoScrollMinSize=[System.Drawing.Size]::new(0,959)
 
 $roster=New-ModLauncherTab 'Roster' 'Roster & Career Manager' 'Install the enhanced game roster and configure optional career opponents.'
@@ -318,32 +312,95 @@ $script:guiInlineHost.Controls.Add($script:guiInlinePlaceholder)
 
 . (Join-Path $PSScriptRoot 'CheatsTab.ps1')
 . (Join-Path $PSScriptRoot 'HolidayTab.ps1')
-$tools=New-ModLauncherTab 'Tools' 'Game & Tools' 'Control Bruisers, repair exports, or review the session activity.'
-Add-ModActionCard $tools '5' 'Start / Restart Bruisers' "Launch via Steam, or request a normal close before restarting.`nAttempts windowed startup when the game's settings allow." -Primary
+# The change log, newest version first.
+function Get-ModChanges {
+    try{$raw=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Changelog.txt'))}catch{return}
+    $heads=[regex]::Matches($raw,'(?m)^v(?<v>\d+\.\d+\.\d+)\b[^\r\n]*')
+    for($i=0;$i -lt $heads.Count;$i++){
+        $end=$raw.Length;if($i+1 -lt $heads.Count){$end=$heads[$i+1].Index}
+        # Lines are joined again, so they wrap to the box.
+        $text=[regex]::Replace($raw.Substring($heads[$i].Index,$end-$heads[$i].Index).Trim(),'\r?\n {2,}',' ')
+        [pscustomobject]@{version=$heads[$i].Groups['v'].Value;text=($text -replace '\r?\n',[Environment]::NewLine)}
+    }
+}
+# Once after an update: what changed, on any screen, until it is dismissed.
+$script:guiNewsSeen=Join-Path $script:ModRoot 'whats-new-seen.txt'
+function Show-ModNews {
+    try{
+        $seen='';if(Test-Path -LiteralPath $script:guiNewsSeen -PathType Leaf){$seen=[IO.File]::ReadAllText($script:guiNewsSeen).Trim()}
+        if($seen -ceq $script:ModVersion){return}
+        $all=@(Get-ModChanges)
+        # No record yet: everything since the last version that was published before this message existed.
+        if($seen -notmatch '^\d+\.\d+\.\d+$'){$seen='0.7.5'}
+        $new=@($all | Where-Object {[version]$_.version -gt [version]$seen -and [version]$_.version -le [version]$script:ModVersion})
+        if($new.Count -eq 0){[IO.File]::WriteAllText($script:guiNewsSeen,$script:ModVersion);return}
+        $text=(@($new | ForEach-Object {$_.text}) -join ([Environment]::NewLine*2))
+        [void](Open-ModAsk ([pscustomobject]@{kind='Notice';page="What's New in v$script:ModVersion";prompt="Everything new since v$seen. Find it again in Game & Updates.";notes=$text;default='';reply='';news=$true}))
+    }catch{Write-ModLog ('Version changes: '+$_.Exception.Message) 'WARN'}
+}
+$tools=New-ModLauncherTab 'Tools' 'Game & Updates' 'Control Bruisers, repair exports, update the launcher and see what changed.'
+Add-ModActionCard $tools '5' 'Start / Restart Bruisers' "Starts through Steam. Asks to close the game before a restart." -Primary
+$startCard=$tools.Controls[$tools.Controls.Count-1]
+$borderless=New-Object System.Windows.Forms.CheckBox;$borderless.Text='Borderless fullscreen (off = windowed)';$borderless.ForeColor=$script:ModGuiInk
+$borderless.AutoSize=$false;Place-ModWidget $startCard $borderless 14 47 447 18 $tl;$borderless.BringToFront()
+$borderless.Checked=Test-Path -LiteralPath (Get-ModBorderlessFlag $script:guiRoot) -PathType Leaf
+$borderless.Add_CheckedChanged({
+    param($sender,$e)
+    $flag=Get-ModBorderlessFlag $script:guiRoot
+    try{if($sender.Checked){[IO.File]::WriteAllText($flag,'Start Bruisers in borderless fullscreen.')}elseif(Test-Path -LiteralPath $flag){Remove-Item -LiteralPath $flag -Force -ErrorAction Stop}}
+    catch{Show-ModNotice 'Could not save the display choice. Check folder permissions.' 'Game & Updates'}
+})
 Add-ModActionCard $tools '6' 'Close Bruisers' "Save and return to the game main menu before confirming.`nRequests normal closure; does not force-kill the game."
 Add-ModActionCard $tools '13' 'Repair Exported Roster' "Choose an exported roster JSON to repair known name labels.`nWrites a corrected copy without overwriting the original."
 $guideButton=New-ModGuiButton 'Open Release Guide';$guideButton.AutoSize=$false
-Place-ModWidget $tools $guideButton 0 322 674 42 $tl
+$guideButton.MinimumSize=[System.Drawing.Size]::new(112,28)
+Place-ModWidget $tools $guideButton 494 461 180 30 $tl
+# Opens the launcher without looking for the mod folder. Made only when the player asks for it.
+function New-ModDesktopShortcut {
+    $target=Join-Path $script:ModRoot 'Enhanced Roster.bat'
+    if(!(Test-Path -LiteralPath $target -PathType Leaf)){throw 'Enhanced Roster.bat is missing. Extract the full ZIP again.'}
+    $desktop=[Environment]::GetFolderPath('DesktopDirectory')
+    if(!$desktop -or !(Test-Path -LiteralPath $desktop -PathType Container)){throw 'The desktop folder was not found.'}
+    $path=Join-Path $desktop 'Tae''s Enhanced Bruiser2D.lnk'
+    $shell=New-Object -ComObject WScript.Shell
+    try{
+        $link=$shell.CreateShortcut($path)
+        $link.TargetPath=$target;$link.WorkingDirectory=$script:ModRoot;$link.WindowStyle=7
+        $link.IconLocation=(Join-Path $PSScriptRoot 'BruiserLogo.ico')+',0';$link.Description='Open Tae''s Enhanced Bruiser2D'
+        $link.Save()
+        # The saved file must name the launcher. Text in it can start at an odd or even byte.
+        $bytes=[IO.File]::ReadAllBytes($path);$name=[IO.Path]::GetFileName($target)
+        $found=([Text.Encoding]::ASCII.GetString($bytes).Contains($name) -or [Text.Encoding]::Unicode.GetString($bytes).Contains($name) -or [Text.Encoding]::Unicode.GetString($bytes,1,$bytes.Length-1).Contains($name))
+        if(!$found){throw 'The shortcut did not pass its check.'}
+    }finally{[void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell)}
+}
+$shortcutButton=New-ModGuiButton 'Create Desktop Shortcut';$shortcutButton.AutoSize=$false
+$shortcutButton.MinimumSize=[System.Drawing.Size]::new(112,28)
+Place-ModWidget $tools $shortcutButton 280 461 206 30 $tl
+$shortcutButton.Add_Click({
+    try{New-ModDesktopShortcut;Show-ModNotice 'Tae''s Enhanced Bruiser2D is on your desktop. If you move the game folder, create it again.' 'Desktop Shortcut'}
+    catch{Show-ModNotice ('The shortcut could not be created. '+$_.Exception.Message) 'Desktop Shortcut'}
+})
 $guideButton.Add_Click({
     try{Start-Process -FilePath 'notepad.exe' -ArgumentList ('"'+(Join-Path $script:ModRoot 'README.txt')+'"') -ErrorAction Stop}
     catch{Show-ModNotice 'Open README.txt beside Enhanced Roster.bat.' 'Release Guide'}
 })
 $updateHeader=New-ModGuiLabel 'Launcher Updates' 11 -Bold;$updateHeader.AutoSize=$false
-Place-ModWidget $tools $updateHeader 0 377 674 28 $tl
+Place-ModWidget $tools $updateHeader 0 311 674 26 $tl
 $script:guiUpdateCheck=New-ModGuiButton 'Check for Updates';$script:guiUpdateCheck.AutoSize=$false
-Place-ModWidget $tools $script:guiUpdateCheck 0 409 218 42 $tl
-$script:guiUpdateOpen=New-ModGuiButton 'View GitHub Release';$script:guiUpdateOpen.AutoSize=$false;$script:guiUpdateOpen.Enabled=$false
-Place-ModWidget $tools $script:guiUpdateOpen 230 409 218 42 $tl
+Place-ModWidget $tools $script:guiUpdateCheck 0 339 218 40 $tl
+$script:guiUpdateOpen=New-ModGuiButton 'View GitHub Release';$script:guiUpdateOpen.AutoSize=$false;$script:guiUpdateOpen.Enabled=$false;Add-ModLockedText $script:guiUpdateOpen
+Place-ModWidget $tools $script:guiUpdateOpen 230 339 218 40 $tl
 $script:guiUpdateInstall=New-ModGuiButton 'Install Update' -Primary
 $script:guiUpdateInstall.AutoSize=$false;$script:guiUpdateInstall.Enabled=$false
-Place-ModWidget $tools $script:guiUpdateInstall 460 409 214 42 $tl
+Place-ModWidget $tools $script:guiUpdateInstall 460 339 214 40 $tl
 $script:guiUpdateInstall.Add_Click({Start-ModUpdateInstall})
 $script:guiUpdateStatus=New-ModGuiLabel 'Check from any tab using the bottom bar. New releases can be installed when Bruisers is closed.' 10 -Muted
 $script:guiUpdateStatus.AutoSize=$false
-Place-ModWidget $tools $script:guiUpdateStatus 0 459 674 46 $tl
+Place-ModWidget $tools $script:guiUpdateStatus 0 385 674 40 $tl
 $autoUpdate=New-Object System.Windows.Forms.CheckBox;$autoUpdate.Text='Check on startup';$autoUpdate.ForeColor=$script:ModGuiInk
 $autoUpdate.AutoSize=$false;$autoUpdate.Checked=!(Test-Path -LiteralPath $script:guiUpdateDisabledFlag -PathType Leaf -ErrorAction SilentlyContinue)
-Place-ModWidget $tools $autoUpdate 0 508 674 30 $tl
+Place-ModWidget $tools $autoUpdate 0 427 160 28 $tl
 $autoUpdate.Add_CheckedChanged({
     param($sender,$e)
     try{
@@ -360,7 +417,12 @@ $script:guiUpdateOpen.Add_Click({
 })
 $autoInstall=New-Object System.Windows.Forms.CheckBox;$autoInstall.Text='Automatically install newer releases on startup when safe';$autoInstall.ForeColor=$script:ModGuiInk
 $autoInstall.AutoSize=$false;$autoInstall.Checked=Test-Path -LiteralPath $script:guiUpdateAutoFlag -PathType Leaf -ErrorAction SilentlyContinue
-Place-ModWidget $tools $autoInstall 0 543 674 30 $tl
+Place-ModWidget $tools $autoInstall 168 427 506 28 $tl
+$changesHeader=New-ModGuiLabel 'Version Changes' 11 -Bold;$changesHeader.AutoSize=$false
+Place-ModWidget $tools $changesHeader 0 463 270 26 $tl
+$script:guiChanges=New-ModGuiTextArea '';$script:guiChanges.Font=[System.Drawing.Font]::new('Segoe UI',9);$script:guiChanges.Dock='None'
+Place-ModWidget $tools $script:guiChanges 0 497 674 168 $tl
+$script:guiChanges.Text=(@(Get-ModChanges | ForEach-Object {$_.text}) -join ([Environment]::NewLine*2))
 $autoInstall.Add_CheckedChanged({
     param($sender,$e)
     try{
@@ -393,6 +455,7 @@ $script:guiCustomPath=New-ModGuiLabel '' 9 -Muted;$script:guiCustomPath.AutoSize
 Place-ModWidget $gameCard $script:guiCustomPath 12 184 395 22 $tlr
 $script:guiToolTip=New-Object System.Windows.Forms.ToolTip
 $script:guiToolTip.AutoPopDelay=15000
+$script:guiToolTip.SetToolTip($borderless,'Used each time this launcher starts Bruisers.')
 $script:guiToolTip.InitialDelay=400
 $script:guiToolTip.SetToolTip($folder,'Open the CustomBoxers folder in File Explorer.')
 
@@ -421,13 +484,14 @@ Place-ModWidget $footer $footerRule 0 0 1180 1 $tlr
 # Reserve a dedicated version/update column even at the minimum window width.
 $script:guiVersionNote=New-ModGuiLabel "v$script:ModVersion" 9 -Bold
 $script:guiVersionNote.AutoSize=$false;$script:guiVersionNote.AutoEllipsis=$true
-Place-ModWidget $footer $script:guiVersionNote 460 5 168 23 $tl
+$script:guiVersionNote.TextAlign=[System.Drawing.ContentAlignment]::MiddleCenter
+Place-ModWidget $footer $script:guiVersionNote 506 5 168 23 ([System.Windows.Forms.AnchorStyles]::Top)
 $script:guiFooterUpdate=New-ModGuiButton 'Check for Updates'
 $script:guiFooterUpdate.AutoSize=$false
 $script:guiFooterUpdate.MinimumSize=[System.Drawing.Size]::new(112,28)
 $script:guiFooterUpdate.Font=[System.Drawing.Font]::new('Segoe UI',9,[System.Drawing.FontStyle]::Bold)
 $script:guiFooterUpdate.AccessibleName='Check for launcher updates'
-Place-ModWidget $footer $script:guiFooterUpdate 460 29 168 29 $tl
+Place-ModWidget $footer $script:guiFooterUpdate 506 29 168 29 ([System.Windows.Forms.AnchorStyles]::Top)
 $script:guiToolTip.SetToolTip($script:guiFooterUpdate,'Check GitHub for a newer stable release. If available, confirm installation and restart.')
 $script:guiFooterUpdate.Add_Click({
     if($script:guiUpdateVersion){Start-ModUpdateInstall}
@@ -441,15 +505,6 @@ $script:guiProgress=New-Object System.Windows.Forms.ProgressBar
 $script:guiProgress.Style=[System.Windows.Forms.ProgressBarStyle]::Marquee
 $script:guiProgress.MarqueeAnimationSpeed=30;$script:guiProgress.Visible=$false
 Place-ModWidget $sessionCard $script:guiProgress 292 17 115 12 $tr
-$redditButton=New-ModGuiButton 'Reddit: u/Tashawn';$redditButton.AutoSize=$false
-$redditButton.Font=[System.Drawing.Font]::new('Segoe UI',9,[System.Drawing.FontStyle]::Bold)
-$redditButton.AccessibleName='Contact u/Tashawn on Reddit'
-Place-ModWidget $footer $redditButton 887 13 139 39 $tr
-$script:guiToolTip.SetToolTip($redditButton,'Reach out to Tae on Reddit: u/Tashawn')
-$redditButton.Add_Click({
-    try{Start-Process 'https://www.reddit.com/user/Tashawn/' -ErrorAction Stop}
-    catch{Show-ModNotice 'Could not open the browser. Visit https://www.reddit.com/user/Tashawn/.' 'Contact on Reddit'}
-})
 # Original compact X glyph drawn into a small bitmap; no remote image dependency.
 $xButton=New-ModGuiButton '@Tashawn';$xButton.AutoSize=$false
 $xButton.AccessibleName='Contact @Tashawn on X'
@@ -469,14 +524,37 @@ $xButton.Image=$xIcon
 $xButton.TextImageRelation=[System.Windows.Forms.TextImageRelation]::ImageBeforeText
 $xButton.ImageAlign=[System.Drawing.ContentAlignment]::MiddleCenter
 $xButton.TextAlign=[System.Drawing.ContentAlignment]::MiddleCenter
-Place-ModWidget $footer $xButton 735 13 147 39 $tr
+Place-ModWidget $footer $xButton 876 13 147 39 $tr
 $script:guiToolTip.SetToolTip($xButton,'Reach out to Tae on X: @Tashawn')
 $xButton.Add_Click({
     try{Start-Process 'https://x.com/Tashawn' -ErrorAction Stop}
     catch{Show-ModNotice 'Could not open the browser. Visit https://x.com/Tashawn.' 'Contact on X'}
 })
-$close=New-ModGuiButton 'Exit';$close.AutoSize=$false;$close.MinimumSize=[System.Drawing.Size]::new(80,36)
-Place-ModWidget $footer $close 1040 13 119 39 $tr
+$donate=New-ModGuiButton 'Buy Me a';$donate.AutoSize=$false
+$donate.AccessibleName='Buy me a coffee: donate to Tae with PayPal'
+# Original coffee cup drawn into a small bitmap, like the X above.
+$cupIcon=[System.Drawing.Bitmap]::new(24,22)
+$cupGraphics=[System.Drawing.Graphics]::FromImage($cupIcon)
+$cupPen=[System.Drawing.Pen]::new($script:ModGuiInk,1.6);$cupBrush=[System.Drawing.SolidBrush]::new($script:ModGuiInk)
+$cupShape=New-Object System.Drawing.Drawing2D.GraphicsPath
+try{
+    $cupGraphics.SmoothingMode=[System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $cupShape.AddLine(3,9,17,9);$cupShape.AddLine(17,9,17,13);$cupShape.AddArc(9,9,8,9,0,90);$cupShape.AddArc(3,9,8,9,90,90);$cupShape.CloseFigure()
+    $cupGraphics.FillPath($cupBrush,$cupShape)
+    $cupGraphics.DrawArc($cupPen,14,10,7,5,-90,180)
+    $cupGraphics.DrawLine($cupPen,3,20,18,20)
+    foreach($x in @(7,12)){$cupGraphics.DrawBezier($cupPen,$x,7,($x-2),5,($x+2),4,$x,1)}
+}finally{$cupShape.Dispose();$cupBrush.Dispose();$cupPen.Dispose();$cupGraphics.Dispose()}
+$donate.Image=$cupIcon
+$donate.TextImageRelation=[System.Windows.Forms.TextImageRelation]::TextBeforeImage
+$donate.ImageAlign=[System.Drawing.ContentAlignment]::MiddleLeft
+$donate.TextAlign=[System.Drawing.ContentAlignment]::MiddleRight
+Place-ModWidget $footer $donate 1029 13 131 39 $tr
+$script:guiToolTip.SetToolTip($donate,"Enjoying Tae's Mods? Tips help with dev costs and are completely optional.`nOpens PayPal in your browser.")
+$donate.Add_Click({
+    try{Start-Process 'https://www.paypal.com/donate/?hosted_button_id=PP5MB3JT6SMF4' -ErrorAction Stop}
+    catch{Show-ModNotice 'Could not open the browser. Try again later.' 'Buy Me a Coffee'}
+})
 $play=New-ModGuiButton 'Play' -Primary
 $play.Font=[System.Drawing.Font]::new('Segoe UI',17,[System.Drawing.FontStyle]::Bold)
 $play.AutoSize=$false;$play.Tag=[pscustomobject]@{key='5';label='Start / Restart Bruisers'}
@@ -648,9 +726,10 @@ function Sync-ModDashboardStatus {
     $status='Select the Steam game folder containing data.win.'
     $footerTitle='Game folder required';$footerNote='Browse to the Bruisers Steam installation.';$playLabel='Play'
     if(Test-Path -LiteralPath (Join-Path $script:guiRoot 'data.win') -PathType Leaf){
-        try{if(@(Get-BruisersProcesses $script:guiRoot).Count -gt 0){$script:guiGameState='Running';$status='Bruiser Is Running';$footerTitle='Bruiser Is Running';$playLabel='Restart'}else{$script:guiGameState='Closed';$status='Bruiser Is Closed';$footerTitle='Bruiser Is Closed'}}catch{$status='Game: status not verified';$footerTitle='Game status unverified'}
-        $footerNote='Start or restart via Steam.'
-        if(Test-Path -LiteralPath $profileDir -PathType Container){$count=@(Get-ChildItem -LiteralPath $profileDir -Filter '*.json' -File -ErrorAction SilentlyContinue).Count;$status+="   |   $count JSON file(s)"}
+        $note='Starts through Steam.'
+        try{if(@(Get-BruisersProcesses $script:guiRoot).Count -gt 0){$script:guiGameState='Running';$status='Bruiser Is Running';$footerTitle='Bruiser Is Running';$playLabel='Exit Game';$note='Save your game first.'}else{$script:guiGameState='Closed';$status='Bruiser Is Closed';$footerTitle='Bruiser Is Closed'}}catch{$status='Game: status not verified';$footerTitle='Game status unverified'}
+        $footerNote=$note
+        if(Test-Path -LiteralPath $profileDir -PathType Container){$count=@(Get-ChildItem -LiteralPath $profileDir -Filter '*.json' -File -ErrorAction SilentlyContinue).Count;$word='Files';if($count -eq 1){$word='File'};$status+="   |   Created Boxers - $count JSON $word"}
     }
     if($script:guiGameState -eq 'Closed'){$script:guiStatusLabel.ForeColor=$script:ModGuiBlue}
     elseif($script:guiGameState -eq 'Running'){$script:guiStatusLabel.ForeColor=$script:ModGuiInk}
@@ -658,6 +737,9 @@ function Sync-ModDashboardStatus {
     $script:guiStatusLabel.Text=$status
     if($oldGameState -ne $script:guiGameState -and $script:guiActivePage -eq 'Cheats' -and $null -eq $script:guiJob){Update-ModCheatReadout}
     $script:guiFooterTitle.Text=$footerTitle;$script:guiFooterNote.Text=$footerNote;$script:guiPlay.Text=$playLabel
+    # The same button starts the game, or closes it while it runs.
+    if($playLabel -eq 'Exit Game'){$script:guiPlay.Tag.key='6';$script:guiPlay.Tag.label='Close Bruisers'}
+    else{$script:guiPlay.Tag.key='5';$script:guiPlay.Tag.label='Start / Restart Bruisers'}
 }
 function Sync-ModDashboardLog {
     if(!$script:ModLogPath -or !(Test-Path -LiteralPath $script:ModLogPath)){return}
@@ -731,7 +813,6 @@ function Set-ModDashboardBusy([bool]$Busy){
         foreach($list in @($script:guiCheatSlots,$script:guiLookSlots,$script:guiLookBoxers)){Set-ModPickList $list $false}
     }
     $script:guiInlineHost.Enabled=!$Busy
-    $close.Enabled=!$Busy
     if(!$Busy){Sync-ModCustomSelection;Update-ModCheatReadout;Update-ModPackStatus}
     if($Busy){$script:guiFooterTitle.Text='Action in progress';$script:guiFooterNote.Text='Any question appears in this window.'}
 }
@@ -866,7 +947,6 @@ $cmd.Add_Click({
 $folder.Add_Click({Open-ModCustomFolder})
 $openLog.Add_Click({if($script:ModLogPath){Open-ModSessionLog}else{Show-ModNotice 'No log is available.' 'Session log'}})
 $copyLog.Add_Click({if($script:guiLogBox.Text){[System.Windows.Forms.Clipboard]::SetText($script:guiLogBox.Text)}})
-$close.Add_Click({$form.Close()})
 $form.Add_FormClosing({
     param($sender,$e)
     if($null -ne $script:guiAsk -and $script:guiAsk.kind -ne 'Notice'){$e.Cancel=$true;return}
@@ -950,9 +1030,19 @@ $form.Add_Shown({
     catch{Trace-ModGuiStartup ('Post-show status error: '+$_.Exception.Message)}
     if(Get-Command Hide-ModGuiConsole -ErrorAction SilentlyContinue){Hide-ModGuiConsole}
     $done=Join-Path $script:ModRoot 'update-result.txt'
-    if(Test-Path -LiteralPath $done -PathType Leaf){try{$message=[IO.File]::ReadAllText($done);Remove-Item -LiteralPath $done -Force;Show-ModNotice $message 'Launcher Updates'}catch{}}
+    $news=$true
+    if(Test-Path -LiteralPath $done -PathType Leaf){try{$message=[IO.File]::ReadAllText($done);Remove-Item -LiteralPath $done -Force;$news=$message.StartsWith('Launcher updated');Show-ModNotice $message 'Launcher Updates'}catch{}}
+    if($news){Show-ModNews}
     Start-ModUpdateCheck -Automatic
     try{Move-RetiredModLaunchers;Sync-ModDashboardLog}catch{Trace-ModGuiStartup ('Legacy shortcut cleanup skipped: '+$_.Exception.Message)}
 })
+function Start-ModFightWatch {
+    # Rematch keeps working when this window is closed during play.
+    if($script:guiInstallingUpdate){return}
+    try{
+        $target=Join-Path $PSScriptRoot 'FightWatch.ps1'
+        Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList (Get-ModProcessArguments $target @('-GameRoot',$script:guiRoot) -GuiWorker) -WorkingDirectory ([IO.Path]::GetTempPath()) -WindowStyle Hidden -ErrorAction Stop
+    }catch{Write-ModLog ('Rematch watch could not start: '+$_.Exception.Message) 'WARN'}
+}
 Trace-ModGuiStartup 'Opening dashboard window'
-try{[void]$form.ShowDialog()}finally{$timer.Stop();$timer.Dispose();Remove-ModAskFolder;Close-ModUpdateWorker;Close-ModDashboardEditor;$xIcon.Dispose();if($null -ne $brandImage){$brandImage.Dispose()};$script:guiToolTip.Dispose();$form.Dispose();Trace-ModGuiStartup 'Dashboard closed'}
+try{[void]$form.ShowDialog()}finally{$timer.Stop();$timer.Dispose();Remove-ModAskFolder;Close-ModUpdateWorker;Close-ModDashboardEditor;$xIcon.Dispose();$cupIcon.Dispose();if($null -ne $brandImage){$brandImage.Dispose()};$script:guiToolTip.Dispose();$form.Dispose();Start-ModFightWatch;Trace-ModGuiStartup 'Dashboard closed'}

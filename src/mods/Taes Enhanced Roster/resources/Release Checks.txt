@@ -1,4 +1,4 @@
-﻿TAE'S ENHANCED ROSTER v0.7.5 - RELEASE CHECKS
+﻿TAE'S ENHANCED BRUISER2D v0.8.0 - RELEASE CHECKS
 ================================================
 Release candidate. Test on Windows before making this release public.
 
@@ -48,7 +48,7 @@ Maintainer smoke test before publishing:
 - Back up the installed mod folder and important careers independently;
   close the game and launcher. Test on a disposable copy if possible.
 - Install the complete player ZIP. Launch Enhanced Roster.bat.
-  Confirm version v0.7.5 in the launcher and on the game's main menu,
+  Confirm version v0.8.0 in the launcher and on the game's main menu,
   and navigate all six tabs. Check that
   Jake Paul (Created) and Kimbo Slice (Created) appear under Create Boxer.
   Existing user profiles must remain. Open and edit a starter, duplicate
@@ -63,7 +63,7 @@ Maintainer smoke test before publishing:
 - Check Legacy CMD option 9 and normal folder import; verify the updated
   launcher can be reached from the existing v0.6.2 update checker after
   publication. Before publishing, Up to Date is expected on an installed
-  v0.7.5 candidate when GitHub still serves an older release.
+  v0.8.0 candidate when GitHub still serves an older release.
 - Run Test-Release.ps1 on Windows or the GitHub Actions Windows job and
   resolve any failures before publishing. No need to use live saves for
   those synthetic tests.
@@ -71,8 +71,8 @@ Maintainer smoke test before publishing:
   disposable data. Both remain experimental.
 
 The user confirmed the earlier v0.6.2 update installation in their
-Windows environment. This does not confirm v0.7.5 live compatibility.
-For v0.7.5 the launcher window was also run under Wine: every Cheats
+Windows environment. This does not confirm v0.8.0 live compatibility.
+For v0.8.0 the launcher window was also run under Wine: every Cheats
 button, Holiday Pack install and removal, and Import Look to Career
 were used on copies of a real game file and career. The game itself
 could not be run. This candidate is not a guarantee against bugs.

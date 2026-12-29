@@ -71,7 +71,7 @@ function Get-ModCareerView([string]$Slot){
     $kept=$script:guiCareerCache[$Slot]
     if($null -ne $kept -and $kept.key -ceq $key){return $kept.view}
     $view=$null
-    try{$raw=[IO.File]::ReadAllText($path);$view=[pscustomobject]@{raw=$raw;info=(Get-ModCareerInfo $raw)}}
+    try{$raw=[IO.File]::ReadAllText($path);$view=[pscustomobject]@{raw=$raw;info=(Get-ModCareerInfo $raw);potential=(Get-ModPotential $raw);mob=(Get-ModMob $raw)}}
     catch{Write-ModLog ('Career slot preview: '+$_.Exception.Message) 'WARN'}
     $script:guiCareerCache[$Slot]=[pscustomobject]@{key=$key;view=$view}
     return $view
@@ -179,17 +179,23 @@ function Add-ModCheatCard([int]$Y,[int]$Height,[string]$Title,[string]$Detail,[i
     $card.Tag=$text
     return $card
 }
-$moneyCard=Add-ModCheatCard 186 90 'Career Money' 'Adds money to the selected career. Lose All Money sets the balance to $0.' 525
+$moneyCard=Add-ModCheatCard 186 90 'Career Money' 'Adds money to the selected career. Use it as often as you like.' 525
 [void](Add-ModCheatButton $moneyCard 'Undo Last Change' 'cashUndo' 'cashUndo' 0 541 6 122 24)
-$x=12;foreach($item in @(@('+ $10K',10000),@('+ $50K',50000),@('+ $100K',100000),@('+ $500K',500000),@('+ $1M',1000000))){
+$x=12;foreach($item in @(@('+ $1K',1000),@('+ $5K',5000),@('+ $10K',10000),@('+ $25K',25000),@('+ $50K',50000))){
     [void](Add-ModCheatButton $moneyCard $item[0] ('cash'+$item[1]) 'cashAdd' $item[1] $x 52 88 30 -Primary);$x+=96
 }
 [void](Add-ModCheatButton $moneyCard 'Lose All Money' 'cashLose' 'cashLose' 0 498 52 165 30)
-$trainCard=Add-ModCheatCard 284 90 'Career Training' 'Adds skill points to spend in Career. Lose All only clears unspent points.' 525
+$trainCard=Add-ModCheatCard 284 90 'Career Training' 'Adds skill points to spend. Use it as often as you like.' 525
 [void](Add-ModCheatButton $trainCard 'Undo Last Change' 'skillUndo' 'skillUndo' 0 541 6 122 24)
-$x=12;foreach($amount in @(5,10,25,50)){[void](Add-ModCheatButton $trainCard "+ $amount SP" "skill$amount" 'skillAdd' $amount $x 52 112 30 -Primary);$x+=120}
+$x=12;foreach($amount in @(1,2,3,5,10)){[void](Add-ModCheatButton $trainCard "+ $amount SP" "skill$amount" 'skillAdd' $amount $x 52 88 30 -Primary);$x+=96}
 [void](Add-ModCheatButton $trainCard 'Lose All Skill Points' 'skillLose' 'skillLose' 0 498 52 165 30)
-$ageCard=Add-ModCheatCard 382 125 'Career Age' 'Pausing affects every career on this PC. Paused opponents rarely retire, so fewer new fighters join.'
+$potentialCard=Add-ModCheatCard 382 108 'Attribute Potential' "Your career can have a hidden limit on how high each skill goes, from 15 to 24.`nUnlock Maximum raises all six limits to 24. It adds no skill, so you still train." 525
+$potentialCard.Tag.Height=36
+[void](Add-ModCheatButton $potentialCard 'Undo Last Change' 'potentialUndo' 'potentialUndo' 0 541 6 122 24)
+$script:guiPotentialText=Add-ModCheatText $potentialCard '' 9 12 75 480 22 -Bold
+$script:guiPotentialText.ForeColor=$script:ModGuiBlue
+[void](Add-ModCheatButton $potentialCard 'Unlock Maximum' 'potentialUnlock' 'potentialUnlock' 0 498 70 165 30 -Primary)
+$ageCard=Add-ModCheatCard 498 125 'Career Age' 'Pausing affects every career on this PC. Paused opponents rarely retire, so fewer new fighters join.'
 $script:guiAgeText=@{}
 foreach($row in @(@('ageMine','My Age',52),@('ageOthers','Other Fighters',87))){
     [void](Add-ModCheatText $ageCard $row[1] 10 12 ($row[2]+5) 130 22 -Bold)
@@ -198,17 +204,22 @@ foreach($row in @(@('ageMine','My Age',52),@('ageOthers','Other Fighters',87))){
     $script:guiAgeText[$row[0]]=Add-ModCheatText $ageCard '' 10 372 ($row[2]+5) 290 22 -Bold
     $script:guiAgeText[$row[0]].ForeColor=$script:ModGuiBlue
 }
-$healCard=Add-ModCheatCard 515 58 'Heal My Boxer' 'Clears heart damage and scar tissue.' 525
+$healCard=Add-ModCheatCard 631 58 'Heal My Boxer' 'Clears heart damage and scar tissue.' 525
 $script:guiHealText=$healCard.Tag
 [void](Add-ModCheatButton $healCard 'Heal' 'heal' 'heal' 0 541 13 122 30 -Primary)
-$backupCard=Add-ModCheatCard 581 58 'Career Backup' 'Keeps a copy of the selected career.' 390
+$mobCard=Add-ModCheatCard 697 58 'Calm the Mob' 'Puts you on good terms with the mob.' 392
+$script:guiMobText=$mobCard.Tag
+[void](Add-ModCheatButton $mobCard 'Calm' 'mobCalm' 'mobCalm' 0 411 13 122 30 -Primary)
+[void](Add-ModCheatButton $mobCard 'Undo' 'mobUndo' 'mobUndo' 0 541 13 122 30)
+$backupCard=Add-ModCheatCard 763 58 'Career Backup' 'Keeps a copy of the selected career.' 390
 $script:guiBackupText=$backupCard.Tag
 [void](Add-ModCheatButton $backupCard 'Back Up' 'backup' 'backup' 0 411 13 122 30 -Primary)
 [void](Add-ModCheatButton $backupCard 'Restore' 'restore' 'restore' 0 541 13 122 30)
-$rematchCard=Add-ModCheatCard 647 58 'Rematch Last Fight' 'Takes your career back to just before your last fight. No fight saved yet.' 525
+$rematchCard=Add-ModCheatCard 829 58 'Rematch Last Fight' 'Takes your career back to just before your last fight.' 392
 $script:guiRematchText=$rematchCard.Tag
-[void](Add-ModCheatButton $rematchCard 'Rematch' 'rematch' 'rematch' 0 541 13 122 30 -Primary)
-$cheats.AutoScrollMinSize=[System.Drawing.Size]::new(0,713)
+[void](Add-ModCheatButton $rematchCard 'Rematch' 'rematch' 'rematch' 0 411 13 122 30 -Primary)
+[void](Add-ModCheatButton $rematchCard 'Undo' 'rematchUndo' 'rematchUndo' 0 541 13 122 30)
+$cheats.AutoScrollMinSize=[System.Drawing.Size]::new(0,895)
 
 function Set-ModCheatLine($Label,[string]$Text){if($Label.Text -cne $Text){$Label.Text=$Text}}
 function Set-ModCheatReadoutFailure([string]$Message){
@@ -245,6 +256,16 @@ function Update-ModCheatReadout {
         Set-ModCheatButton 'skillLose' ($career -and $info.skillPoints -gt 0)
         Set-ModCheatButton 'cashUndo' ($career -and (Test-ModUndoValue $root $slot 'cash' $info))
         Set-ModCheatButton 'skillUndo' ($career -and (Test-ModUndoValue $root $slot 'skillPoints' $info))
+        $limits=$null;if($null -ne $view){$limits=$view.potential}
+        $undo=Get-ModPotentialUndo $root $slot $info $limits
+        if($null -eq $info){$line='Select a career first.'}
+        elseif($null -eq $limits){$line='Not available for this career.'}
+        elseif($limits.open){$line='Every skill can reach 24.';if($undo.past){$line='Every skill can reach 24. No undo: already past an old limit.'}}
+        # A limit the game still hides stays hidden here.
+        else{$line='Limits: '+(@($limits.rows | ForEach-Object {$cap='?';if($_.known){$cap=$_.cap.ToString('0.#',$culture)};$_.name+' '+$cap}) -join ', ')+'.'}
+        Set-ModCheatLine $script:guiPotentialText $line
+        Set-ModCheatButton 'potentialUnlock' ($career -and $null -ne $limits -and !$limits.open)
+        Set-ModCheatButton 'potentialUndo' ($career -and $undo.can)
         $live=Join-Path $root 'data.win'
         foreach($group in @('ageMine','ageOthers')){
             $state=Get-ModGameEditState $live $group;$ready=$true;$line='Currently aging.'
@@ -264,16 +285,33 @@ function Update-ModCheatReadout {
         if($null -ne $info){$line+=' Now: heart damage '+$info.heartDamage.ToString('0.#',$culture)+', scar tissue '+$info.scarTissue.ToString('0.#',$culture)+'.'}
         Set-ModCheatLine $script:guiHealText $line
         Set-ModCheatButton 'heal' ($career -and ($info.heartDamage -gt 0 -or $info.scarTissue -gt 0))
+        $mob=$null;if($null -ne $view){$mob=$view.mob}
+        $line='Puts you on good terms with the mob.'
+        if($null -ne $info -and $null -eq $mob){$line='Not available for this career.'}
+        elseif($null -ne $mob){
+            if($mob.why -eq 'Over'){$line='The mob is out of the picture in this career.'}
+            elseif($mob.why -eq 'NotMet'){$line='You have not dealt with the mob in this career.'}
+            elseif($mob.why -eq 'Coming'){$line='Too late. The mob is already coming for you.'}
+            elseif($mob.last){$line='The mob gave you a last chance. One slip and it comes for you.'}
+            elseif($mob.mood -lt 0){$line='The mob is unhappy: '+$mob.mood.ToString('0.#',$culture)+'. It can take your cash.'}
+            elseif($mob.mood -eq 0){$line='The mob is neutral.'}
+            elseif($mob.mood -lt 5){$line='The mob is friendly: '+$mob.mood.ToString('0.#',$culture)+' of 5.'}
+            else{$line='The mob is as friendly as it gets: 5 of 5.'}
+        }
+        Set-ModCheatLine $script:guiMobText $line
+        Set-ModCheatButton 'mobCalm' ($career -and $null -ne $mob -and !$mob.why -and ($mob.last -or $mob.mood -lt 5))
+        Set-ModCheatButton 'mobUndo' ($career -and (Test-ModUndoMob $root $slot $info $mob))
         $kept=$null;$fight=$null;if($slot){$kept=Get-ModCareerBackupInfo $root $slot;$fight=Get-ModRematch $root $slot $info}
         $line='Keeps a copy of the selected career. Last backup: none yet.'
         if($null -ne $kept){$line='Last backup: '+$kept.name+', '+$kept.saved+'.'}
         Set-ModCheatLine $script:guiBackupText $line
         Set-ModCheatButton 'backup' $career
         Set-ModCheatButton 'restore' ($can -and $slot -and $null -ne $kept)
-        $line='Takes your career back to just before your last fight. No fight saved yet.'
-        if($null -ne $fight){$line='Takes your career back to just before you fought '+$fight.opponent+'.'}
+        $line='Last fight not saved. Start Bruisers with Play in this launcher.'
+        if($null -ne $fight){$line='Back to just before your fight with '+$fight.opponent+'.'}
         Set-ModCheatLine $script:guiRematchText $line
         Set-ModCheatButton 'rematch' ($career -and $null -ne $fight)
+        Set-ModCheatButton 'rematchUndo' ($career -and $null -ne (Get-ModRematchUndo $root $slot $info))
     }catch{Set-ModCheatReadoutFailure $_.Exception.Message}
 }
 function Get-ModCheatQuestion([string]$Action,[string]$Slot,[string]$Boxer){
@@ -281,6 +319,7 @@ function Get-ModCheatQuestion([string]$Action,[string]$Slot,[string]$Boxer){
     switch($Action){
         'cashLose'{"Set $name's money to `$0?"}
         'skillLose'{"Clear $name's unspent skill points? Trained skills are kept."}
+        'potentialUnlock'{"Let $name train every skill up to 24? Current skills and skill points stay the same. Undo works until a skill passes its old limit."}
         'ageMineOn'{
             $text='Pause your age in every career on this PC? Your boxer stays the same age, and age no longer wears down health or skills.'
             foreach($file in @(Get-ModCareerCheatSlots)){
@@ -291,7 +330,8 @@ function Get-ModCheatQuestion([string]$Action,[string]$Slot,[string]$Boxer){
         }
         'ageOthersOn'{'Pause the other fighters'' ages in every career on this PC? Fewer of them retire, so fewer new fighters and rivals join.'}
         'restore'{$kept=Get-ModCareerBackupInfo $script:guiRoot $Slot;"Replace $name in $Slot with the backup of $($kept.name) from $($kept.saved)?"}
-        'rematch'{$fight=Get-ModRematch $script:guiRoot $Slot $view.info;"Go back to just before the fight with $($fight.opponent)? Everything after that save is undone, including the result."}
+        'rematch'{$fight=Get-ModRematch $script:guiRoot $Slot $view.info;"Go back to just before the fight with $($fight.opponent)? $name will be age $($fight.age), $($fight.record), with `$$(([double]$fight.cash).ToString('N0',[Globalization.CultureInfo]::InvariantCulture)). You can undo it."}
+        'rematchUndo'{$undo=Get-ModRematchUndo $script:guiRoot $Slot $view.info;"Undo the rematch? $name goes back to age $($undo.info.age), $($undo.info.record), with `$$($undo.info.cash.ToString('N0',[Globalization.CultureInfo]::InvariantCulture)). Anything played since the rematch is replaced."}
         'look'{if(Test-ModSpecialName $Boxer){"Give $name the look of ${Boxer}? This look follows the name, so your career boxer is renamed $Boxer. You can undo it."}}
         default{''}
     }
@@ -316,7 +356,7 @@ function Start-ModCheatAction([string]$Action,[double]$Amount=0,[string]$Slot=''
         Set-ModDashboardBusy $true
     }catch{
         Write-ModLog ('Request stopped: '+$_.Exception.Message) 'WARN'
-        Show-ModNotice ($_.Exception.Message) 'Tae''s Enhanced Roster'
+        Show-ModNotice ($_.Exception.Message) 'Tae''s Enhanced Bruiser2D'
         if($null -eq $script:guiJob){Set-ModDashboardBusy $false}
     }
 }

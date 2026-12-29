@@ -234,7 +234,7 @@ if($GuiAction){
     catch{Write-ModWarning ('Launcher action stopped: '+$_.Exception.Message);exit 1}
 }
 try{
-    Show-Page 'Welcome To Tae''s Enhanced Roster'
+    Show-Page 'Welcome To Tae''s Enhanced Bruiser2D'
     $localRoot=[IO.Path]::GetFullPath((Join-Path $script:ModRoot '..\..'))
     if(Test-Path -LiteralPath (Join-Path $localRoot 'data.win') -PathType Leaf){
         try{Assert-ModFolderMigration $localRoot;Sync-ModMenuVersion $localRoot;Move-ModOldBackup $localRoot;Repair-ModGameEdits $localRoot;Sync-ModPackSkin $localRoot;Initialize-ModStarterBoxersForGame $localRoot}catch{Write-ModWarning ('Startup migration or starter setup deferred: '+$_.Exception.Message)}

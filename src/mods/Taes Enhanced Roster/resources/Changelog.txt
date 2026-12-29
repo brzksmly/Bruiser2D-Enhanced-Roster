@@ -1,4 +1,40 @@
-﻿TAE'S ENHANCED ROSTER - CHANGELOG
+﻿TAE'S ENHANCED BRUISER2D - CHANGELOG
+
+v0.8.0 | New name: Tae's Enhanced Bruiser2D
+- The mod is now called Tae's Enhanced Bruiser2D, in the launcher and on
+  the game's main menu. The mod folder keeps its name, so updates and
+  shortcuts keep working.
+- The Play button changes to Exit Game while Bruisers is running. The
+  separate Exit button is gone; close the launcher with the X at the top.
+- Career Money now adds $1K, $5K, $10K, $25K or $50K.
+- Career Training now adds 1, 2, 3, 5 or 10 skill points.
+- New Calm the Mob cheat puts you on good terms with the mob, with Undo.
+- New checkbox on Start / Restart: borderless fullscreen or windowed.
+- New Create Desktop Shortcut button on Game & Updates.
+- New Buy Me a Coffee button. It is completely optional.
+- Game & Tools is now Game & Updates and shows the changes in every
+  version. After an update, the new ones show once until you dismiss
+  them.
+
+v0.7.8 | Rematch saves every fight
+- Rematch now keeps saving the moment before each fight after you close
+  the launcher. Start Bruisers with Play. Each new fight replaces the
+  last one. The helper has no window and stops when the game closes.
+
+v0.7.7 | Rematch fix
+- Fixed Rematch Last Fight going back several fights when the launcher
+  was closed during your latest ones. It now only offers the moment
+  right before your last fight.
+- Fixed Rematch missing fights that ended in a draw.
+- New Undo beside Rematch brings back the career you had before it. It
+  also works for a rematch made with an older version.
+- The Rematch question now shows the age, record and cash you go back to.
+
+v0.7.6 | Unlock maximum attribute potential
+- New on Cheats: Attribute Potential. Unlock Maximum lets your career
+  boxer train every skill up to 24, the game's maximum. Current skills
+  and points stay the same, and it can be undone until a skill passes
+  its old limit.
 
 v0.7.5 | Version number in the game
 - Fixed the game's main menu showing an old mod version after a launcher

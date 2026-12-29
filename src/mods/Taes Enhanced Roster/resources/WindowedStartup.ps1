@@ -1,6 +1,8 @@
 ﻿# Change only the game-created fullscreen fields before a normal Steam start.
 # A failed or unavailable display preference never blocks the normal launch.
-function Set-WindowedField([string]$Raw,[string]$Key,[bool]$Required){
+# The player's choice: borderless fullscreen when this file exists, otherwise windowed.
+function Get-ModBorderlessFlag([string]$GameRoot){return (Join-Path $GameRoot 'mods\Taes Enhanced Roster\start-borderless.flag')}
+function Set-WindowedField([string]$Raw,[string]$Key,[bool]$Required,[bool]$On=$false){
     $doc=ConvertFrom-Json -InputObject $Raw
     if($doc.PSObject.Properties.Name -cnotcontains $Key){
         if($Required){throw "Missing $Key in game settings."}
@@ -8,21 +10,21 @@ function Set-WindowedField([string]$Raw,[string]$Key,[bool]$Required){
     }
     $current=$doc.$Key
     if($current -is [bool]){
-        if(!$current){return $Raw}
+        if($current -eq $On){return $Raw}
     }elseif($current -is [ValueType] -and $current -isnot [bool] -and ([double]$current -eq 0 -or [double]$current -eq 1)){
-        if([double]$current -eq 0){return $Raw}
+        if(([double]$current -eq 1) -eq $On){return $Raw}
     }else{throw "Unsupported $Key setting."}
-    $pattern='"'+[regex]::Escape($Key)+'"\s*:\s*(?<value>true|1(?:\.0+)?)\s*(?=[,}])'
+    $pattern='"'+[regex]::Escape($Key)+'"\s*:\s*(?<value>true|false|[01](?:\.0+)?)\s*(?=[,}])'
     $hits=[regex]::Matches($Raw,$pattern)
     if($hits.Count -ne 1){throw "Could not uniquely locate $Key setting."}
     $token=$hits[0].Groups['value']
-    $replacement='false'
-    if($token.Value -ne 'true'){$replacement='0'+$token.Value.Substring(1)}
+    $replacement='false';if($On){$replacement='true'}
+    if($token.Value -notin @('true','false')){$replacement=([string][int]$On)+$token.Value.Substring(1)}
     $updated=$Raw.Substring(0,$token.Index)+$replacement+$Raw.Substring($token.Index+$token.Length)
     $check=ConvertFrom-Json -InputObject $updated
     if($check.$Key -is [bool]){
-        if($check.$Key){throw "Could not verify $Key setting."}
-    }elseif($null -eq $check.$Key -or $check.$Key -isnot [ValueType] -or [double]$check.$Key -ne 0){
+        if($check.$Key -ne $On){throw "Could not verify $Key setting."}
+    }elseif($null -eq $check.$Key -or $check.$Key -isnot [ValueType] -or [double]$check.$Key -ne [int]$On){
         throw "Could not verify $Key setting."
     }
     return $updated
@@ -61,15 +63,17 @@ function Get-StartupSettings([string]$PreferredPath){
 function Set-BruisersWindowedStartup([string]$GameRoot,[string]$PreferredPath){
     $tmp=$null;$swap=$null;$target=$null
     $script:WindowedSettingsPath=$null
+    $full=Test-Path -LiteralPath (Get-ModBorderlessFlag $GameRoot) -PathType Leaf
+    $script:WindowedBorderless=$full;$mode='Windowed Mode';if($full){$mode='Borderless Fullscreen'}
     try{
         $selected=Get-StartupSettings $PreferredPath
         if(!$selected){return}
         if(@(Get-BruisersProcesses $GameRoot).Count -gt 0){throw 'Game reopened before display settings could be changed.'}
         $target=$selected.entry.path;$before=$selected.before
         $raw=$selected.data.text
-        $updated=Set-WindowedField $raw 'fullscreen' $true
-        $updated=Set-WindowedField $updated 'fullscreenBorderless' $false
-        if($updated -ceq $raw){$script:WindowedSettingsPath=$target;Show-OK 'Windowed Mode Already Configured.';return}
+        $updated=Set-WindowedField $raw 'fullscreen' $true $full
+        $updated=Set-WindowedField $updated 'fullscreenBorderless' $full $full
+        if($updated -ceq $raw){$script:WindowedSettingsPath=$target;Show-OK "$mode Already Configured.";return}
         if((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -cne $before){throw 'Settings changed during startup preparation.'}
         $backupDir=Join-Path (Join-Path $GameRoot 'mods\Taes Enhanced Roster') 'backups'
         [void](New-Item -ItemType Directory -Path $backupDir -Force)
@@ -89,9 +93,9 @@ function Set-BruisersWindowedStartup([string]$GameRoot,[string]$PreferredPath){
         }
         try{Remove-Item -LiteralPath $swap -Force -ErrorAction Stop;$swap=$null}catch{Write-ModWarning 'Windowed startup swap backup retained.'}
         $script:WindowedSettingsPath=$target
-        Show-OK 'Windowed Mode Configured. Other Settings Preserved.'
+        Show-OK "$mode Configured. Other Settings Preserved."
     }catch{
-        Write-ModWarning ('Windowed startup could not be prepared: '+$_.Exception.Message)
+        Write-ModWarning ('Display mode could not be prepared: '+$_.Exception.Message)
         Show-Note 'Continuing with the normal Steam launch and existing game display settings.'
         if($swap -and (Test-Path -LiteralPath $swap -PathType Leaf) -and !(Test-Path -LiteralPath $target)){
             try{[IO.File]::Move($swap,$target);$swap=$null}catch{Write-ModWarning 'Could not restore the settings swap; keep all backups.'}
@@ -104,9 +108,10 @@ function Confirm-WindowedStartupSettings {
     if(!$script:WindowedSettingsPath){return}
     try{
         $doc=ConvertFrom-Json -InputObject (Read-PreservedText $script:WindowedSettingsPath).text
-        $off=($doc.PSObject.Properties.Name -ccontains 'fullscreen' -and $null -ne $doc.fullscreen -and $doc.fullscreen -is [ValueType] -and [double]$doc.fullscreen -eq 0)
-        $borderlessOff=($doc.PSObject.Properties.Name -cnotcontains 'fullscreenBorderless' -or ($null -ne $doc.fullscreenBorderless -and $doc.fullscreenBorderless -is [ValueType] -and [double]$doc.fullscreenBorderless -eq 0))
-        if($off -and $borderlessOff){Write-ModLog 'Saved windowed flags still off after process start (not an in-game display check).'}
-        else{Write-ModWarning 'Saved display mode changed during startup; Steam or the game may have overridden windowed mode.'}
+        $want=[int][bool]$script:WindowedBorderless
+        $off=($doc.PSObject.Properties.Name -ccontains 'fullscreen' -and $null -ne $doc.fullscreen -and $doc.fullscreen -is [ValueType] -and [double]$doc.fullscreen -eq $want)
+        $borderlessOff=(($doc.PSObject.Properties.Name -cnotcontains 'fullscreenBorderless' -and !$want) -or ($null -ne $doc.fullscreenBorderless -and $doc.fullscreenBorderless -is [ValueType] -and [double]$doc.fullscreenBorderless -eq $want))
+        if($off -and $borderlessOff){Write-ModLog 'Saved display mode is unchanged after process start (not an in-game display check).'}
+        else{Write-ModWarning 'Saved display mode changed during startup; Steam or the game may have overridden it.'}
     }catch{Write-ModWarning ('Could not confirm saved display flags after startup: '+$_.Exception.Message)}
 }

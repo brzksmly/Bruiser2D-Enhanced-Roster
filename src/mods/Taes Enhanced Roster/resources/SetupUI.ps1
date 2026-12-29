@@ -1,6 +1,6 @@
 ﻿# Shared presentation and locations for all setup actions.
 $script:ModRoot=Split-Path -Parent $PSScriptRoot
-$script:ModName="Taes Enhanced Roster"
+$script:ModName="Tae's Enhanced Bruiser2D"
 . (Join-Path $PSScriptRoot 'MigrationCore.ps1')
 . (Join-Path $PSScriptRoot 'ActionLock.ps1')
 function Assert-ModFolderMigration([string]$GameRoot){
@@ -27,7 +27,7 @@ function Assert-ModFolderMigration([string]$GameRoot){
         if(!$script:ModGuiEnabled -and !(Get-Command Trace-ModGuiStartup -ErrorAction SilentlyContinue)){Microsoft.PowerShell.Utility\Write-Host $message}
     }
 }
-$script:SetupName="Bruisers 2D Boxing Enhanced | $script:ModName"
+$script:SetupName="Bruisers 2D Boxing | $script:ModName"
 $script:HeaderShown=$false
 $script:ModVersion=([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'mod-version.txt'))).Trim()
 if($script:ModVersion -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid mod version. Re-extract the full release ZIP.'}

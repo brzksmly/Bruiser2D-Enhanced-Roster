@@ -14,7 +14,7 @@ $script:ModGuiRed=[System.Drawing.Color]::FromArgb(192,94,92)
 $script:ModGuiBlue=[System.Drawing.Color]::FromArgb(119,175,167)
 function New-ModGuiForm([string]$Title,[int]$Width,[int]$Height){
     $form=New-Object System.Windows.Forms.Form
-    $form.Text='Tae''s Enhanced Roster | '+$Title
+    $form.Text='Tae''s Enhanced Bruiser2D | '+$Title
     $form.StartPosition='CenterScreen'
     $iconPath=Join-Path $PSScriptRoot 'BruiserLogo.ico'
     if(Test-Path -LiteralPath $iconPath -PathType Leaf){

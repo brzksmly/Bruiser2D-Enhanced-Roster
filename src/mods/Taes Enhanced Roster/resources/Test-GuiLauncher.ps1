@@ -90,7 +90,20 @@ try{
     }
     $script:guiJob=$null;Show-ModNotice 'Example message' 'Example'
     Assert-GuiTest ($script:guiAsk.kind -eq 'Notice' -and $null -eq $script:guiAskFilter) 'A message blocked the launcher.'
-    Submit-ModAsk 'OK';Remove-ModAskFolder
+    Submit-ModAsk 'OK'
+    # What's New stays until it is dismissed, and only then is it remembered.
+    $script:ModVersion='9.9.9';$script:guiNewsSeen=Join-Path $script:guiAskDir 'seen.txt'
+    [void](Open-ModAsk ([pscustomobject]@{kind='Notice';page='New';prompt='New';notes='v9.9.9';default='';reply='';news=$true}))
+    Assert-GuiTest ($script:guiAskButtons[0].Text -ceq 'Dismiss' -and !(Test-Path -LiteralPath $script:guiNewsSeen)) 'The change list was not shown.'
+    Submit-ModAsk ([string]$script:guiAskButtons[0].Tag)
+    Assert-GuiTest ($null -eq $script:guiAsk -and [IO.File]::ReadAllText($script:guiNewsSeen) -ceq '9.9.9') 'Dismiss was not remembered.'
+    # The display choice changes only the two display settings.
+    . (Join-Path $PSScriptRoot 'WindowedStartup.ps1')
+    foreach($pair in @(@('{"a":true,"fullscreen":false,"fullscreenBorderless":false}','{"a":true,"fullscreen":true,"fullscreenBorderless":true}'),@('{"a":1.0,"fullscreen":0.0,"fullscreenBorderless":0.0}','{"a":1.0,"fullscreen":1.0,"fullscreenBorderless":1.0}'))){
+        $on=Set-WindowedField (Set-WindowedField $pair[0] 'fullscreen' $true $true) 'fullscreenBorderless' $true $true
+        Assert-GuiTest ($on -ceq $pair[1] -and (Set-WindowedField (Set-WindowedField $on 'fullscreen' $true) 'fullscreenBorderless' $false) -ceq $pair[0]) 'The display choice was saved wrongly.'
+    }
+    Remove-ModAskFolder
     Assert-GuiTest (!(Test-Path -LiteralPath $script:guiAskDir)) 'The question folder was left behind.'
 }finally{$form.Dispose();Remove-Item Env:\TAE_ROSTER_ASK,Env:\TAE_ROSTER_ASK_PID -ErrorAction SilentlyContinue}
 if($TestInline){

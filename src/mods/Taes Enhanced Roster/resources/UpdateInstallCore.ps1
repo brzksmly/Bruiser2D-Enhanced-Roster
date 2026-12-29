@@ -129,6 +129,7 @@ function Expand-ModVerifiedRelease([string]$Archive,[string]$Stage,[string]$Vers
         'resources/FolderOwnership.ps1',
         'resources/CheatCore.ps1',
         'resources/CareerTools.ps1',
+        'resources/FightWatch.ps1',
         'resources/CheatsTab.ps1',
         'resources/LauncherAsk.ps1',
         'resources/GameBackup.ps1',
