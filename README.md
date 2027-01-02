@@ -1,6 +1,6 @@
 # Tae's Enhanced Bruiser2D
 
-**v1.0.0 · Bruisers 2D Boxing · Windows / Steam**
+**v1.0.1 · Bruisers 2D Boxing · Windows / Steam**
 
 An unofficial fan-made enhancement by Tae. Create a personalized boxing roster, add custom fighters, and manage optional career improvements through one integrated launcher.
 
@@ -49,8 +49,8 @@ The legacy-folder migration copies and verifies missing data before archiving th
 To verify an asset before installing in Windows PowerShell:
 
 ```powershell
-(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v1.0.0.zip" -Algorithm SHA256).Hash
-Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v1.0.0.zip.sha256"
+(Get-FileHash -LiteralPath ".\Bruiser_Enhanced_Roster_v1.0.1.zip" -Algorithm SHA256).Hash
+Get-Content -LiteralPath ".\Bruiser_Enhanced_Roster_v1.0.1.zip.sha256"
 ```
 
 Compare the 64-character SHA-256 value (case does not matter), using the actual downloaded version's filename. The checksum detects unexpected changes or download corruption; it is not an independent signature. Only download releases from Tae's verified, owner-controlled repository.
